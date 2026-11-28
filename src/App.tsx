@@ -8,7 +8,7 @@ import { parseRute, type Rute } from './features/ruter'
 import Timer from './verktoy/Timer'
 import Elevvelger from './verktoy/Elevvelger'
 import Gruppedeler from './verktoy/Gruppedeler'
-import Verbbingo from './verktoy/Verbbingo'
+import Ordbingo from './verktoy/Ordbingo'
 
 const apper = register as TavlaApp[]
 type Visning = 'alle' | AppStatus
@@ -64,8 +64,9 @@ export default function App() {
       return <Elevvelger />
     case 'grupper':
       return <Gruppedeler />
-    case 'verbbingo':
-      return <Verbbingo deler={rute.deler} />
+    case 'ordbingo':
+    case 'verbbingo': // gammel adresse
+      return <Ordbingo deler={rute.deler} />
     default:
       return <Hjemskjerm />
   }

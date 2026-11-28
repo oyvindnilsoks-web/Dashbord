@@ -93,28 +93,30 @@
     "repo": "oyvindnilsoks-web/stammespillet"
   },
   {
-    "id": "verbbingo",
-    "navn": "Verbbingo",
-    "kort": "Bingo med uregelrette verb. Læreren roper opp infinitiv, elevene finner past tense eller past participle på sitt eget brett.",
+    "id": "ordbingo",
+    "navn": "Ordbingo",
+    "kort": "Bingo med hvilke ord du vil: gloser, verbbøyning, staving eller gangestykker. Lag en liste, rop opp, og elevene finner svaret på brettet sitt via QR eller på papir.",
     "fag": [
-      "engelsk"
+      "engelsk",
+      "norsk",
+      "språk",
+      "matematikk"
     ],
-    "trinn": "5–10",
+    "trinn": "1–10",
     "status": "dev",
     "laerer": [
       {
         "navn": "Skriv ut brett",
-        "url": "#verbbingo/utskrift"
+        "url": "#ordbingo/utskrift"
       }
     ],
-    "ikon": "/ikoner/verbbingo.svg",
+    "ikon": "/ikoner/ordbingo.svg",
     "farge": [
       "#8f6bff",
       "#3d2a8a"
     ],
     "intern": true,
-    "repo": "oyvindnilsoks-web/dashbord",
-    "elevUrl": "#verbbingo/elev"
+    "repo": "oyvindnilsoks-web/dashbord"
   },
   {
     "id": "velger",
