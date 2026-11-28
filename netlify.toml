@@ -1,0 +1,12 @@
+# Tavla er helt statisk: Netlify bygger og serverer dist/.
+# Appene selv ligger på egne Netlify-sider; Tavla lenker til dem.
+[build]
+  command = "npm ci && npm run build"
+  publish = "dist"
+
+# Fase 4 (felles adresse): proxy en app inn under Tavla, f.eks.
+# [[redirects]]
+#   from = "/pokejakt/*"
+#   to = "https://pokejakt.netlify.app/:splat"
+#   status = 200
+# Appen må da bygges med Vite `base: '/pokejakt/'`.

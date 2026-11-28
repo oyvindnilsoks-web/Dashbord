@@ -1,0 +1,85 @@
+import { describe, expect, it } from 'vitest'
+import register from '../data/apper.json'
+import { apneUrl, filtrerApper, qrUrl, hilsen, passerTrinn, sorterApper, validerManifest, validerRegister, type TavlaApp } from './apper'
+
+const apper = register as TavlaApp[]
+
+describe('registeret', () => {
+  it('er gyldig', () => {
+    expect(validerRegister(register)).toEqual([])
+  })
+})
+
+describe('validerManifest', () => {
+  it('krever url for apper som ikke er idéer', () => {
+    const m = { ...apper[0], url: undefined }
+    expect(validerManifest(m)).toContain('«url» mangler (påkrevd unntatt for idéer og interne verktøy)')
+  })
+  it('avviser ugyldig id', () => {
+    expect(validerManifest({ ...apper[0], id: 'Gloser Mester' }).length).toBeGreaterThan(0)
+  })
+  it('oppdager doble id-er', () => {
+    expect(validerRegister([apper[0], apper[0]])).toContain('glosemester: id-en er brukt flere ganger')
+  })
+})
+
+describe('passerTrinn', () => {
+  it('forstår intervaller og enkelttrinn', () => {
+    expect(passerTrinn('5–10', 7)).toBe(true)
+    expect(passerTrinn('5–10', 4)).toBe(false)
+    expect(passerTrinn('7', 7)).toBe(true)
+  })
+})
+
+describe('filtrerApper', () => {
+  it('tomt søk gir alle, live først', () => {
+    const r = filtrerApper(apper, '  ')
+    expect(r).toHaveLength(apper.length)
+    expect(r[0].status).toBe('live')
+    const rang = { live: 0, dev: 1, idea: 2 }
+    const ranger = r.map((a) => rang[a.status])
+    expect(ranger).toEqual([...ranger].sort((x, y) => x - y))
+  })
+  it('kombinerer fag og trinn', () => {
+    const ider = filtrerApper(apper, 'engelsk 7.').map((a) => a.id)
+    expect(ider).toContain('tribes')
+    expect(ider).toContain('impostor')
+    expect(ider).not.toContain('pokejakt')
+  })
+  it('er ufølsom for store bokstaver', () => {
+    expect(filtrerApper(apper, 'POKE').map((a) => a.id)).toEqual(['pokejakt'])
+  })
+})
+
+describe('sorterApper', () => {
+  it('endrer ikke originalen', () => {
+    const kopi = [...apper]
+    sorterApper(apper)
+    expect(apper).toEqual(kopi)
+  })
+})
+
+describe('hilsen', () => {
+  it('følger tiden på døgnet', () => {
+    expect(hilsen(8)).toBe('God morgen')
+    expect(hilsen(12)).toBe('God dag')
+    expect(hilsen(20)).toBe('God kveld')
+  })
+})
+
+describe('adresser', () => {
+  const timer = apper.find((a) => a.id === 'timer')!
+  const bingo = apper.find((a) => a.id === 'verbbingo')!
+  const poke = apper.find((a) => a.id === 'pokejakt')!
+  it('åpner interne verktøy med hash', () => {
+    expect(apneUrl(timer)).toBe('#timer')
+    expect(apneUrl(poke)).toBe('https://pokejakt.netlify.app')
+  })
+  it('lager QR-adresse mot riktig side', () => {
+    expect(qrUrl(bingo, 'https://tavla.netlify.app')).toBe('https://tavla.netlify.app/#verbbingo/elev')
+    expect(qrUrl(poke, 'https://tavla.netlify.app')).toBe('https://pokejakt.netlify.app/')
+  })
+  it('avviser url på interne verktøy', () => {
+    expect(validerManifest({ ...timer, url: 'https://x.no' })).toContain('Interne verktøy skal ikke ha «url»')
+  })
+})
