@@ -5,7 +5,7 @@ Hver app er et eget prosjekt med egen repo og egen Netlify-side. Tavla eier inge
 
 - **Teknikk:** React + Vite + TypeScript, helt statisk på Netlify.
 - **Registeret:** `src/data/apper.json`. Én oppføring per app, i samme form som `tavla.json` (se under).
-- **Ren logikk:** `src/features/` (søk, gruppedeling, trekning, verbbingo …) med tester ved siden av.
+- **Ren logikk:** `src/features/` (søk, gruppedeling, trekning, ordbingo …) med tester ved siden av.
 
 ## Innebygde verktøy
 
@@ -17,11 +17,13 @@ i lærerens nettleser (localStorage), aldri på en server.
 | `#timer` | Stor nedtelling for prosjektor, med fargeskift og pip |
 | `#velger` | Trekker elever; alle trekkes før noen kommer igjen |
 | `#grupper` | Jevne grupper med «skal ikke være sammen»-regler |
-| `#verbbingo` | Lærerens opprop, QR til elevbrett |
-| `#verbbingo/elev/past/4` | Elevbrett (`past` eller `participle`, 3–5 ruter) |
-| `#verbbingo/utskrift` | Brett på papir, to per A4-side |
+| `#ordbingo` | Lærerens opprop, egne ordlister, QR til elevbrett |
+| `#ordbingo/elev/<str>/<navn>/<svar>` | Elevbrett; hele svarlista ligger i lenken, så elevene trenger ingen server |
+| `#ordbingo/utskrift` | Brett på papir, to per A4-side |
 
-Ny verbliste (f.eks. norske sterke verb): legg til en liste i `src/features/verbbingo.ts`.
+Ordbingo tar hvilke som helst par, ett per linje: `det læreren roper opp = det elevene finner`
+(f.eks. `hund = dog`, `to go = went`, `3 · 4 = 12`). Én linje med bare ett ord gir samme ord på
+begge sider. Egne lister lagres i lærerens nettleser. Ferdige lister ligger i `src/features/ordbingo.ts`.
 Et verktøy som vokser seg stort kan flyttes ut i egen repo; oppføringen i registeret byttes da
 fra `"intern": true` til en `url`.
 
@@ -41,27 +43,27 @@ fra `"intern": true` til en `url`.
 
 ```jsonc
 {
-  "id": "verbbingo",                 // små bokstaver, tall og bindestrek
-  "navn": "Verbbingo",
+  "id": "brokvis",                   // små bokstaver, tall og bindestrek
+  "navn": "Brøkvis",
   "kort": "Én–to setninger om hva appen gjør.",
   "fag": ["engelsk", "norsk"],
   "trinn": "5–10",                   // «7» eller «5–10», brukes i søket («engelsk 7»)
   "status": "live",                  // live | dev | idea
-  "url": "https://verbbingo.netlify.app",   // påkrevd unntatt for idea og interne verktøy
+  "url": "https://brokvis.netlify.app",   // påkrevd unntatt for idea og interne verktøy
   "intern": false,                   // true = verktøy inne i Tavla (#id), da uten url
-  "elevUrl": "#verbbingo/elev",      // valgfritt: hvor QR-koden peker
+  "elevUrl": "https://brokvis.netlify.app/elev",  // valgfritt: hvor QR-koden peker
   "laerer": [{ "navn": "Opprop-skjerm", "url": "https://…/laerer" }],
-  "ikon": "/ikoner/verbbingo.svg",
+  "ikon": "/ikoner/brokvis.svg",
   "farge": ["#8f6bff", "#3d2a8a"],   // gradient på ikonet
-  "repo": "oyvindnilsoks-web/verbbingo"
+  "repo": "oyvindnilsoks-web/brokvis"
 }
 ```
 
 ## Veikart
 
 1. ✅ Hjemskjerm med håndskrevet register.
-1. ✅ Innebygde verktøy: timer, elevvelger, gruppedeler, verbbingo.
+1. ✅ Innebygde verktøy: timer, elevvelger, gruppedeler, ordbingo.
 2. `tavla.json` i hver app-repo, samlet automatisk ved bygg.
-3. Mal-repo (`tavla-mal`) for småapper; Verbbingo blir den første.
+3. Mal-repo (`tavla-mal`) for småapper som vokser ut av Tavla.
 4. Eget domene og proxy-regler (`tavla.no/pokejakt`), eventuelt felles lærerinnlogging.
 5. Widgets fra appene og en modus for prosjektor.

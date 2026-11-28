@@ -69,14 +69,14 @@ describe('hilsen', () => {
 
 describe('adresser', () => {
   const timer = apper.find((a) => a.id === 'timer')!
-  const bingo = apper.find((a) => a.id === 'verbbingo')!
+  const bingo = apper.find((a) => a.id === 'ordbingo')!
   const poke = apper.find((a) => a.id === 'pokejakt')!
   it('åpner interne verktøy med hash', () => {
     expect(apneUrl(timer)).toBe('#timer')
     expect(apneUrl(poke)).toBe('https://pokejakt.netlify.app')
   })
   it('lager QR-adresse mot riktig side', () => {
-    expect(qrUrl(bingo, 'https://tavla.netlify.app')).toBe('https://tavla.netlify.app/#verbbingo/elev')
+    expect(qrUrl(bingo, 'https://tavla.netlify.app')).toBe('https://tavla.netlify.app/#ordbingo')
     expect(qrUrl(poke, 'https://tavla.netlify.app')).toBe('https://pokejakt.netlify.app/')
   })
   it('avviser url på interne verktøy', () => {
