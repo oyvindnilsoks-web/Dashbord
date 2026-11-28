@@ -34,3 +34,15 @@ button { font: inherit; color: inherit; }
 .app-knapp .app-ikon { transition: transform 0.2s; }
 .app-knapp:hover .app-ikon { transform: translateY(-4px) scale(1.04); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+@media print {
+  :root { color-scheme: light; }
+  html, body { background: #fff !important; color: #000; }
+  main { padding: 0 !important; min-height: 0 !important; gap: 0 !important; }
+  .ikke-utskrift, nav { display: none !important; }
+  .utskrift-brett { gap: 0 !important; }
+  @page { size: A4; margin: 1cm; }
+  .utskrift-side { break-inside: avoid; height: 13.2cm; justify-content: center; }
+  .utskrift-rutenett { width: 11.5cm !important; max-width: 11.5cm !important; }
+  .utskrift-tittel { color: #000; }
+}

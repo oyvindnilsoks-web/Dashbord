@@ -1,9 +1,14 @@
-import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import register from './data/apper.json'
 import { filtrerApper, type AppStatus, type TavlaApp } from './features/apper'
 import AppIkon from './components/AppIkon'
 import Detaljark from './components/Detaljark'
 import Klokke from './components/Klokke'
+import { parseRute, type Rute } from './features/ruter'
+import Timer from './verktoy/Timer'
+import Elevvelger from './verktoy/Elevvelger'
+import Gruppedeler from './verktoy/Gruppedeler'
+import Verbbingo from './verktoy/Verbbingo'
 
 const apper = register as TavlaApp[]
 type Visning = 'alle' | AppStatus
@@ -37,7 +42,36 @@ const dockValg: { id: Visning; navn: string; ikon: ReactNode }[] = [
   { id: 'idea', navn: 'Idéer', ikon: <><path d="M9 18h6M10 21h4" /><path d="M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z" /></> },
 ]
 
+function useRute(): Rute {
+  const [rute, setRute] = useState(() => parseRute(location.hash))
+  useEffect(() => {
+    const oppdater = () => {
+      setRute(parseRute(location.hash))
+      window.scrollTo(0, 0)
+    }
+    window.addEventListener('hashchange', oppdater)
+    return () => window.removeEventListener('hashchange', oppdater)
+  }, [])
+  return rute
+}
+
 export default function App() {
+  const rute = useRute()
+  switch (rute.app) {
+    case 'timer':
+      return <Timer />
+    case 'velger':
+      return <Elevvelger />
+    case 'grupper':
+      return <Gruppedeler />
+    case 'verbbingo':
+      return <Verbbingo deler={rute.deler} />
+    default:
+      return <Hjemskjerm />
+  }
+}
+
+function Hjemskjerm() {
   const [sok, setSok] = useState('')
   const [visning, setVisning] = useState<Visning>('alle')
   const [valgt, setValgt] = useState<TavlaApp | null>(null)

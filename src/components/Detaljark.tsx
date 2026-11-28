@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
-import { statusTekst, type TavlaApp } from '../features/apper'
+import { apneUrl, qrUrl, statusTekst, type TavlaApp } from '../features/apper'
 import { Ikon } from './AppIkon'
 
 const knapp: CSSProperties = {
@@ -31,6 +31,10 @@ export default function Detaljark({ app, onLukk }: { app: TavlaApp; onLukk: () =
   }, [onLukk, visQr])
 
   const vert = app.url ? new URL(app.url).host : null
+  const apne = apneUrl(app)
+  const qr = qrUrl(app, location.origin)
+  // Lenker til Tavla selv (#…) åpnes i samme fane, andre apper i ny fane.
+  const mal = (url: string) => (url.startsWith('#') ? {} : { target: '_blank', rel: 'noopener' })
 
   return (
     <div
@@ -46,17 +50,17 @@ export default function Detaljark({ app, onLukk }: { app: TavlaApp; onLukk: () =
         backdropFilter: 'blur(8px)',
       }}
     >
-      {visQr && app.url ? (
+      {visQr && qr ? (
         <div
           role="dialog"
           aria-label={`QR-kode til ${app.navn}`}
           style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 20, textAlign: 'center' }}
         >
           <div style={{ background: '#fff', padding: 24, borderRadius: 24 }}>
-            <QRCodeSVG value={app.url} size={Math.min(420, window.innerWidth - 96)} />
+            <QRCodeSVG value={qr} size={Math.min(420, window.innerWidth - 96)} />
           </div>
           <div style={{ font: '700 clamp(1.4rem, 4vw, 2.2rem)/1.2 var(--font-display)' }}>{app.navn}</div>
-          <div style={{ fontFamily: 'var(--font-mono)', color: 'var(--color-dempet)' }}>{vert}</div>
+          <div style={{ fontFamily: 'var(--font-mono)', color: 'var(--color-dempet)', wordBreak: 'break-all' }}>{vert ?? qr.replace(/^https?:\/\//, '')}</div>
           <button style={knapp} onClick={() => setVisQr(false)}>
             Tilbake
           </button>
@@ -110,20 +114,22 @@ export default function Detaljark({ app, onLukk }: { app: TavlaApp; onLukk: () =
             )}
           </dl>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-            {app.url ? (
+            {apne ? (
               <>
-                <a style={primar} href={app.url} target="_blank" rel="noopener">
-                  Åpne app
+                <a style={primar} href={apne} {...mal(apne)} onClick={() => apne.startsWith('#') && onLukk()}>
+                  Åpne {app.intern ? 'verktøy' : 'app'}
                 </a>
-                <button style={knapp} onClick={() => setVisQr(true)}>
-                  Vis QR for elever
-                </button>
+                {qr && (app.elevUrl || !app.intern) && (
+                  <button style={knapp} onClick={() => setVisQr(true)}>
+                    Vis QR for elever
+                  </button>
+                )}
               </>
             ) : (
               <span style={{ ...knapp, cursor: 'default', color: 'var(--color-idea)' }}>Planlagt</span>
             )}
             {app.laerer.map((l) => (
-              <a key={l.url} style={knapp} href={l.url} target="_blank" rel="noopener">
+              <a key={l.url} style={knapp} href={l.url} {...mal(l.url)} onClick={() => l.url.startsWith('#') && onLukk()}>
                 {l.navn}
               </a>
             ))}

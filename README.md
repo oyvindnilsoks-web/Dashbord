@@ -5,7 +5,25 @@ Hver app er et eget prosjekt med egen repo og egen Netlify-side. Tavla eier inge
 
 - **Teknikk:** React + Vite + TypeScript, helt statisk på Netlify.
 - **Registeret:** `src/data/apper.json`. Én oppføring per app, i samme form som `tavla.json` (se under).
-- **Ren logikk:** `src/features/apper.ts` (søk, sortering, validering) med tester ved siden av.
+- **Ren logikk:** `src/features/` (søk, gruppedeling, trekning, verbbingo …) med tester ved siden av.
+
+## Innebygde verktøy
+
+Små verktøy ligger inne i Tavla og åpnes på `#<id>`. De deler én klasseliste som bare lagres
+i lærerens nettleser (localStorage), aldri på en server.
+
+| Adresse | Verktøy |
+|---|---|
+| `#timer` | Stor nedtelling for prosjektor, med fargeskift og pip |
+| `#velger` | Trekker elever; alle trekkes før noen kommer igjen |
+| `#grupper` | Jevne grupper med «skal ikke være sammen»-regler |
+| `#verbbingo` | Lærerens opprop, QR til elevbrett |
+| `#verbbingo/elev/past/4` | Elevbrett (`past` eller `participle`, 3–5 ruter) |
+| `#verbbingo/utskrift` | Brett på papir, to per A4-side |
+
+Ny verbliste (f.eks. norske sterke verb): legg til en liste i `src/features/verbbingo.ts`.
+Et verktøy som vokser seg stort kan flyttes ut i egen repo; oppføringen i registeret byttes da
+fra `"intern": true` til en `url`.
 
 ## Kommandoer
 
@@ -29,7 +47,9 @@ Hver app er et eget prosjekt med egen repo og egen Netlify-side. Tavla eier inge
   "fag": ["engelsk", "norsk"],
   "trinn": "5–10",                   // «7» eller «5–10», brukes i søket («engelsk 7»)
   "status": "live",                  // live | dev | idea
-  "url": "https://verbbingo.netlify.app",   // påkrevd unntatt for idea
+  "url": "https://verbbingo.netlify.app",   // påkrevd unntatt for idea og interne verktøy
+  "intern": false,                   // true = verktøy inne i Tavla (#id), da uten url
+  "elevUrl": "#verbbingo/elev",      // valgfritt: hvor QR-koden peker
   "laerer": [{ "navn": "Opprop-skjerm", "url": "https://…/laerer" }],
   "ikon": "/ikoner/verbbingo.svg",
   "farge": ["#8f6bff", "#3d2a8a"],   // gradient på ikonet
@@ -40,6 +60,7 @@ Hver app er et eget prosjekt med egen repo og egen Netlify-side. Tavla eier inge
 ## Veikart
 
 1. ✅ Hjemskjerm med håndskrevet register.
+1. ✅ Innebygde verktøy: timer, elevvelger, gruppedeler, verbbingo.
 2. `tavla.json` i hver app-repo, samlet automatisk ved bygg.
 3. Mal-repo (`tavla-mal`) for småapper; Verbbingo blir den første.
 4. Eget domene og proxy-regler (`tavla.no/pokejakt`), eventuelt felles lærerinnlogging.

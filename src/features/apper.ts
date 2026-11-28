@@ -15,8 +15,12 @@ export interface TavlaApp {
   fag: string[]
   trinn: string
   status: AppStatus
-  /** Adressen elevene åpner. Mangler for apper som bare er en idé. */
+  /** Adressen elevene åpner. Mangler for idéer og for verktøy som er bygget inn i Tavla. */
   url?: string
+  /** Verktøy som ligger inne i Tavla og åpnes på `#<id>`. */
+  intern?: boolean
+  /** Adressen QR-koden peker til, hvis den skiller seg fra `url` (kan være `#…` for interne verktøy). */
+  elevUrl?: string
   laerer: Lenke[]
   ikon: string
   farge: [string, string]
@@ -42,7 +46,8 @@ export function validerManifest(m: unknown): string[] {
   if (typeof a.id === 'string' && !/^[a-z0-9-]+$/.test(a.id)) feil.push('«id» kan bare ha små bokstaver, tall og bindestrek')
   if (!Array.isArray(a.fag) || a.fag.length === 0) feil.push('«fag» må være en liste med minst ett fag')
   if (!['live', 'dev', 'idea'].includes(a.status as string)) feil.push('«status» må være live, dev eller idea')
-  if (a.status !== 'idea' && typeof a.url !== 'string') feil.push('«url» mangler (påkrevd unntatt for idéer)')
+  if (a.status !== 'idea' && !a.intern && typeof a.url !== 'string') feil.push('«url» mangler (påkrevd unntatt for idéer og interne verktøy)')
+  if (a.intern && a.url !== undefined) feil.push('Interne verktøy skal ikke ha «url»')
   if (typeof a.url === 'string' && !/^https:\/\//.test(a.url)) feil.push('«url» må starte med https://')
   if (!Array.isArray(a.farge) || a.farge.length !== 2) feil.push('«farge» må være to fargekoder')
   if (!Array.isArray(a.laerer)) feil.push('«laerer» må være en liste (kan være tom)')
@@ -105,4 +110,17 @@ export function hilsen(time: number): string {
   if (time < 10) return 'God morgen'
   if (time < 17) return 'God dag'
   return 'God kveld'
+}
+
+/** Adressen «Åpne app» går til. Interne verktøy åpnes i samme fane. */
+export function apneUrl(app: TavlaApp): string | null {
+  if (app.intern) return `#${app.id}`
+  return app.url ?? null
+}
+
+/** Full adresse for QR-koden. `opprinnelse` er f.eks. `location.origin`. */
+export function qrUrl(app: TavlaApp, opprinnelse: string): string | null {
+  const mal = app.elevUrl ?? (app.intern ? `#${app.id}` : app.url)
+  if (!mal) return null
+  return new URL(mal, opprinnelse + '/').toString()
 }
