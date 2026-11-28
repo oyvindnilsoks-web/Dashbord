@@ -1,0 +1,101 @@
+[
+  {
+    "id": "glosemester",
+    "navn": "GloseMester",
+    "kort": "Gloseprøver, øving og samlekort. Læreren lager prøver og klasser, elevene øver og bytter kort.",
+    "fag": ["engelsk", "språk"],
+    "trinn": "4–10",
+    "status": "live",
+    "url": "https://glosemester.netlify.app",
+    "laerer": [{ "navn": "Lærerpanel", "url": "https://glosemester.netlify.app/lærer" }],
+    "ikon": "/ikoner/glosemester.svg",
+    "farge": ["#2f9e8f", "#1c5d7a"],
+    "repo": "oyvindnilsoks-web/glosemester-app"
+  },
+  {
+    "id": "impostor",
+    "navn": "The Impostor",
+    "kort": "Live impostor-spill på enkel engelsk. Elevene scanner QR for å bli med, læreren styrer avstemmingene.",
+    "fag": ["engelsk"],
+    "trinn": "5–10",
+    "status": "live",
+    "url": "https://imposter-game-klassen.netlify.app",
+    "laerer": [{ "navn": "Start spill (/host)", "url": "https://imposter-game-klassen.netlify.app/host" }],
+    "ikon": "/ikoner/impostor.svg",
+    "farge": ["#e2534a", "#7a1f3d"],
+    "repo": "oyvindnilsoks-web/imposter-game"
+  },
+  {
+    "id": "pokejakt",
+    "navn": "Pokejakt",
+    "kort": "QR-skattejakt i nærmiljøet. Hver skanning gir en fangst på en felles Pokedex-tavle i klasserommet.",
+    "fag": ["tverrfaglig", "kroppsøving"],
+    "trinn": "1–7",
+    "status": "live",
+    "url": "https://pokejakt.netlify.app",
+    "laerer": [
+      { "navn": "Pokedex-tavla", "url": "https://pokejakt.netlify.app/pokedex.html" },
+      { "navn": "Skriv ut QR-koder", "url": "https://pokejakt.netlify.app/qr-print.html" }
+    ],
+    "ikon": "/ikoner/pokejakt.svg",
+    "farge": ["#f2c14e", "#d9573b"],
+    "repo": "oyvindnilsoks-web/pokejakt"
+  },
+  {
+    "id": "tribes",
+    "navn": "Game of Tribes",
+    "kort": "Tekstbasert valgspill med stammer og karakterer elevene har laget. All spilltekst er på engelsk.",
+    "fag": ["engelsk"],
+    "trinn": "7",
+    "status": "dev",
+    "url": "https://stammespillet.netlify.app",
+    "laerer": [],
+    "ikon": "/ikoner/tribes.svg",
+    "farge": ["#6b8f3a", "#2f4d2a"],
+    "repo": "oyvindnilsoks-web/stammespillet"
+  },
+  {
+    "id": "verbbingo",
+    "navn": "Verbbingo",
+    "kort": "Bingobrett med verb i ulike tider. Læreren roper opp infinitiv, elevene krysser av riktig bøyning.",
+    "fag": ["engelsk", "norsk"],
+    "trinn": "5–10",
+    "status": "idea",
+    "laerer": [],
+    "ikon": "/ikoner/verbbingo.svg",
+    "farge": ["#8f6bff", "#3d2a8a"]
+  },
+  {
+    "id": "velger",
+    "navn": "Elevvelger",
+    "kort": "Lykkehjul med klasselisten. Husker hvem som har svart, så alle kommer med.",
+    "fag": ["alle fag"],
+    "trinn": "1–10",
+    "status": "idea",
+    "laerer": [],
+    "ikon": "/ikoner/velger.svg",
+    "farge": ["#3a7bd5", "#24407a"]
+  },
+  {
+    "id": "grupper",
+    "navn": "Gruppedeler",
+    "kort": "Del klassen i grupper med regler: hvem skal ikke sitte sammen, og jevn fordeling.",
+    "fag": ["alle fag"],
+    "trinn": "1–10",
+    "status": "idea",
+    "laerer": [],
+    "ikon": "/ikoner/grupper.svg",
+    "farge": ["#d9578f", "#7a2a55"]
+  },
+  {
+    "id": "timer",
+    "navn": "Timer",
+    "kort": "Stor nedtelling for prosjektor, med lyd og fargeskift det siste minuttet.",
+    "fag": ["alle fag"],
+    "trinn": "1–10",
+    "status": "idea",
+    "laerer": [],
+    "ikon": "/ikoner/timer.svg",
+    "farge": ["#4a5568", "#1f2733"]
+  }
+]
