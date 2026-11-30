@@ -1,7 +1,7 @@
 // Felles byggeklosser for Aktivitetshefte 7: tilstand via context, tekstformatering, stjerner og blokker.
 import { createContext, useContext, type CSSProperties, type ReactNode } from 'react'
 import { formater } from '../features/aktivitetshefte/tekst'
-import { LYTTEROM } from '../features/aktivitetshefte/innhold'
+import { lydfil } from '../features/aktivitetshefte/innhold'
 import type { Blokk, Nivaa } from '../features/aktivitetshefte/typer'
 import type { HefteTilstand, Svarverdi } from '../features/aktivitetshefte/tilstand'
 import { knapp } from '../components/stil'
@@ -151,14 +151,16 @@ export function Blokker({ blokker, inni = false }: { blokker?: Blokk[]; inni?: b
           case 'lesetekst':
             return (
               <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                {b.lytt && (
-                  <a href={`${LYTTEROM}#${b.lytt}`} target="_blank" rel="noopener noreferrer" style={{ ...trykk, alignSelf: 'flex-start' }}>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
-                      <path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />
-                    </svg>
-                    Lytt til teksten
-                    <span style={{ fontSize: '.8rem', color: 'var(--color-svak)', fontWeight: 400 }}>(ny fane)</span>
-                  </a>
+                {b.lytt && lydfil(b.lytt) && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', padding: '10px 14px', borderRadius: 14, background: 'var(--color-glass)', alignSelf: 'flex-start', maxWidth: '100%' }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontWeight: 600 }}>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+                        <path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />
+                      </svg>
+                      Lytt til teksten
+                    </span>
+                    <audio controls preload="none" src={lydfil(b.lytt)!} style={{ maxWidth: '100%', height: 40 }} aria-label="Lytt til teksten" />
+                  </div>
                 )}
                 <div lang="en" style={{ fontSize: '1.12rem', lineHeight: 1.7, maxWidth: '66ch', display: 'flex', flexDirection: 'column', gap: 12 }}>
                   {b.avsnitt.map((a, j) => (

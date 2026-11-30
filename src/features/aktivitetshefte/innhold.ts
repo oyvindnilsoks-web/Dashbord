@@ -9,6 +9,10 @@ export const bilde = (navn: string) => `${BILDER}${navn}`
 /** Lytterommet der lesetekstene leses høyt (åpnes i ny fane). */
 export const LYTTEROM = 'https://claude.ai/artifact/2R5nHj66aH85Dq6DYNtYRy'
 
+/** Lydfilene til lesetekstene ligger på Tavla selv, så elevene kan lytte rett på siden. */
+const LYDFILER: Record<string, string> = { pip: 'pip', bonfire: 'bonfire', bottle: 'bottle', truce: 'truce', christmas: 'xmas' }
+export const lydfil = (lytt: string): string | null => (LYDFILER[lytt] ? `${BILDER}lyd/${LYDFILER[lytt]}.mp3` : null)
+
 export const seksjoner: Seksjon[] = [
   { id: 'bingo', navn: 'Activity Bingo', om: 'Aktiviteter hjemme og på skolen. Fem på rad gir BINGO!', farge: '#f2c14e', bilde: bilde('cover4.jpg') },
   { id: 'start', navn: 'Start here', om: 'Velkommen og oppgaveord', farge: '#c9d3e0', bilde: bilde('cover4.jpg') },

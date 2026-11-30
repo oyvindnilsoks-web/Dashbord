@@ -90,3 +90,12 @@ describe('innholdet', () => {
     expect(jakt).toEqual(Object.keys(puslespill.ordjakt).sort())
   })
 })
+
+describe('lyd på siden', () => {
+  it('alle lesetekster med «lytt» har en lydfil', async () => {
+    const { lydfil } = await import('./innhold')
+    const lytt = JSON.stringify(sider).match(/"lytt":"([a-z_]+)"/g)?.map((x) => x.split('"')[3]) ?? []
+    expect(lytt.length).toBe(5)
+    for (const l of lytt) expect(lydfil(l), l).toMatch(/^\/aktivitetshefte\/lyd\/[a-z]+\.mp3$/)
+  })
+})
