@@ -4,7 +4,7 @@ import { Chess, type Square } from 'chess.js'
 import { Chessboard } from 'react-chessboard'
 import VerktoySide from '../components/VerktoySide'
 import { etikett, knapp, panel, primar } from '../components/stil'
-import { NIVAAER, VERDI, hentNivaa, type MotorTrekk } from '../features/sjakk/motor'
+import { NIVAAER, VERDI, hentNivaa, hjelpPaaNivaa, type MotorTrekk } from '../features/sjakk/motor'
 import { les, skriv } from '../lib/lagring'
 
 type Farge = 'w' | 'b'
@@ -50,9 +50,12 @@ export default function Sjakk() {
   const brettRamme = useRef<HTMLDivElement>(null)
   const worker = useRef<Worker | null>(null)
   const forespørsel = useRef(0)
+  const tipsForespørsel = useRef(0)
+  const [tips, setTips] = useState<{ fen: string; trekk: MotorTrekk } | null>(null)
 
   const spill = spillRef.current
   const motorFarge: Farge = farge === 'w' ? 'b' : 'w'
+  const hjelp = hjelpPaaNivaa(nivaa)
 
   // Brettet fyller rammen.
   useEffect(() => {
@@ -79,8 +82,8 @@ export default function Sjakk() {
     const startet = Date.now()
     setTenker(true)
     const w = worker.current
-    const svar = (e: MessageEvent<{ id: number; trekk: MotorTrekk | null }>) => {
-      if (e.data.id !== id) return
+    const svar = (e: MessageEvent<{ id: number; type: string; trekk: MotorTrekk | null }>) => {
+      if (e.data.type !== 'trekk' || e.data.id !== id) return
       w.removeEventListener('message', svar)
       // Litt «tenketid» også på de raske nivåene, så trekket ikke kommer brått.
       const vent = Math.max(0, 450 - (Date.now() - startet))
@@ -99,9 +102,25 @@ export default function Sjakk() {
       }, vent)
     }
     w.addEventListener('message', svar)
-    w.postMessage({ id, fen: spill.fen(), nivaa })
+    w.postMessage({ id, type: 'trekk', fen: spill.fen(), nivaa })
     return () => w.removeEventListener('message', svar)
   }, [fen, motorFarge, nivaa, spill])
+
+  // Nivå 1: regn ut beste trekk for spilleren og vis det som en grønn pil.
+  useEffect(() => {
+    if (!hjelp.visBesteTrekk || spill.isGameOver() || spill.turn() !== farge || !worker.current) return
+    const id = ++tipsForespørsel.current
+    const w = worker.current
+    const posisjon = spill.fen()
+    const svar = (e: MessageEvent<{ id: number; type: string; trekk: MotorTrekk | null }>) => {
+      if (e.data.type !== 'tips' || e.data.id !== id) return
+      w.removeEventListener('message', svar)
+      if (e.data.trekk) setTips({ fen: posisjon, trekk: e.data.trekk })
+    }
+    w.addEventListener('message', svar)
+    w.postMessage({ id, type: 'tips', fen: posisjon, nivaa })
+    return () => w.removeEventListener('message', svar)
+  }, [fen, farge, hjelp.visBesteTrekk, nivaa, spill])
 
   function avbrytMotor() {
     forespørsel.current++
@@ -152,9 +171,16 @@ export default function Sjakk() {
     feltStil[siste.from] = { background: 'rgba(242, 193, 78, .42)' }
     feltStil[siste.to] = { background: 'rgba(242, 193, 78, .55)' }
   }
+  // Beste trekk (nivå 1): grønne felt og pil, bare så lenge stillingen er den tipset gjelder.
+  const visTips = hjelp.visBesteTrekk && !tenker && tips && tips.fen === fen && spill.turn() === farge ? tips.trekk : null
+  if (visTips) {
+    feltStil[visTips.from] = { background: 'rgba(76, 175, 80, .5)' }
+    feltStil[visTips.to] = { background: 'rgba(76, 175, 80, .6)' }
+  }
   if (valgt) {
     feltStil[valgt] = { background: 'rgba(124, 196, 255, .55)' }
-    for (const t of spill.moves({ square: valgt, verbose: true })) {
+    // Mulige trekk vises som prikker bare på nivå 1–4.
+    if (hjelp.visMuligeTrekk) for (const t of spill.moves({ square: valgt, verbose: true })) {
       feltStil[t.to] = {
         ...feltStil[t.to],
         background: t.captured
@@ -222,6 +248,10 @@ export default function Sjakk() {
               boardOrientation={orientering}
               onPieceDrop={(fra, til) => prøvTrekk(fra, til)}
               onSquareClick={(f) => klikk(f)}
+              onPieceDragBegin={(_, f) => { if (spill.turn() === farge && !tenker) setValgt(f) }}
+              onPieceDragEnd={() => setValgt(null)}
+              customArrows={visTips ? [[visTips.from as Square, visTips.to as Square, 'rgba(56, 142, 60, .85)']] : []}
+              areArrowsAllowed={false}
               isDraggablePiece={({ piece }) => !tenker && piece[0] === farge && spill.turn() === farge}
               autoPromoteToQueen
               animationDuration={220}
@@ -268,6 +298,12 @@ export default function Sjakk() {
             <div>
               <div style={{ fontWeight: 700 }}>{motstander.navn}</div>
               <div style={{ fontSize: '.9rem', color: 'var(--color-dempet)' }}>{motstander.beskrivelse}</div>
+              {hjelp.visMuligeTrekk && (
+                <div style={{ fontSize: '.85rem', color: 'var(--color-live)', marginTop: 6 }}>
+                  Hjelp: trykk på en brikke for å se hvor den kan gå.
+                  {hjelp.visBesteTrekk && ' Den grønne pilen viser beste trekk.'}
+                </div>
+              )}
             </div>
           </div>
 

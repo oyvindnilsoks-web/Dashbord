@@ -159,7 +159,24 @@ export interface MotorTrekk {
  * (kan byttes ut i tester). Returnerer null hvis spillet er over.
  */
 export function velgTrekk(fen: string, nivaaNr: number, rng: Rng = Math.random, naa: () => number = Date.now): MotorTrekk | null {
-  const nivaa = hentNivaa(nivaaNr)
+  return sokTrekk(fen, hentNivaa(nivaaNr), rng, naa)
+}
+
+/** Søket bak tipset om beste trekk: uten støy og tilfeldige trekk, med kort tidsgrense. */
+export const TIPS_SOK: Nivaa = { nr: 0, navn: 'Tips', beskrivelse: 'Beste trekk', dybde: 5, rolig: true, stoy: 0, tilfeldig: 0, tidMs: 800 }
+
+/** Beste trekk for den som skal trekke, til «beste trekk»-markeringen på nivå 1. */
+export function besteTrekk(fen: string, naa: () => number = Date.now): MotorTrekk | null {
+  return sokTrekk(fen, TIPS_SOK, Math.random, naa)
+}
+
+/** Hvilken hjelp spilleren får på hvert nivå. */
+export function hjelpPaaNivaa(nivaaNr: number): { visMuligeTrekk: boolean; visBesteTrekk: boolean } {
+  const nr = hentNivaa(nivaaNr).nr
+  return { visMuligeTrekk: nr <= 4, visBesteTrekk: nr === 1 }
+}
+
+function sokTrekk(fen: string, nivaa: Nivaa, rng: Rng, naa: () => number): MotorTrekk | null {
   const b = new Brett(fen)
   const lovlige = b.lovlige()
   if (lovlige.length === 0) return null

@@ -442,7 +442,7 @@
       "ingress": "Sjakk mot datamaskinen på ti nivåer, fra «Nybegynner» til «Stormester». Passer både for dem som nettopp har lært reglene og for klassens sjakkesser.",
       "bruk": [
         "Velg nivå 1–10 og om du vil spille som hvit eller svart.",
-        "Dra en brikke, eller trykk på brikken og så på feltet. Lovlige trekk markeres.",
+        "Dra en brikke, eller trykk på brikken og så på feltet. På nivå 1–4 vises hvor brikken kan gå, og på nivå 1 viser en grønn pil beste trekk.",
         "Angre trekk for å prøve igjen, og snu brettet når du vil."
       ],
       "tips": [
