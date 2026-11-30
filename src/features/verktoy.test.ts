@@ -18,6 +18,7 @@ describe('parseRute', () => {
     expect(parseRute('#ordbingo/elev/' + encodeURIComponent('was/were'))).toEqual({ app: 'ordbingo', deler: ['elev', 'was/were'] })
     expect(parseRute('')).toEqual({ app: null, deler: [] })
     expect(parseRute('#/Timer')).toEqual({ app: 'timer', deler: [] })
+    expect(parseRute('#aktivitetshefte/ch-cross')).toEqual({ app: 'aktivitetshefte', deler: ['ch-cross'] })
   })
 })
 

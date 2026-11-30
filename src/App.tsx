@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import register from './data/apper.json'
 import { filtrerApper, type AppStatus, type TavlaApp } from './features/apper'
 import AppIkon from './components/AppIkon'
@@ -9,6 +9,9 @@ import Timer from './verktoy/Timer'
 import Elevvelger from './verktoy/Elevvelger'
 import Gruppedeler from './verktoy/Gruppedeler'
 import Ordbingo from './verktoy/Ordbingo'
+
+// Stort verktøy: lastes først når det åpnes, så hjemskjermen holder seg rask.
+const Aktivitetshefte = lazy(() => import('./verktoy/Aktivitetshefte'))
 
 const apper = register as TavlaApp[]
 type Visning = 'alle' | AppStatus
@@ -67,6 +70,12 @@ export default function App() {
     case 'ordbingo':
     case 'verbbingo': // gammel adresse
       return <Ordbingo deler={rute.deler} />
+    case 'aktivitetshefte':
+      return (
+        <Suspense fallback={<p style={{ padding: 32, color: 'var(--color-dempet)' }}>Laster aktivitetsheftet …</p>}>
+          <Aktivitetshefte deler={rute.deler} />
+        </Suspense>
+      )
     default:
       return <Hjemskjerm />
   }

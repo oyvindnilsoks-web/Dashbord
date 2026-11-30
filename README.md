@@ -20,10 +20,15 @@ i lærerens nettleser (localStorage), aldri på en server.
 | `#ordbingo` | Lærerens opprop, egne ordlister, QR til elevbrett |
 | `#ordbingo/elev/<str>/<navn>/<svar>` | Elevbrett; hele svarlista ligger i lenken, så elevene trenger ingen server |
 | `#ordbingo/utskrift` | Brett på papir, to per A4-side |
+| `#aktivitetshefte` | Aktivitetshefte 7 (Word Explorers, engelsk): oppgaver med retting, kryssord og ordjakter. Svar lagres per enhet |
+| `#aktivitetshefte/laerer` | Kompetansemål og «vis fasit på alle oppgaver» |
 
 Ordbingo tar hvilke som helst par, ett per linje: `det læreren roper opp = det elevene finner`
 (f.eks. `hund = dog`, `to go = went`, `3 · 4 = 12`). Én linje med bare ett ord gir samme ord på
 begge sider. Egne lister lagres i lærerens nettleser. Ferdige lister ligger i `src/features/ordbingo.ts`.
+Innholdet i aktivitetsheftet ligger i `src/features/aktivitetshefte/innhold.ts`. Kryssord og ordjakter er eksportert fra
+hefte-generatoren med `scripts/eksporter-aktivitetshefte.py`, så de er like som på papir.
+
 Et verktøy som vokser seg stort kan flyttes ut i egen repo; oppføringen i registeret byttes da
 fra `"intern": true` til en `url`.
 

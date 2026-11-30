@@ -11,6 +11,9 @@
   --color-live: #5fd39a;
   --color-dev: #f2c14e;
   --color-idea: #b59cff;
+  --color-ok: #5fd39a;      /* riktig svar */
+  --color-igjen: #f2c14e;   /* prøv igjen (vennlig, ikke rødt) */
+  --color-fasit: #9fd0ff;   /* fasit som eleven har bedt om */
   --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
   --font-tekst: 'Figtree', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
