@@ -363,7 +363,7 @@ function Sorter({ o, nokkel, vis, fasit }: OppgaveProps<SorterOppgave>) {
   const rett = rettIndekser(o.svar, svar)
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 10, maxWidth: 760 }}>
         {o.ord.map((w, i) => (
           <li key={i} style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
             <span id={`${nokkel}-o${i}`} style={{ flex: '1 1 180px', fontSize: '1.03rem', fontWeight: 600 }}>

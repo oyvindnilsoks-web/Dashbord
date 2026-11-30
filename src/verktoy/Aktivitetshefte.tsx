@@ -29,7 +29,7 @@ export default function Aktivitetshefte({ deler }: { deler: string[] }) {
       {del === 'laerer' ? (
         <Laerer onNullstill={() => setT(tomTilstand())} onVisFasit={(v) => setT((x) => ({ ...x, visFasit: v || undefined }))} />
       ) : side ? (
-        <SideVisning side={side} />
+        <SideVisning key={side.id} side={side} />
       ) : (
         <Innhold onNullstill={() => setT(tomTilstand())} />
       )}
@@ -43,7 +43,7 @@ function Fremdrift() {
   const { t } = useHefte()
   const f = fremdrift(sider, t, puslespill)
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 200, flex: '1 1 240px', maxWidth: 420 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxWidth: 420 }}>
       <span style={{ fontSize: '.95rem' }}>
         <strong>{f.ferdige}</strong> av {f.antall} sider ferdige
       </span>
@@ -108,7 +108,7 @@ function Innhold({ onNullstill }: { onNullstill: () => void }) {
         </div>
       </section>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 330px), 1fr))', gap: 16 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 330px), 1fr))', gap: 16, alignItems: 'start' }}>
         {seksjoner.map((sek) => {
           const liste = sider.filter((s) => s.seksjon === sek.id)
           const ferdige = liste.filter((s) => sideStatus(s, t, puslespill).ferdig).length
@@ -246,7 +246,7 @@ function SideVisning({ side }: { side: Side }) {
         )}
 
         {side.oppgaver.map((o) => (
-          <OppgaveKort key={o.id} sideId={side.id} o={o} farge={sek.farge} />
+          <OppgaveKort key={`${side.id}.${o.id}`} sideId={side.id} o={o} farge={sek.farge} />
         ))}
 
         <nav aria-label="Bla i heftet" style={{ display: 'flex', gap: 10, justifyContent: 'space-between', flexWrap: 'wrap', borderTop: '1px solid var(--color-glass-kant)', paddingTop: 16 }}>

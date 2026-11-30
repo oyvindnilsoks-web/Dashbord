@@ -16,6 +16,8 @@ export default function Kryssord({ sideId, o, nokkel, fasit }: OppgaveProps<Krys
   const [retning, setRetning] = useState<Retning>('vannrett')
   const [visFeil, setVisFeil] = useState(false)
   const refs = useRef<(HTMLInputElement | null)[]>([])
+  // Var ruta allerede valgt før trykket? Da bytter et nytt trykk retning.
+  const varAktiv = useRef(false)
   const rett = rettKryssord(k, svar)
   const lost = lostOrd(k, svar)
   const aktivtOrd = aktiv === null ? null : ordGjennom(k, aktiv, retning)
@@ -109,7 +111,8 @@ export default function Kryssord({ sideId, o, nokkel, fasit }: OppgaveProps<Krys
                   aria-label={`${r.nr ? `${r.nr}, ` : ''}rad ${Math.floor(i / k.kolonner) + 1}, kolonne ${(i % k.kolonner) + 1}`}
                   aria-invalid={galt || undefined}
                   onFocus={() => setAktiv(i)}
-                  onClick={() => aktiv === i && bytt(i)}
+                  onPointerDown={() => (varAktiv.current = aktiv === i)}
+                  onClick={() => varAktiv.current && bytt(i)}
                   onKeyDown={(e) => tast(e, i)}
                   onChange={(e) => {
                     const v = e.target.value.replace(/[^a-zA-ZæøåÆØÅ]/g, '')
