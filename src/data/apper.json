@@ -21,7 +21,8 @@
       "#2f9e8f",
       "#1c5d7a"
     ],
-    "repo": "oyvindnilsoks-web/glosemester-app"
+    "repo": "oyvindnilsoks-web/glosemester-app",
+    "kortlenke": "https://bit.ly/4j8Za2T"
   },
   {
     "id": "impostor",
@@ -44,7 +45,8 @@
       "#e2534a",
       "#7a1f3d"
     ],
-    "repo": "oyvindnilsoks-web/imposter-game"
+    "repo": "oyvindnilsoks-web/imposter-game",
+    "kortlenke": "https://bit.ly/3XgxWia"
   },
   {
     "id": "pokejakt",
@@ -72,7 +74,8 @@
       "#f2c14e",
       "#d9573b"
     ],
-    "repo": "oyvindnilsoks-web/pokejakt"
+    "repo": "oyvindnilsoks-web/pokejakt",
+    "kortlenke": "https://bit.ly/48Ub1vI"
   },
   {
     "id": "tribes",
@@ -90,7 +93,8 @@
       "#6b8f3a",
       "#2f4d2a"
     ],
-    "repo": "oyvindnilsoks-web/stammespillet"
+    "repo": "oyvindnilsoks-web/stammespillet",
+    "kortlenke": "https://bit.ly/3SBFb2m"
   },
   {
     "id": "ordbingo",
@@ -193,6 +197,8 @@
       "#1d5d4f"
     ],
     "intern": true,
-    "repo": "oyvindnilsoks-web/dashbord"
+    "repo": "oyvindnilsoks-web/dashbord",
+    "kortlenke": "https://bit.ly/4AZjAkT",
+    "elevUrl": "#aktivitetshefte"
   }
 ]

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import register from '../data/apper.json'
-import { apneUrl, filtrerApper, qrUrl, hilsen, passerTrinn, sorterApper, validerManifest, validerRegister, type TavlaApp } from './apper'
+import { apneUrl, filtrerApper, qrUrl, hilsen, passerTrinn, sorterApper, validerManifest, validerRegister, visKortlenke, type TavlaApp } from './apper'
 
 const apper = register as TavlaApp[]
 
@@ -81,5 +81,19 @@ describe('adresser', () => {
   })
   it('avviser url på interne verktøy', () => {
     expect(validerManifest({ ...timer, url: 'https://x.no' })).toContain('Interne verktøy skal ikke ha «url»')
+  })
+})
+
+describe('kortlenke', () => {
+  const app = apper.find((a) => a.id === 'aktivitetshefte')!
+  it('viser kortlenken uten https://', () => {
+    expect(visKortlenke(app)).toMatch(/^bit\.ly\//)
+    expect(visKortlenke({ ...app, kortlenke: undefined })).toBeNull()
+  })
+  it('avviser kortlenke uten https://', () => {
+    expect(validerManifest({ ...app, kortlenke: 'bit.ly/x' })).toContain('«kortlenke» må starte med https://')
+  })
+  it('aktivitetsheftet har QR til elevsiden', () => {
+    expect(qrUrl(app, 'https://digitavla.netlify.app')).toBe('https://digitavla.netlify.app/#aktivitetshefte')
   })
 })

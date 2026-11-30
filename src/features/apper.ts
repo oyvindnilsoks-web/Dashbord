@@ -21,6 +21,8 @@ export interface TavlaApp {
   intern?: boolean
   /** Adressen QR-koden peker til, hvis den skiller seg fra `url` (kan være `#…` for interne verktøy). */
   elevUrl?: string
+  /** Kort lenke elevene kan skrive inn (f.eks. bit.ly), vises stort i appvinduet. */
+  kortlenke?: string
   laerer: Lenke[]
   ikon: string
   farge: [string, string]
@@ -49,6 +51,8 @@ export function validerManifest(m: unknown): string[] {
   if (a.status !== 'idea' && !a.intern && typeof a.url !== 'string') feil.push('«url» mangler (påkrevd unntatt for idéer og interne verktøy)')
   if (a.intern && a.url !== undefined) feil.push('Interne verktøy skal ikke ha «url»')
   if (typeof a.url === 'string' && !/^https:\/\//.test(a.url)) feil.push('«url» må starte med https://')
+  if (a.kortlenke !== undefined && (typeof a.kortlenke !== 'string' || !/^https:\/\//.test(a.kortlenke)))
+    feil.push('«kortlenke» må starte med https://')
   if (!Array.isArray(a.farge) || a.farge.length !== 2) feil.push('«farge» må være to fargekoder')
   if (!Array.isArray(a.laerer)) feil.push('«laerer» må være en liste (kan være tom)')
   return feil
@@ -123,4 +127,9 @@ export function qrUrl(app: TavlaApp, opprinnelse: string): string | null {
   const mal = app.elevUrl ?? (app.intern ? `#${app.id}` : app.url)
   if (!mal) return null
   return new URL(mal, opprinnelse + '/').toString()
+}
+
+/** Kortlenken uten https:// – slik elevene skriver den inn. */
+export function visKortlenke(app: TavlaApp): string | null {
+  return app.kortlenke ? app.kortlenke.replace(/^https?:\/\//, '') : null
 }
