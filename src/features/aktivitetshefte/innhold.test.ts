@@ -1,5 +1,3 @@
-import { existsSync } from 'node:fs'
-import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { seksjoner, sider } from './innhold'
 import { puslespill } from './puslespill'
@@ -7,7 +5,9 @@ import { alleLuker, merkFelt } from './tekst'
 import type { Blokk, Oppgave } from './typer'
 
 const alleOppgaver = sider.flatMap((s) => s.oppgaver.map((o) => ({ s, o })))
-const offentlig = (src: string) => join(__dirname, '../../../public', src)
+// Filene i public/ (Vite lister dem uten å laste dem)
+const filer = new Set(Object.keys(import.meta.glob('../../../public/aktivitetshefte/*', { query: '?url' })).map((f) => f.replace('../../../public', '')))
+const finnes = (src: string) => filer.has(src)
 
 describe('innholdet', () => {
   it('har unike side-id-er og oppgave-id-er', () => {
@@ -77,7 +77,7 @@ describe('innholdet', () => {
         if (o.type === 'luker' && o.bilder) bilder.push(...o.bilder.map((b) => b.src))
       }
     }
-    for (const b of bilder) expect(existsSync(offentlig(b)), b).toBe(true)
+    for (const b of bilder) expect(finnes(b), b).toBe(true)
   })
   it('lytte-lenkene peker på kjente ankre', () => {
     const ankre = sider.flatMap((s) => s.oppgaver.flatMap((o) => (o.blokker ?? []).flatMap((b) => (b.type === 'lesetekst' && b.lytt ? [b.lytt] : []))))

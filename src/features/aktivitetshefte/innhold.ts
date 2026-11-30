@@ -1,7 +1,7 @@
 // Innholdet i «Word Explorers – Aktivitetshefte 5» (7. trinn), tilpasset skjerm.
 // Tekstene er hentet fra den trykte boka (out_e/booklet.html) og fasiten fra svarsidene.
 // Bokas egne sidetall og oppgavenumre er beholdt, så elever med papirheftet kan følge med.
-import type { Seksjon, SeksjonId, Side } from './typer'
+import type { Celle, Seksjon, SeksjonId, Side } from './typer'
 
 const BILDER = '/aktivitetshefte/'
 export const bilde = (navn: string) => `${BILDER}${navn}`
@@ -1287,7 +1287,7 @@ export const sider: Side[] = [
         nivaa: 1,
         instruks: 'Write down English books, comics or texts you choose to read. Give them stars.',
         kolonner: ['Title', 'Author', 'Pages', 'Stars'],
-        rader: Array.from({ length: 5 }, () => [{}, {}, {}, { stjerner: true as const }]),
+        rader: Array.from({ length: 5 }, (): Celle[] => [{}, {}, {}, { stjerner: true }]),
       },
       {
         id: '2',
