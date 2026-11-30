@@ -159,6 +159,12 @@ export function oppgaveStatus(sideId: string, o: Oppgave, t: HefteTilstand, p: P
   }
 }
 
+/** Hvor mange ruter som er krysset av (FREE teller med) og hvor mange bingoer eleven har på bingobrettet. */
+export function bingoStatus(ruter: string[], v: Svarverdi | undefined): { kryss: number; bingoer: number; totalt: number } {
+  const kryss = somBoolliste(v, ruter.length).map((x, i) => x || ruter[i] === 'FREE')
+  return { kryss: kryss.filter(Boolean).length, bingoer: antallBingo(kryss, 5), totalt: ruter.length }
+}
+
 export const KLASSER = ['noun', 'verb', 'adjective', 'number'] as const
 
 // ---------- Sider og hele heftet
