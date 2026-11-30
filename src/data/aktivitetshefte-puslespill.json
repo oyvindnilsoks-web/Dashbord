@@ -1,0 +1,3519 @@
+{
+ "kryssord": {
+  "ch-cross": {
+   "rader": 14,
+   "kolonner": 14,
+   "ord": [
+    {
+     "nr": 3,
+     "ord": "ICICLE",
+     "hint": "A pointed stick of ice hanging from a roof.",
+     "rad": 2,
+     "kol": 8,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 6,
+     "ord": "TRUCE",
+     "hint": "A short stop in fighting, like in 1914.",
+     "rad": 5,
+     "kol": 0,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 8,
+     "ord": "TRADITION",
+     "hint": "Something people have done the same way for many years.",
+     "rad": 7,
+     "kol": 5,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 9,
+     "ord": "AVALANCHE",
+     "hint": "A huge mass of snow sliding down a mountain.",
+     "rad": 9,
+     "kol": 2,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 10,
+     "ord": "GENEROUS",
+     "hint": "Happy to give and share with others.",
+     "rad": 11,
+     "kol": 3,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 11,
+     "ord": "SOLSTICE",
+     "hint": "The shortest day of the year is the winter ___.",
+     "rad": 13,
+     "kol": 5,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 1,
+     "ord": "BLIZZARD",
+     "hint": "A storm with strong wind and lots of snow.",
+     "rad": 0,
+     "kol": 8,
+     "retning": "loddrett"
+    },
+    {
+     "nr": 2,
+     "ord": "MISTLETOE",
+     "hint": "A green plant people kiss under at Christmas.",
+     "rad": 1,
+     "kol": 10,
+     "retning": "loddrett"
+    },
+    {
+     "nr": 4,
+     "ord": "HIBERNATE",
+     "hint": "What bears do all winter.",
+     "rad": 3,
+     "kol": 6,
+     "retning": "loddrett"
+    },
+    {
+     "nr": 5,
+     "ord": "AURORA",
+     "hint": "The northern lights – in one word.",
+     "rad": 4,
+     "kol": 2,
+     "retning": "loddrett"
+    },
+    {
+     "nr": 7,
+     "ord": "FROSTBITE",
+     "hint": "Damage to fingers or toes from extreme cold.",
+     "rad": 5,
+     "kol": 12,
+     "retning": "loddrett"
+    }
+   ]
+  },
+  "crossword": {
+   "rader": 11,
+   "kolonner": 13,
+   "ord": [
+    {
+     "nr": 3,
+     "ord": "WINTER",
+     "hint": "The coldest season of the year.",
+     "rad": 1,
+     "kol": 0,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 8,
+     "ord": "ORANGE",
+     "hint": "A fruit – and a colour!",
+     "rad": 4,
+     "kol": 7,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 9,
+     "ord": "BIRTHDAY",
+     "hint": "The day you get a year older.",
+     "rad": 7,
+     "kol": 1,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 10,
+     "ord": "WATER",
+     "hint": "You drink it, and fish live in it.",
+     "rad": 10,
+     "kol": 3,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 1,
+     "ord": "PIZZA",
+     "hint": "Round Italian food with cheese and tomato.",
+     "rad": 0,
+     "kol": 9,
+     "retning": "loddrett"
+    },
+    {
+     "nr": 2,
+     "ord": "MOUSE",
+     "hint": "A small animal that likes cheese.",
+     "rad": 0,
+     "kol": 12,
+     "retning": "loddrett"
+    },
+    {
+     "nr": 4,
+     "ord": "TEACHER",
+     "hint": "The person who helps you learn at school.",
+     "rad": 1,
+     "kol": 3,
+     "retning": "loddrett"
+    },
+    {
+     "nr": 5,
+     "ord": "SNOWMAN",
+     "hint": "You build it in winter with a carrot nose.",
+     "rad": 2,
+     "kol": 7,
+     "retning": "loddrett"
+    },
+    {
+     "nr": 6,
+     "ord": "RAINBOW",
+     "hint": "It has seven colours and you see it after rain.",
+     "rad": 3,
+     "kol": 1,
+     "retning": "loddrett"
+    },
+    {
+     "nr": 7,
+     "ord": "ELEPHANT",
+     "hint": "A very big grey animal with a trunk.",
+     "rad": 3,
+     "kol": 5,
+     "retning": "loddrett"
+    }
+   ]
+  },
+  "cw-xmas": {
+   "rader": 8,
+   "kolonner": 17,
+   "ord": [
+    {
+     "nr": 5,
+     "ord": "SLEIGH",
+     "hint": "Santa rides in it over the roofs.",
+     "rad": 2,
+     "kol": 8,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 7,
+     "ord": "CHIMNEY",
+     "hint": "Santa comes down it in the UK story.",
+     "rad": 4,
+     "kol": 5,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 8,
+     "ord": "SNOW",
+     "hint": "White and cold, it falls from the sky.",
+     "rad": 4,
+     "kol": 13,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 9,
+     "ord": "REINDEER",
+     "hint": "This animal pulls Santa's sleigh.",
+     "rad": 6,
+     "kol": 0,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 10,
+     "ord": "TURKEY",
+     "hint": "A big bird many British families eat at Christmas.",
+     "rad": 6,
+     "kol": 10,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 1,
+     "ord": "STOCKING",
+     "hint": "Children hang it up for Father Christmas.",
+     "rad": 0,
+     "kol": 3,
+     "retning": "loddrett"
+    },
+    {
+     "nr": 2,
+     "ord": "PRESENT",
+     "hint": "You give it and you get it.",
+     "rad": 0,
+     "kol": 10,
+     "retning": "loddrett"
+    },
+    {
+     "nr": 3,
+     "ord": "CANDLE",
+     "hint": "It gives light – be careful, it's hot!",
+     "rad": 1,
+     "kol": 1,
+     "retning": "loddrett"
+    },
+    {
+     "nr": 4,
+     "ord": "CRACKER",
+     "hint": "You pull it at dinner – bang!",
+     "rad": 1,
+     "kol": 5,
+     "retning": "loddrett"
+    },
+    {
+     "nr": 6,
+     "ord": "ANGEL",
+     "hint": "It often sits on top of the tree. It has wings.",
+     "rad": 3,
+     "kol": 14,
+     "retning": "loddrett"
+    }
+   ]
+  },
+  "cw-animals": {
+   "rader": 12,
+   "kolonner": 9,
+   "ord": [
+    {
+     "nr": 3,
+     "ord": "DOLPHIN",
+     "hint": "A clever animal that lives in the sea.",
+     "rad": 1,
+     "kol": 0,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 5,
+     "ord": "KANGAROO",
+     "hint": "It jumps and carries its baby in a pocket.",
+     "rad": 3,
+     "kol": 1,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 7,
+     "ord": "TIGER",
+     "hint": "A big orange cat with black stripes.",
+     "rad": 6,
+     "kol": 2,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 10,
+     "ord": "ZEBRA",
+     "hint": "A horse with black and white stripes.",
+     "rad": 9,
+     "kol": 4,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 1,
+     "ord": "MONKEY",
+     "hint": "It climbs trees and loves bananas.",
+     "rad": 0,
+     "kol": 1,
+     "retning": "loddrett"
+    },
+    {
+     "nr": 2,
+     "ord": "GIRAFFE",
+     "hint": "It has a very long neck.",
+     "rad": 0,
+     "kol": 5,
+     "retning": "loddrett"
+    },
+    {
+     "nr": 4,
+     "ord": "PENGUIN",
+     "hint": "A black and white bird that can't fly, but swims well.",
+     "rad": 1,
+     "kol": 3,
+     "retning": "loddrett"
+    },
+    {
+     "nr": 6,
+     "ord": "OWL",
+     "hint": "A bird that is awake at night.",
+     "rad": 3,
+     "kol": 8,
+     "retning": "loddrett"
+    },
+    {
+     "nr": 8,
+     "ord": "RABBIT",
+     "hint": "It has long ears and likes carrots.",
+     "rad": 6,
+     "kol": 6,
+     "retning": "loddrett"
+    },
+    {
+     "nr": 9,
+     "ord": "SNAKE",
+     "hint": "It has no legs.",
+     "rad": 7,
+     "kol": 8,
+     "retning": "loddrett"
+    }
+   ]
+  },
+  "cw-food": {
+   "rader": 7,
+   "kolonner": 13,
+   "ord": [
+    {
+     "nr": 5,
+     "ord": "CARROT",
+     "hint": "An orange vegetable.",
+     "rad": 1,
+     "kol": 6,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 6,
+     "ord": "PIZZA",
+     "hint": "Round, with tomato and cheese.",
+     "rad": 2,
+     "kol": 0,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 7,
+     "ord": "APPLE",
+     "hint": "A red or green fruit.",
+     "rad": 3,
+     "kol": 8,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 9,
+     "ord": "PANCAKE",
+     "hint": "Flat and round – nice with jam!",
+     "rad": 6,
+     "kol": 0,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 1,
+     "ord": "BREAD",
+     "hint": "You make sandwiches with it.",
+     "rad": 0,
+     "kol": 8,
+     "retning": "loddrett"
+    },
+    {
+     "nr": 2,
+     "ord": "SOUP",
+     "hint": "You eat it with a spoon. It is often hot.",
+     "rad": 0,
+     "kol": 10,
+     "retning": "loddrett"
+    },
+    {
+     "nr": 3,
+     "ord": "MILK",
+     "hint": "A white drink from cows.",
+     "rad": 1,
+     "kol": 1,
+     "retning": "loddrett"
+    },
+    {
+     "nr": 4,
+     "ord": "BANANA",
+     "hint": "A long yellow fruit.",
+     "rad": 1,
+     "kol": 4,
+     "retning": "loddrett"
+    },
+    {
+     "nr": 5,
+     "ord": "CHEESE",
+     "hint": "Yellow food made from milk. Mice love it!",
+     "rad": 1,
+     "kol": 6,
+     "retning": "loddrett"
+    },
+    {
+     "nr": 8,
+     "ord": "EGG",
+     "hint": "A hen lays it.",
+     "rad": 3,
+     "kol": 12,
+     "retning": "loddrett"
+    }
+   ]
+  },
+  "cw-body": {
+   "rader": 11,
+   "kolonner": 8,
+   "ord": [
+    {
+     "nr": 2,
+     "ord": "MOUTH",
+     "hint": "You eat and talk with it.",
+     "rad": 1,
+     "kol": 3,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 5,
+     "ord": "KNEE",
+     "hint": "It is in the middle of your leg.",
+     "rad": 3,
+     "kol": 4,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 6,
+     "ord": "BOOTS",
+     "hint": "Big shoes for snow and rain.",
+     "rad": 4,
+     "kol": 0,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 8,
+     "ord": "HEAD",
+     "hint": "Your hat is on it.",
+     "rad": 6,
+     "kol": 3,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 10,
+     "ord": "TROUSERS",
+     "hint": "You wear them on your legs.",
+     "rad": 9,
+     "kol": 0,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 1,
+     "ord": "SOCKS",
+     "hint": "You wear them on your feet, inside your shoes.",
+     "rad": 0,
+     "kol": 4,
+     "retning": "loddrett"
+    },
+    {
+     "nr": 3,
+     "ord": "TOES",
+     "hint": "You have ten of them on your feet.",
+     "rad": 1,
+     "kol": 6,
+     "retning": "loddrett"
+    },
+    {
+     "nr": 4,
+     "ord": "SHOULDER",
+     "hint": "Between your neck and your arm.",
+     "rad": 2,
+     "kol": 1,
+     "retning": "loddrett"
+    },
+    {
+     "nr": 7,
+     "ord": "JACKET",
+     "hint": "You wear it outside when it is cold.",
+     "rad": 5,
+     "kol": 5,
+     "retning": "loddrett"
+    },
+    {
+     "nr": 9,
+     "ord": "NOSE",
+     "hint": "You smell with it.",
+     "rad": 7,
+     "kol": 7,
+     "retning": "loddrett"
+    }
+   ]
+  },
+  "cw-past": {
+   "rader": 10,
+   "kolonner": 10,
+   "ord": [
+    {
+     "nr": 1,
+     "ord": "SWAM",
+     "hint": "swim → ?",
+     "rad": 0,
+     "kol": 2,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 3,
+     "ord": "ATE",
+     "hint": "eat → ?",
+     "rad": 1,
+     "kol": 5,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 5,
+     "ord": "CAME",
+     "hint": "come → ?",
+     "rad": 3,
+     "kol": 2,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 7,
+     "ord": "TOOK",
+     "hint": "take → ?",
+     "rad": 4,
+     "kol": 6,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 8,
+     "ord": "SANG",
+     "hint": "sing → ?",
+     "rad": 5,
+     "kol": 0,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 10,
+     "ord": "THOUGHT",
+     "hint": "think → ?",
+     "rad": 7,
+     "kol": 3,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 11,
+     "ord": "WENT",
+     "hint": "go → ?",
+     "rad": 9,
+     "kol": 4,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 2,
+     "ord": "MADE",
+     "hint": "make → ?",
+     "rad": 0,
+     "kol": 5,
+     "retning": "loddrett"
+    },
+    {
+     "nr": 4,
+     "ord": "TAUGHT",
+     "hint": "teach → ?",
+     "rad": 2,
+     "kol": 3,
+     "retning": "loddrett"
+    },
+    {
+     "nr": 6,
+     "ord": "BOUGHT",
+     "hint": "buy → ?",
+     "rad": 3,
+     "kol": 8,
+     "retning": "loddrett"
+    },
+    {
+     "nr": 8,
+     "ord": "SAW",
+     "hint": "see → ?",
+     "rad": 5,
+     "kol": 0,
+     "retning": "loddrett"
+    },
+    {
+     "nr": 9,
+     "ord": "WROTE",
+     "hint": "write → ?",
+     "rad": 5,
+     "kol": 5,
+     "retning": "loddrett"
+    }
+   ]
+  },
+  "cw-opp": {
+   "rader": 13,
+   "kolonner": 7,
+   "ord": [
+    {
+     "nr": 1,
+     "ord": "SLOW",
+     "hint": "The opposite of fast.",
+     "rad": 0,
+     "kol": 2,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 2,
+     "ord": "LATE",
+     "hint": "The opposite of early.",
+     "rad": 2,
+     "kol": 1,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 4,
+     "ord": "CLOSED",
+     "hint": "The opposite of open.",
+     "rad": 4,
+     "kol": 1,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 7,
+     "ord": "COLD",
+     "hint": "The opposite of hot.",
+     "rad": 6,
+     "kol": 3,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 9,
+     "ord": "QUIET",
+     "hint": "The opposite of loud.",
+     "rad": 8,
+     "kol": 0,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 1,
+     "ord": "SMALL",
+     "hint": "The opposite of big.",
+     "rad": 0,
+     "kol": 2,
+     "retning": "loddrett"
+    },
+    {
+     "nr": 3,
+     "ord": "SAD",
+     "hint": "The opposite of happy.",
+     "rad": 2,
+     "kol": 6,
+     "retning": "loddrett"
+    },
+    {
+     "nr": 5,
+     "ord": "SHORT",
+     "hint": "The opposite of tall.",
+     "rad": 4,
+     "kol": 4,
+     "retning": "loddrett"
+    },
+    {
+     "nr": 6,
+     "ord": "YOUNG",
+     "hint": "The opposite of old (for a person).",
+     "rad": 6,
+     "kol": 1,
+     "retning": "loddrett"
+    },
+    {
+     "nr": 8,
+     "ord": "DARK",
+     "hint": "The opposite of light.",
+     "rad": 6,
+     "kol": 6,
+     "retning": "loddrett"
+    },
+    {
+     "nr": 10,
+     "ord": "EMPTY",
+     "hint": "The opposite of full.",
+     "rad": 8,
+     "kol": 3,
+     "retning": "loddrett"
+    }
+   ]
+  },
+  "cw-norsk": {
+   "rader": 10,
+   "kolonner": 15,
+   "ord": [
+    {
+     "nr": 1,
+     "ord": "SPOON",
+     "hint": "skje",
+     "rad": 0,
+     "kol": 3,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 2,
+     "ord": "BRAVE",
+     "hint": "modig",
+     "rad": 0,
+     "kol": 10,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 4,
+     "ord": "WINDOW",
+     "hint": "vindu",
+     "rad": 2,
+     "kol": 1,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 5,
+     "ord": "GIFT",
+     "hint": "gave",
+     "rad": 2,
+     "kol": 9,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 8,
+     "ord": "LIBRARY",
+     "hint": "bibliotek",
+     "rad": 4,
+     "kol": 8,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 9,
+     "ord": "CUPBOARD",
+     "hint": "skap",
+     "rad": 5,
+     "kol": 0,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 10,
+     "ord": "EVENTUALLY",
+     "hint": "til slutt",
+     "rad": 7,
+     "kol": 3,
+     "retning": "vannrett"
+    },
+    {
+     "nr": 1,
+     "ord": "SENSIBLE",
+     "hint": "fornuftig",
+     "rad": 0,
+     "kol": 3,
+     "retning": "loddrett"
+    },
+    {
+     "nr": 3,
+     "ord": "ACTUALLY",
+     "hint": "faktisk",
+     "rad": 0,
+     "kol": 12,
+     "retning": "loddrett"
+    },
+    {
+     "nr": 6,
+     "ord": "HUNGRY",
+     "hint": "sulten",
+     "rad": 4,
+     "kol": 1,
+     "retning": "loddrett"
+    },
+    {
+     "nr": 7,
+     "ord": "RARE",
+     "hint": "sjelden",
+     "rad": 4,
+     "kol": 5,
+     "retning": "loddrett"
+    }
+   ]
+  }
+ },
+ "ordjakt": {
+  "xmas4": {
+   "storrelse": 11,
+   "rutenett": [
+    "ELBHSCDNCBA",
+    "HADRWTAWTUB",
+    "VSPSEAANTHE",
+    "STLRNIPRDVL",
+    "GTOEEONKNLL",
+    "VEOSISWDKHE",
+    "MCLCVGEMEUK",
+    "BWLFKEHNAEJ",
+    "DPUEWIIATNR",
+    "ANGELGNHDPN",
+    "KMKKUMPGKGU"
+   ],
+   "ord": [
+    {
+     "ord": "SLEIGH",
+     "ruter": [
+      [
+       2,
+       1
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       4,
+       3
+      ],
+      [
+       5,
+       4
+      ],
+      [
+       6,
+       5
+      ],
+      [
+       7,
+       6
+      ]
+     ]
+    },
+    {
+     "ord": "REINDEER",
+     "ruter": [
+      [
+       1,
+       3
+      ],
+      [
+       2,
+       4
+      ],
+      [
+       3,
+       5
+      ],
+      [
+       4,
+       6
+      ],
+      [
+       5,
+       7
+      ],
+      [
+       6,
+       8
+      ],
+      [
+       7,
+       9
+      ],
+      [
+       8,
+       10
+      ]
+     ]
+    },
+    {
+     "ord": "PRESENT",
+     "ruter": [
+      [
+       2,
+       2
+      ],
+      [
+       3,
+       3
+      ],
+      [
+       4,
+       4
+      ],
+      [
+       5,
+       5
+      ],
+      [
+       6,
+       6
+      ],
+      [
+       7,
+       7
+      ],
+      [
+       8,
+       8
+      ]
+     ]
+    },
+    {
+     "ord": "CANDLE",
+     "ruter": [
+      [
+       0,
+       5
+      ],
+      [
+       1,
+       6
+      ],
+      [
+       2,
+       7
+      ],
+      [
+       3,
+       8
+      ],
+      [
+       4,
+       9
+      ],
+      [
+       5,
+       10
+      ]
+     ]
+    },
+    {
+     "ord": "STAR",
+     "ruter": [
+      [
+       0,
+       4
+      ],
+      [
+       1,
+       5
+      ],
+      [
+       2,
+       6
+      ],
+      [
+       3,
+       7
+      ]
+     ]
+    },
+    {
+     "ord": "STOCKING",
+     "ruter": [
+      [
+       3,
+       0
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       5,
+       2
+      ],
+      [
+       6,
+       3
+      ],
+      [
+       7,
+       4
+      ],
+      [
+       8,
+       5
+      ],
+      [
+       9,
+       6
+      ],
+      [
+       10,
+       7
+      ]
+     ]
+    },
+    {
+     "ord": "SNOWMAN",
+     "ruter": [
+      [
+       2,
+       3
+      ],
+      [
+       3,
+       4
+      ],
+      [
+       4,
+       5
+      ],
+      [
+       5,
+       6
+      ],
+      [
+       6,
+       7
+      ],
+      [
+       7,
+       8
+      ],
+      [
+       8,
+       9
+      ]
+     ]
+    },
+    {
+     "ord": "ANGEL",
+     "ruter": [
+      [
+       9,
+       0
+      ],
+      [
+       9,
+       1
+      ],
+      [
+       9,
+       2
+      ],
+      [
+       9,
+       3
+      ],
+      [
+       9,
+       4
+      ]
+     ]
+    },
+    {
+     "ord": "ELF",
+     "ruter": [
+      [
+       5,
+       1
+      ],
+      [
+       6,
+       2
+      ],
+      [
+       7,
+       3
+      ]
+     ]
+    },
+    {
+     "ord": "BELL",
+     "ruter": [
+      [
+       1,
+       10
+      ],
+      [
+       2,
+       10
+      ],
+      [
+       3,
+       10
+      ],
+      [
+       4,
+       10
+      ]
+     ]
+    }
+   ]
+  },
+  "ch-ws": {
+   "storrelse": 14,
+   "rutenett": [
+    "NLEFWBWRWHNFTA",
+    "LPTRMWECITSLOS",
+    "HHIFSCOARORUAN",
+    "PBBJBMISTLETOE",
+    "IWTJBNHFMCKVEE",
+    "PHSBSNOWDRIFTI",
+    "EIOGINGERBREAD",
+    "VBRRPAGLELUNPT",
+    "PEFJESTELCICII",
+    "ERAMWEYAILORAC",
+    "TNKVHTNIWMEEED",
+    "MADFAVBLIZZARD",
+    "OTEAVALANCHECD",
+    "VEECURTJEJSKMP"
+   ],
+   "ord": [
+    {
+     "ord": "AVALANCHE",
+     "ruter": [
+      [
+       12,
+       3
+      ],
+      [
+       12,
+       4
+      ],
+      [
+       12,
+       5
+      ],
+      [
+       12,
+       6
+      ],
+      [
+       12,
+       7
+      ],
+      [
+       12,
+       8
+      ],
+      [
+       12,
+       9
+      ],
+      [
+       12,
+       10
+      ],
+      [
+       12,
+       11
+      ]
+     ]
+    },
+    {
+     "ord": "BLIZZARD",
+     "ruter": [
+      [
+       11,
+       6
+      ],
+      [
+       11,
+       7
+      ],
+      [
+       11,
+       8
+      ],
+      [
+       11,
+       9
+      ],
+      [
+       11,
+       10
+      ],
+      [
+       11,
+       11
+      ],
+      [
+       11,
+       12
+      ],
+      [
+       11,
+       13
+      ]
+     ]
+    },
+    {
+     "ord": "SNOWDRIFT",
+     "ruter": [
+      [
+       5,
+       4
+      ],
+      [
+       5,
+       5
+      ],
+      [
+       5,
+       6
+      ],
+      [
+       5,
+       7
+      ],
+      [
+       5,
+       8
+      ],
+      [
+       5,
+       9
+      ],
+      [
+       5,
+       10
+      ],
+      [
+       5,
+       11
+      ],
+      [
+       5,
+       12
+      ]
+     ]
+    },
+    {
+     "ord": "FROSTBITE",
+     "ruter": [
+      [
+       8,
+       2
+      ],
+      [
+       7,
+       2
+      ],
+      [
+       6,
+       2
+      ],
+      [
+       5,
+       2
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       2,
+       2
+      ],
+      [
+       1,
+       2
+      ],
+      [
+       0,
+       2
+      ]
+     ]
+    },
+    {
+     "ord": "ICICLE",
+     "ruter": [
+      [
+       8,
+       12
+      ],
+      [
+       8,
+       11
+      ],
+      [
+       8,
+       10
+      ],
+      [
+       8,
+       9
+      ],
+      [
+       8,
+       8
+      ],
+      [
+       8,
+       7
+      ]
+     ]
+    },
+    {
+     "ord": "SOLSTICE",
+     "ruter": [
+      [
+       1,
+       13
+      ],
+      [
+       1,
+       12
+      ],
+      [
+       1,
+       11
+      ],
+      [
+       1,
+       10
+      ],
+      [
+       1,
+       9
+      ],
+      [
+       1,
+       8
+      ],
+      [
+       1,
+       7
+      ],
+      [
+       1,
+       6
+      ]
+     ]
+    },
+    {
+     "ord": "AURORA",
+     "ruter": [
+      [
+       2,
+       12
+      ],
+      [
+       2,
+       11
+      ],
+      [
+       2,
+       10
+      ],
+      [
+       2,
+       9
+      ],
+      [
+       2,
+       8
+      ],
+      [
+       2,
+       7
+      ]
+     ]
+    },
+    {
+     "ord": "MISTLETOE",
+     "ruter": [
+      [
+       3,
+       5
+      ],
+      [
+       3,
+       6
+      ],
+      [
+       3,
+       7
+      ],
+      [
+       3,
+       8
+      ],
+      [
+       3,
+       9
+      ],
+      [
+       3,
+       10
+      ],
+      [
+       3,
+       11
+      ],
+      [
+       3,
+       12
+      ],
+      [
+       3,
+       13
+      ]
+     ]
+    },
+    {
+     "ord": "GINGERBREAD",
+     "ruter": [
+      [
+       6,
+       3
+      ],
+      [
+       6,
+       4
+      ],
+      [
+       6,
+       5
+      ],
+      [
+       6,
+       6
+      ],
+      [
+       6,
+       7
+      ],
+      [
+       6,
+       8
+      ],
+      [
+       6,
+       9
+      ],
+      [
+       6,
+       10
+      ],
+      [
+       6,
+       11
+      ],
+      [
+       6,
+       12
+      ],
+      [
+       6,
+       13
+      ]
+     ]
+    },
+    {
+     "ord": "HIBERNATE",
+     "ruter": [
+      [
+       5,
+       1
+      ],
+      [
+       6,
+       1
+      ],
+      [
+       7,
+       1
+      ],
+      [
+       8,
+       1
+      ],
+      [
+       9,
+       1
+      ],
+      [
+       10,
+       1
+      ],
+      [
+       11,
+       1
+      ],
+      [
+       12,
+       1
+      ],
+      [
+       13,
+       1
+      ]
+     ]
+    },
+    {
+     "ord": "CAROL",
+     "ruter": [
+      [
+       9,
+       13
+      ],
+      [
+       9,
+       12
+      ],
+      [
+       9,
+       11
+      ],
+      [
+       9,
+       10
+      ],
+      [
+       9,
+       9
+      ]
+     ]
+    },
+    {
+     "ord": "TRUCE",
+     "ruter": [
+      [
+       13,
+       6
+      ],
+      [
+       13,
+       5
+      ],
+      [
+       13,
+       4
+      ],
+      [
+       13,
+       3
+      ],
+      [
+       13,
+       2
+      ]
+     ]
+    }
+   ]
+  },
+  "ws-winter": {
+   "storrelse": 12,
+   "rutenett": [
+    "USKISBUOSHOM",
+    "RSUDJVPUPHPE",
+    "UINJPOHLMNHT",
+    "BCDOCSAAIDCG",
+    "YEVVWPJYTHTM",
+    "BFYPGPNGTJCJ",
+    "OYAFDNYLEYLA",
+    "OPNWTGKONKTC",
+    "TMEDWNCVSIAK",
+    "SLEDGEBEVLGE",
+    "ETSCARFSKNDT",
+    "SRPTSKOPLWGP"
+   ],
+   "ord": [
+    {
+     "ord": "SCARF",
+     "ruter": [
+      [
+       10,
+       2
+      ],
+      [
+       10,
+       3
+      ],
+      [
+       10,
+       4
+      ],
+      [
+       10,
+       5
+      ],
+      [
+       10,
+       6
+      ]
+     ]
+    },
+    {
+     "ord": "GLOVES",
+     "ruter": [
+      [
+       5,
+       7
+      ],
+      [
+       6,
+       7
+      ],
+      [
+       7,
+       7
+      ],
+      [
+       8,
+       7
+      ],
+      [
+       9,
+       7
+      ],
+      [
+       10,
+       7
+      ]
+     ]
+    },
+    {
+     "ord": "HAT",
+     "ruter": [
+      [
+       2,
+       6
+      ],
+      [
+       3,
+       7
+      ],
+      [
+       4,
+       8
+      ]
+     ]
+    },
+    {
+     "ord": "BOOTS",
+     "ruter": [
+      [
+       5,
+       0
+      ],
+      [
+       6,
+       0
+      ],
+      [
+       7,
+       0
+      ],
+      [
+       8,
+       0
+      ],
+      [
+       9,
+       0
+      ]
+     ]
+    },
+    {
+     "ord": "JACKET",
+     "ruter": [
+      [
+       5,
+       11
+      ],
+      [
+       6,
+       11
+      ],
+      [
+       7,
+       11
+      ],
+      [
+       8,
+       11
+      ],
+      [
+       9,
+       11
+      ],
+      [
+       10,
+       11
+      ]
+     ]
+    },
+    {
+     "ord": "MITTENS",
+     "ruter": [
+      [
+       2,
+       8
+      ],
+      [
+       3,
+       8
+      ],
+      [
+       4,
+       8
+      ],
+      [
+       5,
+       8
+      ],
+      [
+       6,
+       8
+      ],
+      [
+       7,
+       8
+      ],
+      [
+       8,
+       8
+      ]
+     ]
+    },
+    {
+     "ord": "SNOW",
+     "ruter": [
+      [
+       1,
+       1
+      ],
+      [
+       2,
+       2
+      ],
+      [
+       3,
+       3
+      ],
+      [
+       4,
+       4
+      ]
+     ]
+    },
+    {
+     "ord": "ICE",
+     "ruter": [
+      [
+       2,
+       1
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       4,
+       1
+      ]
+     ]
+    },
+    {
+     "ord": "SLEDGE",
+     "ruter": [
+      [
+       9,
+       0
+      ],
+      [
+       9,
+       1
+      ],
+      [
+       9,
+       2
+      ],
+      [
+       9,
+       3
+      ],
+      [
+       9,
+       4
+      ],
+      [
+       9,
+       5
+      ]
+     ]
+    },
+    {
+     "ord": "SKIS",
+     "ruter": [
+      [
+       0,
+       1
+      ],
+      [
+       0,
+       2
+      ],
+      [
+       0,
+       3
+      ],
+      [
+       0,
+       4
+      ]
+     ]
+    }
+   ]
+  },
+  "ws-animals": {
+   "storrelse": 12,
+   "rutenett": [
+    "WDWMYENBVYCU",
+    "RNUDOHHNELOW",
+    "NOFRCOWWIASG",
+    "WHOEIMSOYKRR",
+    "UMXIJOCELGSA",
+    "FGANHFPWHFCB",
+    "HSTDPENGUINB",
+    "UESEPKHDHMWI",
+    "DOUEYGSAPMLT",
+    "ILARAFTYREVE",
+    "RRVFNLCBREWU",
+    "OWLYLGWMJJEI"
+   ],
+   "ord": [
+    {
+     "ord": "REINDEER",
+     "ruter": [
+      [
+       2,
+       3
+      ],
+      [
+       3,
+       3
+      ],
+      [
+       4,
+       3
+      ],
+      [
+       5,
+       3
+      ],
+      [
+       6,
+       3
+      ],
+      [
+       7,
+       3
+      ],
+      [
+       8,
+       3
+      ],
+      [
+       9,
+       3
+      ]
+     ]
+    },
+    {
+     "ord": "FOX",
+     "ruter": [
+      [
+       2,
+       2
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       4,
+       2
+      ]
+     ]
+    },
+    {
+     "ord": "OWL",
+     "ruter": [
+      [
+       11,
+       0
+      ],
+      [
+       11,
+       1
+      ],
+      [
+       11,
+       2
+      ]
+     ]
+    },
+    {
+     "ord": "BEAR",
+     "ruter": [
+      [
+       0,
+       7
+      ],
+      [
+       1,
+       8
+      ],
+      [
+       2,
+       9
+      ],
+      [
+       3,
+       10
+      ]
+     ]
+    },
+    {
+     "ord": "SEAL",
+     "ruter": [
+      [
+       7,
+       2
+      ],
+      [
+       8,
+       3
+      ],
+      [
+       9,
+       4
+      ],
+      [
+       10,
+       5
+      ]
+     ]
+    },
+    {
+     "ord": "MOOSE",
+     "ruter": [
+      [
+       0,
+       3
+      ],
+      [
+       1,
+       4
+      ],
+      [
+       2,
+       5
+      ],
+      [
+       3,
+       6
+      ],
+      [
+       4,
+       7
+      ]
+     ]
+    },
+    {
+     "ord": "WOLF",
+     "ruter": [
+      [
+       2,
+       6
+      ],
+      [
+       3,
+       7
+      ],
+      [
+       4,
+       8
+      ],
+      [
+       5,
+       9
+      ]
+     ]
+    },
+    {
+     "ord": "HARE",
+     "ruter": [
+      [
+       7,
+       6
+      ],
+      [
+       8,
+       7
+      ],
+      [
+       9,
+       8
+      ],
+      [
+       10,
+       9
+      ]
+     ]
+    },
+    {
+     "ord": "RABBIT",
+     "ruter": [
+      [
+       3,
+       11
+      ],
+      [
+       4,
+       11
+      ],
+      [
+       5,
+       11
+      ],
+      [
+       6,
+       11
+      ],
+      [
+       7,
+       11
+      ],
+      [
+       8,
+       11
+      ]
+     ]
+    },
+    {
+     "ord": "PENGUIN",
+     "ruter": [
+      [
+       6,
+       4
+      ],
+      [
+       6,
+       5
+      ],
+      [
+       6,
+       6
+      ],
+      [
+       6,
+       7
+      ],
+      [
+       6,
+       8
+      ],
+      [
+       6,
+       9
+      ],
+      [
+       6,
+       10
+      ]
+     ]
+    }
+   ]
+  },
+  "ws-food": {
+   "storrelse": 12,
+   "rutenett": [
+    "CDCYESBLTSEN",
+    "OEBJTURKEYLB",
+    "OCLPCGWHWDLS",
+    "KNHUOAEHFFCJ",
+    "INAOFRNKNWAU",
+    "EHOICFRDYDKI",
+    "SMBRPOHIYGEC",
+    "OLJHAHLADWGE",
+    "PMKICNIALGVN",
+    "IRMWSKGATDEU",
+    "EIFTIBDEUENT",
+    "LKNURDMTGIBS"
+   ],
+   "ord": [
+    {
+     "ord": "COOKIES",
+     "ruter": [
+      [
+       0,
+       0
+      ],
+      [
+       1,
+       0
+      ],
+      [
+       2,
+       0
+      ],
+      [
+       3,
+       0
+      ],
+      [
+       4,
+       0
+      ],
+      [
+       5,
+       0
+      ],
+      [
+       6,
+       0
+      ]
+     ]
+    },
+    {
+     "ord": "CAKE",
+     "ruter": [
+      [
+       3,
+       10
+      ],
+      [
+       4,
+       10
+      ],
+      [
+       5,
+       10
+      ],
+      [
+       6,
+       10
+      ]
+     ]
+    },
+    {
+     "ord": "PORRIDGE",
+     "ruter": [
+      [
+       2,
+       3
+      ],
+      [
+       3,
+       4
+      ],
+      [
+       4,
+       5
+      ],
+      [
+       5,
+       6
+      ],
+      [
+       6,
+       7
+      ],
+      [
+       7,
+       8
+      ],
+      [
+       8,
+       9
+      ],
+      [
+       9,
+       10
+      ]
+     ]
+    },
+    {
+     "ord": "TURKEY",
+     "ruter": [
+      [
+       1,
+       4
+      ],
+      [
+       1,
+       5
+      ],
+      [
+       1,
+       6
+      ],
+      [
+       1,
+       7
+      ],
+      [
+       1,
+       8
+      ],
+      [
+       1,
+       9
+      ]
+     ]
+    },
+    {
+     "ord": "CANDY",
+     "ruter": [
+      [
+       2,
+       4
+      ],
+      [
+       3,
+       5
+      ],
+      [
+       4,
+       6
+      ],
+      [
+       5,
+       7
+      ],
+      [
+       6,
+       8
+      ]
+     ]
+    },
+    {
+     "ord": "NUTS",
+     "ruter": [
+      [
+       8,
+       11
+      ],
+      [
+       9,
+       11
+      ],
+      [
+       10,
+       11
+      ],
+      [
+       11,
+       11
+      ]
+     ]
+    },
+    {
+     "ord": "ORANGE",
+     "ruter": [
+      [
+       5,
+       2
+      ],
+      [
+       6,
+       3
+      ],
+      [
+       7,
+       4
+      ],
+      [
+       8,
+       5
+      ],
+      [
+       9,
+       6
+      ],
+      [
+       10,
+       7
+      ]
+     ]
+    },
+    {
+     "ord": "CHOCOLATE",
+     "ruter": [
+      [
+       2,
+       1
+      ],
+      [
+       3,
+       2
+      ],
+      [
+       4,
+       3
+      ],
+      [
+       5,
+       4
+      ],
+      [
+       6,
+       5
+      ],
+      [
+       7,
+       6
+      ],
+      [
+       8,
+       7
+      ],
+      [
+       9,
+       8
+      ],
+      [
+       10,
+       9
+      ]
+     ]
+    },
+    {
+     "ord": "PIE",
+     "ruter": [
+      [
+       8,
+       0
+      ],
+      [
+       9,
+       0
+      ],
+      [
+       10,
+       0
+      ]
+     ]
+    },
+    {
+     "ord": "JUICE",
+     "ruter": [
+      [
+       3,
+       11
+      ],
+      [
+       4,
+       11
+      ],
+      [
+       5,
+       11
+      ],
+      [
+       6,
+       11
+      ],
+      [
+       7,
+       11
+      ]
+     ]
+    }
+   ]
+  },
+  "ws-feelings": {
+   "storrelse": 12,
+   "rutenett": [
+    "PLBOREDYNBPN",
+    "UCLESVANGRYC",
+    "WETJDAYSNOET",
+    "BEADDEDAKDXY",
+    "SSURPRISEDCP",
+    "IYOKMCCYBCIY",
+    "SPROUDAGWMTG",
+    "WCTTMIULTHEN",
+    "KMAILBFSMADF",
+    "GYBRRWHJHPLG",
+    "GMMHEEBORPBD",
+    "AASURDDRRYDT"
+   ],
+   "ord": [
+    {
+     "ord": "HAPPY",
+     "ruter": [
+      [
+       7,
+       9
+      ],
+      [
+       8,
+       9
+      ],
+      [
+       9,
+       9
+      ],
+      [
+       10,
+       9
+      ],
+      [
+       11,
+       9
+      ]
+     ]
+    },
+    {
+     "ord": "SAD",
+     "ruter": [
+      [
+       1,
+       4
+      ],
+      [
+       2,
+       5
+      ],
+      [
+       3,
+       6
+      ]
+     ]
+    },
+    {
+     "ord": "ANGRY",
+     "ruter": [
+      [
+       1,
+       6
+      ],
+      [
+       1,
+       7
+      ],
+      [
+       1,
+       8
+      ],
+      [
+       1,
+       9
+      ],
+      [
+       1,
+       10
+      ]
+     ]
+    },
+    {
+     "ord": "TIRED",
+     "ruter": [
+      [
+       7,
+       2
+      ],
+      [
+       8,
+       3
+      ],
+      [
+       9,
+       4
+      ],
+      [
+       10,
+       5
+      ],
+      [
+       11,
+       6
+      ]
+     ]
+    },
+    {
+     "ord": "SCARED",
+     "ruter": [
+      [
+       6,
+       0
+      ],
+      [
+       7,
+       1
+      ],
+      [
+       8,
+       2
+      ],
+      [
+       9,
+       3
+      ],
+      [
+       10,
+       4
+      ],
+      [
+       11,
+       5
+      ]
+     ]
+    },
+    {
+     "ord": "EXCITED",
+     "ruter": [
+      [
+       2,
+       10
+      ],
+      [
+       3,
+       10
+      ],
+      [
+       4,
+       10
+      ],
+      [
+       5,
+       10
+      ],
+      [
+       6,
+       10
+      ],
+      [
+       7,
+       10
+      ],
+      [
+       8,
+       10
+      ]
+     ]
+    },
+    {
+     "ord": "PROUD",
+     "ruter": [
+      [
+       6,
+       1
+      ],
+      [
+       6,
+       2
+      ],
+      [
+       6,
+       3
+      ],
+      [
+       6,
+       4
+      ],
+      [
+       6,
+       5
+      ]
+     ]
+    },
+    {
+     "ord": "CALM",
+     "ruter": [
+      [
+       5,
+       5
+      ],
+      [
+       6,
+       6
+      ],
+      [
+       7,
+       7
+      ],
+      [
+       8,
+       8
+      ]
+     ]
+    },
+    {
+     "ord": "BORED",
+     "ruter": [
+      [
+       0,
+       2
+      ],
+      [
+       0,
+       3
+      ],
+      [
+       0,
+       4
+      ],
+      [
+       0,
+       5
+      ],
+      [
+       0,
+       6
+      ]
+     ]
+    },
+    {
+     "ord": "SURPRISED",
+     "ruter": [
+      [
+       4,
+       1
+      ],
+      [
+       4,
+       2
+      ],
+      [
+       4,
+       3
+      ],
+      [
+       4,
+       4
+      ],
+      [
+       4,
+       5
+      ],
+      [
+       4,
+       6
+      ],
+      [
+       4,
+       7
+      ],
+      [
+       4,
+       8
+      ],
+      [
+       4,
+       9
+      ]
+     ]
+    }
+   ]
+  },
+  "ws-colours": {
+   "storrelse": 12,
+   "rutenett": [
+    "VTUYPONEVITW",
+    "BWPLUGLEVAHP",
+    "YEUNRBLUEJGN",
+    "MLMEPTOYSCSM",
+    "BVRULAUESWVR",
+    "JEKJEFFLAUIR",
+    "BMDAUTYLLUIE",
+    "OOGKIHVOVRWD",
+    "HPAEAUIWTPDF",
+    "UGCCCYTHREEE",
+    "MUFCWYWYOMNV",
+    "SEVENIGREENM"
+   ],
+   "ord": [
+    {
+     "ord": "RED",
+     "ruter": [
+      [
+       5,
+       11
+      ],
+      [
+       6,
+       11
+      ],
+      [
+       7,
+       11
+      ]
+     ]
+    },
+    {
+     "ord": "GREEN",
+     "ruter": [
+      [
+       11,
+       6
+      ],
+      [
+       11,
+       7
+      ],
+      [
+       11,
+       8
+      ],
+      [
+       11,
+       9
+      ],
+      [
+       11,
+       10
+      ]
+     ]
+    },
+    {
+     "ord": "BLUE",
+     "ruter": [
+      [
+       2,
+       5
+      ],
+      [
+       2,
+       6
+      ],
+      [
+       2,
+       7
+      ],
+      [
+       2,
+       8
+      ]
+     ]
+    },
+    {
+     "ord": "YELLOW",
+     "ruter": [
+      [
+       3,
+       7
+      ],
+      [
+       4,
+       7
+      ],
+      [
+       5,
+       7
+      ],
+      [
+       6,
+       7
+      ],
+      [
+       7,
+       7
+      ],
+      [
+       8,
+       7
+      ]
+     ]
+    },
+    {
+     "ord": "PURPLE",
+     "ruter": [
+      [
+       0,
+       4
+      ],
+      [
+       1,
+       4
+      ],
+      [
+       2,
+       4
+      ],
+      [
+       3,
+       4
+      ],
+      [
+       4,
+       4
+      ],
+      [
+       5,
+       4
+      ]
+     ]
+    },
+    {
+     "ord": "ONE",
+     "ruter": [
+      [
+       0,
+       5
+      ],
+      [
+       0,
+       6
+      ],
+      [
+       0,
+       7
+      ]
+     ]
+    },
+    {
+     "ord": "THREE",
+     "ruter": [
+      [
+       9,
+       6
+      ],
+      [
+       9,
+       7
+      ],
+      [
+       9,
+       8
+      ],
+      [
+       9,
+       9
+      ],
+      [
+       9,
+       10
+      ]
+     ]
+    },
+    {
+     "ord": "SEVEN",
+     "ruter": [
+      [
+       11,
+       0
+      ],
+      [
+       11,
+       1
+      ],
+      [
+       11,
+       2
+      ],
+      [
+       11,
+       3
+      ],
+      [
+       11,
+       4
+      ]
+     ]
+    },
+    {
+     "ord": "TEN",
+     "ruter": [
+      [
+       8,
+       8
+      ],
+      [
+       9,
+       9
+      ],
+      [
+       10,
+       10
+      ]
+     ]
+    },
+    {
+     "ord": "TWELVE",
+     "ruter": [
+      [
+       0,
+       1
+      ],
+      [
+       1,
+       1
+      ],
+      [
+       2,
+       1
+      ],
+      [
+       3,
+       1
+      ],
+      [
+       4,
+       1
+      ],
+      [
+       5,
+       1
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "fargerute": {
+  "kolonner": 12,
+  "ruter": [
+   {
+    "ord": "hot",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "soft",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "soft",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "old",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "dark",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "tall",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "dark",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "short",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "hot",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "short",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "short",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "funny",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "big",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "big",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "fast",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "quiet",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "soft",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "one",
+    "klasse": "number"
+   },
+   {
+    "ord": "two",
+    "klasse": "number"
+   },
+   {
+    "ord": "funny",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "funny",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "small",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "soft",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "soft",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "clean",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "loud",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "small",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "new",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "long",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "fish",
+    "klasse": "noun"
+   },
+   {
+    "ord": "pen",
+    "klasse": "noun"
+   },
+   {
+    "ord": "sad",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "fast",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "big",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "cold",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "happy",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "sad",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "big",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "loud",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "hot",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "hat",
+    "klasse": "noun"
+   },
+   {
+    "ord": "box",
+    "klasse": "noun"
+   },
+   {
+    "ord": "table",
+    "klasse": "noun"
+   },
+   {
+    "ord": "horse",
+    "klasse": "noun"
+   },
+   {
+    "ord": "dark",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "cold",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "hot",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "small",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "dark",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "funny",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "happy",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "tall",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "girl",
+    "klasse": "noun"
+   },
+   {
+    "ord": "six",
+    "klasse": "number"
+   },
+   {
+    "ord": "bed",
+    "klasse": "noun"
+   },
+   {
+    "ord": "window",
+    "klasse": "noun"
+   },
+   {
+    "ord": "quiet",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "happy",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "sad",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "long",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "dark",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "long",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "slow",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "girl",
+    "klasse": "noun"
+   },
+   {
+    "ord": "table",
+    "klasse": "noun"
+   },
+   {
+    "ord": "river",
+    "klasse": "noun"
+   },
+   {
+    "ord": "book",
+    "klasse": "noun"
+   },
+   {
+    "ord": "window",
+    "klasse": "noun"
+   },
+   {
+    "ord": "hat",
+    "klasse": "noun"
+   },
+   {
+    "ord": "soft",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "old",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "fast",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "loud",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "short",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "slow",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "table",
+    "klasse": "noun"
+   },
+   {
+    "ord": "fish",
+    "klasse": "noun"
+   },
+   {
+    "ord": "horse",
+    "klasse": "noun"
+   },
+   {
+    "ord": "apple",
+    "klasse": "noun"
+   },
+   {
+    "ord": "one",
+    "klasse": "number"
+   },
+   {
+    "ord": "sister",
+    "klasse": "noun"
+   },
+   {
+    "ord": "happy",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "hot",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "dark",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "big",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "dark",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "house",
+    "klasse": "noun"
+   },
+   {
+    "ord": "hat",
+    "klasse": "noun"
+   },
+   {
+    "ord": "ten",
+    "klasse": "number"
+   },
+   {
+    "ord": "box",
+    "klasse": "noun"
+   },
+   {
+    "ord": "cake",
+    "klasse": "noun"
+   },
+   {
+    "ord": "boy",
+    "klasse": "noun"
+   },
+   {
+    "ord": "sock",
+    "klasse": "noun"
+   },
+   {
+    "ord": "shoe",
+    "klasse": "noun"
+   },
+   {
+    "ord": "new",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "long",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "clean",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "sad",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "car",
+    "klasse": "noun"
+   },
+   {
+    "ord": "lamp",
+    "klasse": "noun"
+   },
+   {
+    "ord": "car",
+    "klasse": "noun"
+   },
+   {
+    "ord": "cup",
+    "klasse": "noun"
+   },
+   {
+    "ord": "bike",
+    "klasse": "noun"
+   },
+   {
+    "ord": "sister",
+    "klasse": "noun"
+   },
+   {
+    "ord": "river",
+    "klasse": "noun"
+   },
+   {
+    "ord": "table",
+    "klasse": "noun"
+   },
+   {
+    "ord": "fast",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "clean",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "old",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "boy",
+    "klasse": "noun"
+   },
+   {
+    "ord": "ball",
+    "klasse": "noun"
+   },
+   {
+    "ord": "car",
+    "klasse": "noun"
+   },
+   {
+    "ord": "house",
+    "klasse": "noun"
+   },
+   {
+    "ord": "river",
+    "klasse": "noun"
+   },
+   {
+    "ord": "two",
+    "klasse": "number"
+   },
+   {
+    "ord": "milk",
+    "klasse": "noun"
+   },
+   {
+    "ord": "door",
+    "klasse": "noun"
+   },
+   {
+    "ord": "bike",
+    "klasse": "noun"
+   },
+   {
+    "ord": "car",
+    "klasse": "noun"
+   },
+   {
+    "ord": "small",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "short",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "funny",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "soft",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "hot",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "quiet",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "run",
+    "klasse": "verb"
+   },
+   {
+    "ord": "eat",
+    "klasse": "verb"
+   },
+   {
+    "ord": "dark",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "short",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "slow",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "funny",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "funny",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "hot",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "long",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "happy",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "loud",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "soft",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "sing",
+    "klasse": "verb"
+   },
+   {
+    "ord": "run",
+    "klasse": "verb"
+   },
+   {
+    "ord": "old",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "small",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "nice",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "old",
+    "klasse": "adjective"
+   },
+   {
+    "ord": "small",
+    "klasse": "adjective"
+   }
+  ]
+ }
+}
