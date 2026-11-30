@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
-import { apneUrl, qrUrl, statusTekst, type TavlaApp } from '../features/apper'
+import { apneUrl, qrUrl, statusTekst, visKortlenke, type TavlaApp } from '../features/apper'
 import { Ikon } from './AppIkon'
 
 const knapp: CSSProperties = {
@@ -18,6 +18,7 @@ const primar: CSSProperties = { ...knapp, background: 'var(--color-tekst)', colo
 
 export default function Detaljark({ app, onLukk }: { app: TavlaApp; onLukk: () => void }) {
   const [visQr, setVisQr] = useState(false)
+  const [kopiert, setKopiert] = useState(false)
   const lukkRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
@@ -33,6 +34,17 @@ export default function Detaljark({ app, onLukk }: { app: TavlaApp; onLukk: () =
   const vert = app.url ? new URL(app.url).host : null
   const apne = apneUrl(app)
   const qr = qrUrl(app, location.origin)
+  const kort = visKortlenke(app)
+  const kopier = async () => {
+    if (!app.kortlenke) return
+    try {
+      await navigator.clipboard.writeText(app.kortlenke)
+      setKopiert(true)
+      setTimeout(() => setKopiert(false), 2000)
+    } catch {
+      /* utklippstavlen er ikke tilgjengelig – lenken står uansett synlig */
+    }
+  }
   // Lenker til Tavla selv (#…) åpnes i samme fane, andre apper i ny fane.
   const mal = (url: string) => (url.startsWith('#') ? {} : { target: '_blank', rel: 'noopener' })
 
@@ -60,7 +72,11 @@ export default function Detaljark({ app, onLukk }: { app: TavlaApp; onLukk: () =
             <QRCodeSVG value={qr} size={Math.min(420, window.innerWidth - 96)} />
           </div>
           <div style={{ font: '700 clamp(1.4rem, 4vw, 2.2rem)/1.2 var(--font-display)' }}>{app.navn}</div>
-          <div style={{ fontFamily: 'var(--font-mono)', color: 'var(--color-dempet)', wordBreak: 'break-all' }}>{vert ?? qr.replace(/^https?:\/\//, '')}</div>
+          {kort ? (
+            <div style={{ font: '700 clamp(1.6rem, 5vw, 2.8rem)/1.1 var(--font-mono)', wordBreak: 'break-all' }}>{kort}</div>
+          ) : (
+            <div style={{ fontFamily: 'var(--font-mono)', color: 'var(--color-dempet)', wordBreak: 'break-all' }}>{vert ?? qr.replace(/^https?:\/\//, '')}</div>
+          )}
           <button style={knapp} onClick={() => setVisQr(false)}>
             Tilbake
           </button>
@@ -113,6 +129,27 @@ export default function Detaljark({ app, onLukk }: { app: TavlaApp; onLukk: () =
               </>
             )}
           </dl>
+          {kort && (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 12,
+                padding: '12px 16px',
+                borderRadius: 16,
+                background: 'var(--color-glass)',
+              }}
+            >
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+                <span style={{ fontSize: '.75rem', color: 'var(--color-svak)' }}>Lenke for elevene</span>
+                <span style={{ font: '700 1.35rem/1.1 var(--font-mono)', wordBreak: 'break-all' }}>{kort}</span>
+              </div>
+              <button style={knapp} onClick={kopier} aria-live="polite">
+                {kopiert ? 'Kopiert ✓' : 'Kopier'}
+              </button>
+            </div>
+          )}
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             {apne ? (
               <>
