@@ -1,98 +1,10 @@
-// Felles byggeklosser for Aktivitetshefte 7: tilstand via context, tekstformatering, stjerner og blokker.
-import { createContext, useContext, type CSSProperties, type ReactNode } from 'react'
-import { formater } from '../features/aktivitetshefte/tekst'
+// Felles byggeklosser for Aktivitetshefte 7: blokker (tekst, bokser, tabeller, lesetekster). Tilstand, stil og skall ligger i HefteGrunn.
+import { type CSSProperties } from 'react'
 import { lydfil } from '../features/aktivitetshefte/innhold'
-import type { Blokk, Nivaa } from '../features/aktivitetshefte/typer'
-import type { HefteTilstand, Svarverdi } from '../features/aktivitetshefte/tilstand'
-import { knapp } from '../components/stil'
+import type { Blokk } from '../features/aktivitetshefte/typer'
+import { Tekst } from './HefteGrunn'
 
-// ---------- Tilstand
-
-export interface HefteApi {
-  t: HefteTilstand
-  sett: (nokkel: string, verdi: Svarverdi) => void
-  flagg: (felt: 'gjort' | 'sjekket', nokkel: string, pa: boolean) => void
-}
-
-export const HefteKontekst = createContext<HefteApi | null>(null)
-
-export function useHefte(): HefteApi {
-  const h = useContext(HefteKontekst)
-  if (!h) throw new Error('useHefte må brukes inne i Aktivitetshefte')
-  return h
-}
-
-// ---------- Stil
-
-export const OK = 'var(--color-ok)'
-export const IGJEN = 'var(--color-igjen)'
-
-export const trykk: CSSProperties = { ...knapp, minHeight: 44, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6 }
-
-export const inndata: CSSProperties = {
-  font: 'inherit',
-  color: 'var(--color-tekst)',
-  background: 'rgba(0,0,0,.28)',
-  border: '1.5px solid var(--color-glass-kant)',
-  borderRadius: 10,
-  padding: '9px 10px',
-  minHeight: 44,
-  boxSizing: 'border-box',
-}
-
-/** Kant og bakgrunn for et svarfelt etter retting. */
-export function rettStil(riktig: boolean | null | undefined, vis: boolean): CSSProperties {
-  if (!vis || riktig === null || riktig === undefined) return {}
-  return riktig
-    ? { borderColor: OK, boxShadow: `0 0 0 1px ${OK} inset` }
-    : { borderColor: IGJEN, borderStyle: 'dashed', boxShadow: `0 0 0 1px ${IGJEN} inset` }
-}
-
-/** Lite merke ved siden av et svar: ✓ eller «Prøv igjen». */
-export function Merke({ riktig, vis }: { riktig: boolean | null | undefined; vis: boolean }) {
-  if (!vis || riktig === null || riktig === undefined) return null
-  return riktig ? (
-    <span style={{ color: OK, fontWeight: 700 }} aria-label="Riktig">
-      ✓
-    </span>
-  ) : (
-    <span style={{ color: IGJEN, fontSize: '.82rem', fontWeight: 600, whiteSpace: 'nowrap' }}>Prøv igjen</span>
-  )
-}
-
-export function FasitTekst({ children }: { children: ReactNode }) {
-  return <span style={{ fontSize: '.85rem', color: 'var(--color-fasit)', fontWeight: 600 }}>Fasit: {children}</span>
-}
-
-// ---------- Tekst
-
-export function Tekst({ t }: { t: string }) {
-  return (
-    <>
-      {formater(t).map((b, i) =>
-        b.fet ? <strong key={i}>{b.tekst}</strong> : b.kursiv ? <em key={i}>{b.tekst}</em> : <span key={i}>{b.tekst}</span>,
-      )}
-    </>
-  )
-}
-
-export function Stjerner({ nivaa, farge }: { nivaa: Nivaa; farge: string }) {
-  return (
-    <span role="img" aria-label={`Nivå ${nivaa} av 3`} title={`Nivå ${nivaa}`} style={{ display: 'inline-flex', gap: 2, flex: 'none' }}>
-      {[1, 2, 3].map((i) => (
-        <svg key={i} width="18" height="18" viewBox="0 0 24 24" aria-hidden>
-          <path
-            d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"
-            fill={i <= nivaa ? farge : 'none'}
-            stroke={farge}
-            strokeWidth="1.8"
-            strokeLinejoin="round"
-          />
-        </svg>
-      ))}
-    </span>
-  )
-}
+export * from './HefteGrunn'
 
 export function Ordbank({ ord }: { ord: readonly string[] }) {
   return (
