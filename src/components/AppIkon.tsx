@@ -5,7 +5,33 @@ export function ikonBakgrunn(app: TavlaApp): CSSProperties {
   return { background: `linear-gradient(145deg, ${app.farge[0]}, ${app.farge[1]})` }
 }
 
+/** Ferdige ikonbilder (png/webp) fyller hele flisen; SVG-symboler legges på fargeovergangen. */
+export function erBildeikon(ikon: string): boolean {
+  return /\.(png|webp|jpe?g)$/i.test(ikon)
+}
+
 export function Ikon({ app, storrelse = 76 }: { app: TavlaApp; storrelse?: number }) {
+  if (erBildeikon(app.ikon)) {
+    return (
+      <img
+        className="app-ikon"
+        src={app.ikon}
+        alt=""
+        width={storrelse}
+        height={storrelse}
+        loading="lazy"
+        style={{
+          width: storrelse,
+          height: storrelse,
+          borderRadius: storrelse * 0.24,
+          objectFit: 'cover',
+          flex: 'none',
+          display: 'block',
+          boxShadow: '0 10px 24px -10px rgba(0,0,0,.6)',
+        }}
+      />
+    )
+  }
   return (
     <span
       className="app-ikon"

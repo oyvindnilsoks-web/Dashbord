@@ -42,7 +42,10 @@ fra `"intern": true` til en `url`.
 
 ## Legge til en app
 
-1. Legg en SVG i `public/ikoner/<id>.svg` (hvit strek, 24×24, bakgrunnen kommer fra `farge`).
+1. Legg et ikon i `public/ikoner/<id>.webp` (512×512, avrundede hjørner med gjennomsiktig bakgrunn).
+   Ikonene er laget i ElevenLabs (gpt-image-2) i samme stil: myk 3D-leire på fargeovergang, uten tekst.
+   Lag nye med det valgte ikonarket som stilreferanse, og klipp dem med avrundet maske.
+   En SVG (`<id>.svg`, hvit strek på fargeovergangen fra `farge`) virker også.
 2. Legg til en oppføring i `src/data/apper.json`.
 3. `npm test` sjekker at oppføringen er gyldig.
 
@@ -58,7 +61,7 @@ fra `"intern": true` til en `url`.
   "intern": false,                   // true = verktøy inne i Tavla (#id), da uten url
   "elevUrl": "https://brokvis.netlify.app/elev",  // valgfritt: hvor QR-koden peker
   "laerer": [{ "navn": "Opprop-skjerm", "url": "https://…/laerer" }],
-  "ikon": "/ikoner/brokvis.svg",
+  "ikon": "/ikoner/brokvis.webp",
   "farge": ["#8f6bff", "#3d2a8a"],   // gradient på ikonet
   "repo": "oyvindnilsoks-web/brokvis"
 }
