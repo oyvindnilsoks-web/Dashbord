@@ -38,6 +38,11 @@ button { font: inherit; color: inherit; }
 .app-knapp:hover .app-ikon { transform: translateY(-4px) scale(1.04); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
+/* Brøker i matteheftet: <span class="fr"><i>teller</i><b>nevner</b></span> */
+.fr { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.15; font-size: .86em; margin: 0 .14em; }
+.fr i { font-style: normal; padding: 0 .25em; border-bottom: 1.6px solid currentColor; }
+.fr b { font-weight: inherit; padding: 0 .25em; }
+
 @media print {
   :root { color-scheme: light; }
   html, body { background: #fff !important; color: #000; }
@@ -49,3 +54,5 @@ button { font: inherit; color: inherit; }
   .utskrift-rutenett { width: 11.5cm !important; max-width: 11.5cm !important; }
   .utskrift-tittel { color: #000; }
 }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

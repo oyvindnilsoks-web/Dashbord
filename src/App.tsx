@@ -12,6 +12,7 @@ import Ordbingo from './verktoy/Ordbingo'
 
 // Stort verktøy: lastes først når det åpnes, så hjemskjermen holder seg rask.
 const Aktivitetshefte = lazy(() => import('./verktoy/Aktivitetshefte'))
+const Mattehefte = lazy(() => import('./verktoy/Mattehefte'))
 
 const apper = register as TavlaApp[]
 type Visning = 'alle' | AppStatus
@@ -74,6 +75,12 @@ export default function App() {
       return (
         <Suspense fallback={<p style={{ padding: 32, color: 'var(--color-dempet)' }}>Laster aktivitetsheftet …</p>}>
           <Aktivitetshefte deler={rute.deler} />
+        </Suspense>
+      )
+    case 'mattehefte':
+      return (
+        <Suspense fallback={<p style={{ padding: 32, color: 'var(--color-dempet)' }}>Laster matteheftet …</p>}>
+          <Mattehefte deler={rute.deler} />
         </Suspense>
       )
     default:

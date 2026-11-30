@@ -200,5 +200,30 @@
     "repo": "oyvindnilsoks-web/dashbord",
     "kortlenke": "https://bit.ly/4AZjAkT",
     "elevUrl": "#aktivitetshefte"
+  },
+  {
+    "id": "mattehefte",
+    "navn": "Mattehefte 7",
+    "kort": "Tallknusere – matteheftet for 7. trinn på skjerm, med samme sider og oppgavenummer som papirheftet: prosent, ligninger, sudoku, KenKen og mer, med retting, fasit og «Lytt til oppgaven». Svarene lagres bare på enheten.",
+    "fag": [
+      "matematikk"
+    ],
+    "trinn": "7",
+    "status": "dev",
+    "laerer": [
+      {
+        "navn": "For læreren",
+        "url": "#mattehefte/laerer"
+      }
+    ],
+    "ikon": "/ikoner/mattehefte.svg",
+    "farge": [
+      "#0B5563",
+      "#C8431F"
+    ],
+    "intern": true,
+    "repo": "oyvindnilsoks-web/dashbord",
+    "elevUrl": "#mattehefte",
+    "kortlenke": "https://bit.ly/4jcQSak"
   }
 ]
