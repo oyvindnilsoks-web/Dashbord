@@ -1,4 +1,4 @@
-// Felles byggeklosser for Aktivitetshefte 7: tilstand via context, tekstformatering, stjerner og blokker.
+// Felles byggeklosser for Aktivitetshefte 7 Engelsk: tilstand via context, tekstformatering, stjerner og blokker.
 import { createContext, useContext, type CSSProperties, type ReactNode } from 'react'
 import { formater } from '../features/aktivitetshefte/tekst'
 import { lydfil } from '../features/aktivitetshefte/innhold'
