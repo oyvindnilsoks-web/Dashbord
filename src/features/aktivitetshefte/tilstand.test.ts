@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { lesTilstand, medFlagg, medSvar, somListeliste, somTallliste, somTekstliste, tomTilstand } from './tilstand'
-import { fremdrift, harSvar, oppgaveStatus, rettFarger, rettLuker, sideStatus } from './sjekk'
+import { bingoStatus, fremdrift, harSvar, oppgaveStatus, rettFarger, rettLuker, sideStatus } from './sjekk'
 import { sider } from './innhold'
 import { puslespill } from './puslespill'
 import { lagRutenett } from './kryssord'
@@ -104,5 +104,15 @@ describe('retting og fremgang', () => {
     expect(sideStatus(s, t, puslespill)).toEqual({ ferdige: 3, antall: 3, ferdig: true })
     expect(harSvar('x', s.oppgaver[0], t)).toBe(true)
     expect(harSvar('nouns', oppg(side('nouns'), '1'), medSvar(tomTilstand(), 'nouns.1', ['', ' ']))).toBe(false)
+  })
+})
+
+describe('bingoStatus', () => {
+  it('teller kryss (med FREE) og bingoer', () => {
+    const o = oppg(side('bingo'), '1')
+    if (o.type !== 'bingo') throw new Error('feil type')
+    expect(bingoStatus(o.ruter, undefined)).toEqual({ kryss: 1, bingoer: 0, totalt: 25 })
+    const rad = Array.from({ length: 25 }, (_, i) => i < 5)
+    expect(bingoStatus(o.ruter, rad)).toEqual({ kryss: 6, bingoer: 1, totalt: 25 })
   })
 })

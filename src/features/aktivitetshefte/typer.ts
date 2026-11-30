@@ -5,6 +5,7 @@
 export type Nivaa = 1 | 2 | 3
 
 export type SeksjonId =
+  | 'bingo'
   | 'start'
   | 'talk'
   | 'gram'

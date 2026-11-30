@@ -10,7 +10,8 @@ export const bilde = (navn: string) => `${BILDER}${navn}`
 export const LYTTEROM = 'https://claude.ai/artifact/2R5nHj66aH85Dq6DYNtYRy'
 
 export const seksjoner: Seksjon[] = [
-  { id: 'start', navn: 'Start here', om: 'Aktivitetsbingo, velkommen og oppgaveord', farge: '#c9d3e0', bilde: bilde('cover4.jpg') },
+  { id: 'bingo', navn: 'Activity Bingo', om: 'Aktiviteter hjemme og på skolen. Fem på rad gir BINGO!', farge: '#f2c14e', bilde: bilde('cover4.jpg') },
+  { id: 'start', navn: 'Start here', om: 'Velkommen og oppgaveord', farge: '#c9d3e0', bilde: bilde('cover4.jpg') },
   { id: 'talk', navn: "Let's Talk", om: 'Snakke, uttale og høflige fraser', farge: '#7cc4ff', bilde: bilde('talk1.jpg') },
   { id: 'gram', navn: 'Grammar Garage', om: 'Ordklasser, bøying, ordstilling og ekspertsider', farge: '#f2c14e', bilde: bilde('gram1.jpg') },
   { id: 'read', navn: 'Reading Room', om: 'Lesetekster, ordforståelse og ordbok', farge: '#5fd39a', bilde: bilde('read1.jpg') },
@@ -39,7 +40,7 @@ export const sider: Side[] = [
   {
     id: 'bingo',
     tittel: 'Activity bingo',
-    seksjon: 'start',
+    seksjon: 'bingo',
     mal: 'use digital resources and English in daily life · reflect on the role of English in your own life (Y7)',
     oppgaver: [
       {

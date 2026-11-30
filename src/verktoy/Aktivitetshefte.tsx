@@ -5,7 +5,7 @@ import VerktoySide from '../components/VerktoySide'
 import { knapp, primar } from '../components/stil'
 import { useLagret } from '../lib/lagring'
 import { kompetansemaal, LYTTEROM, seksjoner, seksjonMap, sideIndeks, sider } from '../features/aktivitetshefte/innhold'
-import { fremdrift, harSvar, sideStatus } from '../features/aktivitetshefte/sjekk'
+import { bingoStatus, fremdrift, harSvar, sideStatus } from '../features/aktivitetshefte/sjekk'
 import { lesTilstand, medFlagg, medSvar, NOKKEL, tomTilstand } from '../features/aktivitetshefte/tilstand'
 import { puslespill } from '../features/aktivitetshefte/puslespill'
 import type { Side } from '../features/aktivitetshefte/typer'
@@ -83,11 +83,12 @@ function Nullstill({ onNullstill }: { onNullstill: () => void }) {
 
 function Innhold({ onNullstill }: { onNullstill: () => void }) {
   const { t } = useHefte()
-  const forste = sider.find((s) => s.oppgaver.length && !sideStatus(s, t, puslespill).ferdig)
+  const forste = sider.find((s) => s.seksjon !== 'bingo' && s.oppgaver.length && !sideStatus(s, t, puslespill).ferdig)
   const begynt = sider.some((s) => s.oppgaver.some((o) => harSvar(s.id, o, t)))
 
   return (
     <VerktoySide tittel="Aktivitetshefte 7" verktoy={<a href={lenke('laerer')} style={{ ...knapp, minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>For læreren</a>}>
+      <BingoKort />
       <section style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'center' }}>
         <img src="/aktivitetshefte/cover4.jpg" alt="Children celebrating around a Christmas tree and a snowman" style={{ width: 'min(100%, 340px)', borderRadius: 20, aspectRatio: '7 / 4', objectFit: 'cover' }} />
         <div style={{ flex: '1 1 300px', display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -101,7 +102,7 @@ function Innhold({ onNullstill }: { onNullstill: () => void }) {
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             {forste && (
               <a href={lenke(forste.id)} style={{ ...primar, minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>
-                {begynt ? `Fortsett: ${forste.tittel}` : 'Start med aktivitetsbingoen'}
+                {begynt ? `Fortsett: ${forste.tittel}` : 'Start heftet'}
               </a>
             )}
           </div>
@@ -109,7 +110,7 @@ function Innhold({ onNullstill }: { onNullstill: () => void }) {
       </section>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 330px), 1fr))', gap: 16, alignItems: 'start' }}>
-        {seksjoner.map((sek) => {
+        {seksjoner.filter((sek) => sek.id !== 'bingo').map((sek) => {
           const liste = sider.filter((s) => s.seksjon === sek.id)
           const ferdige = liste.filter((s) => sideStatus(s, t, puslespill).ferdig).length
           const telles = liste.filter((s) => s.oppgaver.length).length
@@ -168,6 +169,49 @@ function Innhold({ onNullstill }: { onNullstill: () => void }) {
         <span>Ingen navn, ingen innlogging. Alt ligger bare i denne nettleseren.</span>
       </footer>
     </VerktoySide>
+  )
+}
+
+/** Aktivitetsbingoen er en egen oppgave som står øverst på innholdssiden. */
+function BingoKort() {
+  const { t } = useHefte()
+  const side = sider.find((s) => s.seksjon === 'bingo')
+  const o = side?.oppgaver[0]
+  if (!side || !o || o.type !== 'bingo') return null
+  const sek = seksjonMap.bingo
+  const b = bingoStatus(o.ruter, t.svar[`${side.id}.${o.id}`])
+  const superBingo = b.kryss === b.totalt
+  return (
+    <section
+      aria-labelledby="sek-bingo"
+      style={{
+        display: 'flex',
+        gap: 20,
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        padding: 20,
+        borderRadius: 24,
+        border: `2px solid ${sek.farge}`,
+        background: 'var(--color-glass)',
+      }}
+    >
+      <div aria-hidden="true" style={{ fontSize: '3rem', lineHeight: 1 }}>
+        🎯
+      </div>
+      <div style={{ flex: '1 1 280px', display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <h2 id="sek-bingo" lang="en" style={{ margin: 0, font: '700 clamp(1.4rem, 3.5vw, 1.9rem)/1.1 var(--font-display)', color: sek.farge }}>
+          {sek.navn}
+        </h2>
+        <span style={{ color: 'var(--color-dempet)' }}>{sek.om}</span>
+        <span style={{ fontSize: '.95rem' }}>
+          <strong>{b.kryss}</strong> av {b.totalt} ruter krysset av
+          {b.bingoer > 0 && <strong style={{ color: OK }}> · {superBingo ? 'SUPER BINGO! 🎉' : `${b.bingoer} BINGO${b.bingoer > 1 ? 'er' : ''}! 🎉`}</strong>}
+        </span>
+      </div>
+      <a href={lenke(side.id)} style={{ ...primar, minHeight: 48, display: 'inline-flex', alignItems: 'center', fontSize: '1.05rem' }}>
+        {b.kryss > 1 ? 'Fortsett bingoen' : 'Åpne bingoen'}
+      </a>
+    </section>
   )
 }
 
@@ -268,6 +312,7 @@ function SideVisning({ side }: { side: Side }) {
           )}
         </nav>
       </div>
+      <HjorneNav forrige={forrige} neste={neste} />
     </VerktoySide>
   )
 }
@@ -349,3 +394,44 @@ function Laerer({ onNullstill, onVisFasit }: { onNullstill: () => void; onVisFas
   )
 }
 
+
+/** Forrige/neste ligger fast nede i venstre og høyre hjørne, så eleven slipper å bla til bunnen. */
+function HjorneNav({ forrige, neste }: { forrige?: Side; neste?: Side }) {
+  const fast: CSSProperties = {
+    position: 'fixed',
+    bottom: 'max(16px, env(safe-area-inset-bottom))',
+    zIndex: 15,
+    minHeight: 52,
+    padding: '0 20px',
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: 8,
+    fontWeight: 700,
+    fontSize: '1rem',
+    borderRadius: 999,
+    textDecoration: 'none',
+    boxShadow: '0 6px 20px rgba(0,0,0,.35)',
+  }
+  const venstre: CSSProperties = { ...fast, left: 'max(16px, env(safe-area-inset-left))', background: 'var(--color-ark)', color: 'var(--color-tekst)', border: '1px solid var(--color-glass-kant)' }
+  const hoyre: CSSProperties = { ...fast, right: 'max(16px, env(safe-area-inset-right))', background: 'var(--color-tekst)', color: 'var(--color-bakgrunn)' }
+  return (
+    <>
+      {forrige && (
+        <a href={lenke(forrige.id)} aria-label={`Forrige side: ${forrige.tittel}`} title={forrige.tittel} style={venstre}>
+          ← Forrige
+        </a>
+      )}
+      {neste ? (
+        <a href={lenke(neste.id)} aria-label={`Neste side: ${neste.tittel}`} title={neste.tittel} style={hoyre}>
+          Neste →
+        </a>
+      ) : (
+        <a href="#aktivitetshefte" style={hoyre}>
+          Til innholdet
+        </a>
+      )}
+      {/* Plass under innholdet så de faste knappene ikke dekker siste oppgave */}
+      <div aria-hidden="true" style={{ height: 72 }} />
+    </>
+  )
+}
