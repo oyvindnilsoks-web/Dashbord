@@ -14,7 +14,7 @@ const LYDFILER: Record<string, string> = { pip: 'pip', bonfire: 'bonfire', bottl
 export const lydfil = (lytt: string): string | null => (LYDFILER[lytt] ? `${BILDER}lyd/${LYDFILER[lytt]}.mp3` : null)
 
 export const seksjoner: Seksjon[] = [
-  { id: 'bingo', navn: 'Activity Bingo', om: 'Aktiviteter hjemme og på skolen. Fem på rad gir BINGO!', farge: '#f2c14e', bilde: bilde('cover4.jpg') },
+  { id: 'bingo', navn: 'Activity Bingo', om: 'Store utfordringer som tar tid – hjemme og på skolen gjennom desember. Fem på rad gir BINGO!', farge: '#f2c14e', bilde: bilde('cover4.jpg') },
   { id: 'start', navn: 'Start here', om: 'Velkommen og oppgaveord', farge: '#c9d3e0', bilde: bilde('cover4.jpg') },
   { id: 'talk', navn: "Let's Talk", om: 'Snakke, uttale og høflige fraser', farge: '#7cc4ff', bilde: bilde('talk1.jpg') },
   { id: 'gram', navn: 'Grammar Garage', om: 'Ordklasser, bøying, ordstilling og ekspertsider', farge: '#f2c14e', bilde: bilde('gram1.jpg') },
@@ -52,13 +52,13 @@ export const sider: Side[] = [
         type: 'bingo',
         tittel: 'English activity bingo',
         nivaa: 1,
-        instruks: 'Do the activities at home or at school. Tick a square when you have done it. **Five in a row = BINGO!** All 25 squares = **SUPER BINGO!**',
+        instruks: 'These are **big challenges** – they take time! Do them at home or at school during December. Tick a square when you have done it. **Five in a row = BINGO!** All 25 squares = **SUPER BINGO!**',
         ruter: [
-          'Read a book in English', 'Listen to an English song', 'Watch a film in English', 'Teach a friend 5 English words', 'Write a shopping list in English',
-          'Read under your desk', 'Sing a Christmas song in English', `Ask an adult ${T}How are you?${S} in English`, 'Find 10 English words at home', 'Write a Christmas card in English',
-          'Play a game in English – try Snowman Meltdown', 'Learn a tongue twister', 'FREE', 'Bake with a recipe in English', 'Describe your room to someone',
-          'Look up 3 new words in a dictionary', 'Tell a joke in English', 'Write 5 sentences about your day', 'Write a review of a Christmas film', 'Draw a comic with English speech bubbles',
-          'Name 10 animals in English', 'Find the UK and the USA on a map', 'Speak English at dinner for 5 minutes', 'Go up 2 levels in GloseMester', 'Read a news story for kids in English',
+          'Read a whole English book (or 50 pages) and tell someone the plot', 'Speak only English at home for 30 minutes', 'Interview an adult in English: 5 questions + answers', 'Record a 1-minute podcast or news report in English', 'Watch a film with English subtitles and rate it ★–★★★★★',
+          'Cook or bake from an English recipe – read it aloud', 'Teach your family 10 English words, then quiz them', 'Write a 150-word story with a surprise twist', 'Learn the chorus of an English song by heart', 'Make a 6-panel comic with English speech bubbles',
+          'Beat a grown-up at Snowman Meltdown', 'Make a 10-question quiz about the UK or the USA', 'FREE', 'Say a tongue twister 3 times fast – no mistakes', 'Find 10 English words in shops, ads or games',
+          `Talk for 1 minute about anything – no stopping, no ${T}eh${S}`, 'Write a letter to an author, artist or game maker', 'Explain a Christmas tradition in 8 English sentences', 'Learn 3 English idioms and use them in a chat', 'Describe a picture so a partner can draw it',
+          'Read an English news story and explain it to someone', 'Make a poster with 15 winter words and pictures', 'Write a review of a game: would you recommend it?', 'Go up 5 levels in GloseMester', 'Write rules for a game – a friend must follow them',
         ],
       },
     ],

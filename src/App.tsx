@@ -15,6 +15,7 @@ import { tellSide } from './lib/teller'
 import OmApp from './verktoy/OmApp'
 const Aktivitetshefte = lazy(() => import('./verktoy/Aktivitetshefte'))
 const Sjakk = lazy(() => import('./verktoy/Sjakk'))
+const Mattehefte = lazy(() => import('./verktoy/Mattehefte'))
 
 const apper = register as TavlaApp[]
 type Visning = 'alle' | AppStatus
@@ -87,6 +88,12 @@ export default function App() {
       return (
         <Suspense fallback={<p style={{ padding: 32, color: 'var(--color-dempet)' }}>Laster sjakkbrettet …</p>}>
           <Sjakk />
+        </Suspense>
+      )
+    case 'mattehefte':
+      return (
+        <Suspense fallback={<p style={{ padding: 32, color: 'var(--color-dempet)' }}>Laster matteheftet …</p>}>
+          <Mattehefte deler={rute.deler} />
         </Suspense>
       )
     default:

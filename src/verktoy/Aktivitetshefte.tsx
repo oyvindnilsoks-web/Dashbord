@@ -1,6 +1,6 @@
 // Aktivitetshefte 7 Engelsk – den digitale utgaven av «Word Explorers – Activity Book 5».
 // `#aktivitetshefte` = innhold, `#aktivitetshefte/<side>` = en side, `#aktivitetshefte/laerer` = for læreren.
-import { useMemo, useState, type CSSProperties } from 'react'
+import { useMemo, type CSSProperties } from 'react'
 import VerktoySide from '../components/VerktoySide'
 import { knapp, primar } from '../components/stil'
 import { useLagret } from '../lib/lagring'
@@ -9,7 +9,7 @@ import { bingoStatus, fremdrift, harSvar, sideStatus } from '../features/aktivit
 import { lesTilstand, medFlagg, medSvar, NOKKEL, tomTilstand } from '../features/aktivitetshefte/tilstand'
 import { puslespill } from '../features/aktivitetshefte/puslespill'
 import type { Side } from '../features/aktivitetshefte/typer'
-import { Blokker, HefteKontekst, OK, trykk, useHefte, type HefteApi } from './AktivitetshefteFelles'
+import { Blokker, Fremdrift as FremdriftLinje, HefteKontekst, HjorneNav, Nullstill, OK, Statusprikk, trykk, useHefte, type HefteApi } from './AktivitetshefteFelles'
 import { OppgaveKort } from './AktivitetshefteOppgaver'
 
 export default function Aktivitetshefte({ deler }: { deler: string[] }) {
@@ -41,42 +41,7 @@ const lenke = (id: string) => `#aktivitetshefte/${id}`
 
 function Fremdrift() {
   const { t } = useHefte()
-  const f = fremdrift(sider, t, puslespill)
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxWidth: 420 }}>
-      <span style={{ fontSize: '.95rem' }}>
-        <strong>{f.ferdige}</strong> av {f.antall} sider ferdige
-      </span>
-      <div role="progressbar" aria-valuenow={f.ferdige} aria-valuemin={0} aria-valuemax={f.antall} aria-label="Sider ferdige" style={{ height: 10, borderRadius: 99, background: 'rgba(255,255,255,.1)', overflow: 'hidden' }}>
-        <div style={{ width: `${f.prosent}%`, height: '100%', background: OK, transition: 'width .3s' }} />
-      </div>
-    </div>
-  )
-}
-
-function Nullstill({ onNullstill }: { onNullstill: () => void }) {
-  const [bekreft, setBekreft] = useState(false)
-  return bekreft ? (
-    <span style={{ display: 'inline-flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-      <span>Slette alle svar på denne enheten? Det kan ikke angres.</span>
-      <button
-        style={{ ...trykk, color: '#ff8a80' }}
-        onClick={() => {
-          onNullstill()
-          setBekreft(false)
-        }}
-      >
-        Ja, nullstill
-      </button>
-      <button style={trykk} onClick={() => setBekreft(false)}>
-        Avbryt
-      </button>
-    </span>
-  ) : (
-    <button style={trykk} onClick={() => setBekreft(true)}>
-      Nullstill hefte
-    </button>
-  )
+  return <FremdriftLinje {...fremdrift(sider, t, puslespill)} />
 }
 
 // ---------- Innhold
@@ -215,23 +180,6 @@ function BingoKort() {
   )
 }
 
-function Statusprikk({ ferdig, paabegynt, info }: { ferdig: boolean; paabegynt: boolean; info: boolean }) {
-  const stil: CSSProperties = { width: 22, height: 22, borderRadius: '50%', flex: 'none', display: 'grid', placeItems: 'center', fontSize: 13, fontWeight: 800 }
-  if (info) return <span aria-label="Informasjonsside" style={{ ...stil, border: '1.5px dotted var(--color-svak)' }} />
-  if (ferdig)
-    return (
-      <span aria-label="Ferdig" style={{ ...stil, background: OK, color: '#11151c' }}>
-        ✓
-      </span>
-    )
-  return (
-    <span
-      aria-label={paabegynt ? 'Påbegynt' : 'Ikke startet'}
-      style={{ ...stil, border: '2px solid var(--color-svak)', background: paabegynt ? 'linear-gradient(90deg, var(--color-dev) 50%, transparent 50%)' : 'transparent' }}
-    />
-  )
-}
-
 // ---------- En side
 
 function SideVisning({ side }: { side: Side }) {
@@ -312,7 +260,7 @@ function SideVisning({ side }: { side: Side }) {
           )}
         </nav>
       </div>
-      <HjorneNav forrige={forrige} neste={neste} />
+      <HjorneNav forrige={forrige && { href: lenke(forrige.id), tittel: forrige.tittel }} neste={neste && { href: lenke(neste.id), tittel: neste.tittel }} tilInnhold="#aktivitetshefte" />
     </VerktoySide>
   )
 }
@@ -391,47 +339,5 @@ function Laerer({ onNullstill, onVisFasit }: { onNullstill: () => void; onVisFas
         </ul>
       </section>
     </VerktoySide>
-  )
-}
-
-
-/** Forrige/neste ligger fast nede i venstre og høyre hjørne, så eleven slipper å bla til bunnen. */
-function HjorneNav({ forrige, neste }: { forrige?: Side; neste?: Side }) {
-  const fast: CSSProperties = {
-    position: 'fixed',
-    bottom: 'max(16px, env(safe-area-inset-bottom))',
-    zIndex: 15,
-    minHeight: 52,
-    padding: '0 20px',
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: 8,
-    fontWeight: 700,
-    fontSize: '1rem',
-    borderRadius: 999,
-    textDecoration: 'none',
-    boxShadow: '0 6px 20px rgba(0,0,0,.35)',
-  }
-  const venstre: CSSProperties = { ...fast, left: 'max(16px, env(safe-area-inset-left))', background: 'var(--color-ark)', color: 'var(--color-tekst)', border: '1px solid var(--color-glass-kant)' }
-  const hoyre: CSSProperties = { ...fast, right: 'max(16px, env(safe-area-inset-right))', background: 'var(--color-tekst)', color: 'var(--color-bakgrunn)' }
-  return (
-    <>
-      {forrige && (
-        <a href={lenke(forrige.id)} aria-label={`Forrige side: ${forrige.tittel}`} title={forrige.tittel} style={venstre}>
-          ← Forrige
-        </a>
-      )}
-      {neste ? (
-        <a href={lenke(neste.id)} aria-label={`Neste side: ${neste.tittel}`} title={neste.tittel} style={hoyre}>
-          Neste →
-        </a>
-      ) : (
-        <a href="#aktivitetshefte" style={hoyre}>
-          Til innholdet
-        </a>
-      )}
-      {/* Plass under innholdet så de faste knappene ikke dekker siste oppgave */}
-      <div aria-hidden="true" style={{ height: 72 }} />
-    </>
   )
 }

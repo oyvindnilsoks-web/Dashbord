@@ -377,6 +377,50 @@
     }
   },
   {
+    "id": "mattehefte",
+    "navn": "Mattehefte 7",
+    "kort": "Tallknusere – matteheftet for 7. trinn på skjerm, med samme sider og oppgavenummer som papirheftet: prosent, ligninger, sudoku, KenKen og mer, med retting, fasit og «Lytt til oppgaven». Svarene lagres bare på enheten.",
+    "fag": [
+      "matematikk"
+    ],
+    "trinn": "7",
+    "status": "dev",
+    "laerer": [
+      {
+        "navn": "For læreren",
+        "url": "#mattehefte/laerer"
+      }
+    ],
+    "ikon": "/ikoner/mattehefte.svg",
+    "farge": [
+      "#0B5563",
+      "#C8431F"
+    ],
+    "intern": true,
+    "repo": "oyvindnilsoks-web/dashbord",
+    "elevUrl": "#mattehefte",
+    "kortlenke": "https://bit.ly/4jcQSak",
+    "lesMer": {
+      "ingress": "Tallknusere, matteheftet for 7. trinn, på skjerm. Samme sider og oppgavenummer som papirheftet, laget etter LK20: prosent, brøk, regnestrategier, negative tall, ligninger og tallgåter som sudoku og KenKen.",
+      "bruk": [
+        "Elevene åpner heftet og går til samme side som i papirheftet.",
+        "De svarer rett på skjermen og får retting med en gang. «Lytt til oppgaven» leser teksten høyt.",
+        "Fremdriften vises per kapittel, og aktivitetsbingoen gir hverdagsmatte hjemme, på butikken og ute.",
+        "Lærersiden gir oversikt og fasit."
+      ],
+      "tips": [
+        "Svarene lagres bare på enheten eleven bruker.",
+        "Del kortlenken på tavla, så kommer elevene rett inn."
+      ],
+      "skjermbilder": [
+        {
+          "bilde": "/skjermbilder/mattehefte-1.webp",
+          "tekst": "Innholdssiden med kapitler og aktivitetsbingo"
+        }
+      ]
+    }
+  },
+  {
     "id": "sjakk",
     "navn": "Sjakk",
     "kort": "Spill sjakk mot datamaskinen på ti nivåer, fra «Nybegynner» til «Stormester». Trekk med dra-og-slipp eller klikk, angre trekk, og spillet lagres på enheten.",
