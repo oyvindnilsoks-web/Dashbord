@@ -16,7 +16,7 @@
         "url": "https://glosemester.netlify.app/lærer"
       }
     ],
-    "ikon": "/ikoner/glosemester.svg",
+    "ikon": "/ikoner/glosemester.webp",
     "farge": [
       "#2f9e8f",
       "#1c5d7a"
@@ -40,7 +40,7 @@
         "url": "https://imposter-game-klassen.netlify.app/host"
       }
     ],
-    "ikon": "/ikoner/impostor.svg",
+    "ikon": "/ikoner/impostor.webp",
     "farge": [
       "#e2534a",
       "#7a1f3d"
@@ -69,7 +69,7 @@
         "url": "https://pokejakt.netlify.app/qr-print.html"
       }
     ],
-    "ikon": "/ikoner/pokejakt.svg",
+    "ikon": "/ikoner/pokejakt.webp",
     "farge": [
       "#f2c14e",
       "#d9573b"
@@ -88,7 +88,7 @@
     "status": "dev",
     "url": "https://stammespillet.netlify.app",
     "laerer": [],
-    "ikon": "/ikoner/tribes.svg",
+    "ikon": "/ikoner/tribes.webp",
     "farge": [
       "#6b8f3a",
       "#2f4d2a"
@@ -114,7 +114,7 @@
         "url": "#ordbingo/utskrift"
       }
     ],
-    "ikon": "/ikoner/ordbingo.svg",
+    "ikon": "/ikoner/ordbingo.webp",
     "farge": [
       "#8f6bff",
       "#3d2a8a"
@@ -132,7 +132,7 @@
     "trinn": "1–10",
     "status": "live",
     "laerer": [],
-    "ikon": "/ikoner/velger.svg",
+    "ikon": "/ikoner/velger.webp",
     "farge": [
       "#3a7bd5",
       "#24407a"
@@ -150,7 +150,7 @@
     "trinn": "1–10",
     "status": "live",
     "laerer": [],
-    "ikon": "/ikoner/grupper.svg",
+    "ikon": "/ikoner/grupper.webp",
     "farge": [
       "#d9578f",
       "#7a2a55"
@@ -168,7 +168,7 @@
     "trinn": "1–10",
     "status": "live",
     "laerer": [],
-    "ikon": "/ikoner/timer.svg",
+    "ikon": "/ikoner/timer.webp",
     "farge": [
       "#4a5568",
       "#1f2733"
@@ -191,7 +191,7 @@
         "url": "#aktivitetshefte/laerer"
       }
     ],
-    "ikon": "/ikoner/aktivitetshefte.svg",
+    "ikon": "/ikoner/aktivitetshefte.webp",
     "farge": [
       "#e2534a",
       "#1d5d4f"
