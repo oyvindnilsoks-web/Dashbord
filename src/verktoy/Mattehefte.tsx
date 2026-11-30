@@ -370,7 +370,7 @@ function Laerer({ onNullstill, onVisFasit }: { onNullstill: () => void; onVisFas
 
       <section id="fasit" style={{ ...kort }}>
         <h2 style={{ margin: 0, font: '700 1.25rem/1.2 var(--font-display)' }}>Fasit (side for side)</h2>
-        <p style={{ margin: 0, color: 'var(--color-dempet)' }}>Samme svar som fasitsidene bakerst i papirheftet. Fasiten er regnet ut av kode. Åpne oppgaver har eksempelsvar. Sudoku, KenKen og andre brett vises ferdig utfylt med «Vis fasit» på selve oppgaven.</p>
+        <p style={{ margin: 0, color: 'var(--color-dempet)' }}>Samme svar som fasitsidene bakerst i papirheftet. Fasiten er regnet ut av kode. Åpne oppgaver har eksempelsvar. Sudoku, KenKen og de andre brettene står som tekst her, og vises ferdig utfylt med «Vis fasit» på selve oppgaven.</p>
         {sider.filter((s) => oppgaverPaaSiden(s).length).map((s) => (
           <details key={s.id}>
             <summary style={{ minHeight: 44, display: 'flex', alignItems: 'center', cursor: 'pointer', fontWeight: 600 }}>Side {s.nr} · {s.title}</summary>
@@ -390,7 +390,9 @@ function Laerer({ onNullstill, onVisFasit }: { onNullstill: () => void; onVisFas
         <ul style={{ margin: 0, paddingLeft: 22, display: 'flex', flexDirection: 'column', gap: 4, color: 'var(--color-dempet)' }}>
           <li>Skrive svar → svarfelt som godtar komma eller punktum, mellomrom i store tall, enhet og % etter tallet og brøk som 3/4.</li>
           <li>Trekke streker mellom ting → trykk på bokstaven. Sortere → trykk på tallene i rekkefølge. Tallinje → trykk på linja, bruk piltastene eller ◀ ▶.</li>
-          <li>Sudoku, KenKen, magiske kvadrater, kryss-tall og tallpyramider → trykk på en rute og skriv tallet (tastatur eller tallpaletten).</li>
+          <li>Sudoku (også bokstav og diagonal), KenKen, Killer, Futoshiki, skyskraper, Kakuro, Numbrix, magiske kvadrater, kryss-tall og tallpyramider → trykk på en rute og skriv tallet eller bokstaven (tastatur eller paletten).</li>
+          <li>Nonogram → velg «Fyll» eller «Kryss» og trykk på rutene. Logikkgitter → velg ✗ eller ✓ og trykk i gitteret; svar-tabellen fylles ut av ✓-merkene. Bare ✓ rettes, kryss er hjelpemerker.</li>
+          <li>Fyrstikkgåter → skriv det riktige regnestykket (én fyrstikk flyttet; du trenger ikke flytte noe på skjermen). Kodeknekker og vektgåter → skriv svaret som tall.</li>
           <li>«Lytt til oppgaven» leser tekstoppgaver høyt med talesyntesen i nettleseren (norsk stemme hvis den finnes).</li>
           <li>Oppgaver som bare kan gjøres på papir er merket «Gjør på papir».</li>
         </ul>

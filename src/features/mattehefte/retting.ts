@@ -4,7 +4,8 @@
 //  - tall- og valglister (mc, tf, compare)
 import { somTallliste, somTekstliste, somValgliste, type Svarverdi } from '../aktivitetshefte/tilstand'
 import { brokerIHtml, htmlTilTekst, vis } from './notasjon'
-import { lagBrett, rettBrett, erBrett } from './rutenett'
+import { gaateFasitHtml, regnestykkeTekst, rettFyrstikk, rettKode } from './gaater'
+import { lagBrett, rettFelter, erBrett } from './rutenett'
 import { fraJson, lesTall, rettTall, sammenlign, visTall } from './tall'
 import { losningerAvUlikhet, likeMengder, regn, rettLigning, rettMal, rettParentes } from './uttrykk'
 import type { Oppg } from './typer'
@@ -15,7 +16,7 @@ export const BOKSTAVER = 'ABCDEFGHIJKL'
 export const ORDEN = ['<', '=', '>'] as const
 
 /** Er oppgaven lukket (kan rettes av appen)? Åpne oppgaver krysses av som «Gjort». */
-const RETTES = new Set(['calc', 'word', 'tf', 'mc', 'match', 'table', 'equation', 'eqword', 'ineq', 'ineqword', 'stat', 'numline_read', 'numline_mark', 'compare', 'order', 'parens', 'target', 'open', 'program', 'riddle'])
+const RETTES = new Set(['calc', 'word', 'tf', 'mc', 'match', 'table', 'equation', 'eqword', 'ineq', 'ineqword', 'stat', 'numline_read', 'numline_mark', 'compare', 'order', 'parens', 'target', 'open', 'program', 'riddle', 'matchsticks', 'code', 'weights'])
 
 export function erLukket(o: Oppgave): boolean {
   // Nye gåtetyper uten bygger eller retting vises som «Gjør på papir» og krysses av som «Gjort».
@@ -80,6 +81,11 @@ export function antallFelter(o: Oppgave): number {
       return o.items.length * 2
     case 'program':
       return o.items.reduce((a, it) => a + it.out.length, 0)
+    case 'matchsticks':
+      return o.items.length
+    case 'code':
+    case 'weights':
+      return 1
     case 'table':
       return o.rows.flat().filter((c) => 'b' in c).length
     case 'open':
@@ -104,6 +110,14 @@ export function rett(o: Oppgave, sv: Svarverdi | undefined): boolean[] {
       const s = somTekstliste(sv, o.items.length)
       return o.items.map((it, i) => rettTall(s[i], it.a).riktig)
     }
+    case 'matchsticks': {
+      const s = somTekstliste(sv, o.items.length)
+      return o.items.map((it, i) => rettFyrstikk(s[i], it.a))
+    }
+    case 'code':
+      return [rettKode(somTekstliste(sv, 1)[0], o.a)]
+    case 'weights':
+      return [rettTall(somTekstliste(sv, 1)[0], String(o.a)).riktig]
     case 'riddle': {
       const s = somTekstliste(sv, o.items.length)
       return o.items.map((it, i) => it.sol.some((x) => rettTall(s[i], String(x)).riktig))
@@ -189,7 +203,7 @@ export function rett(o: Oppgave, sv: Svarverdi | undefined): boolean[] {
       if (erBrett(o)) {
         const b = lagBrett(o)
         const s = somTekstliste(sv, b.rader.flat().length)
-        return rettBrett(b, s).map((x) => x === true)
+        return rettFelter(b, s)
       }
       return []
     }
@@ -211,6 +225,11 @@ export function fasitSvar(o: Oppgave): Svarverdi {
       return o.rows.flat().filter((c): c is Extract<typeof c, { b: true }> => 'b' in c).map((c) => c.a)
     case 'program':
       return o.items.flatMap((it) => it.out)
+    case 'matchsticks':
+      return o.items.map((it) => regnestykkeTekst(it.a))
+    case 'code':
+    case 'weights':
+      return [String(o.a)]
     case 'mc':
       return o.items.map((it) => it.k)
     case 'tf':
@@ -296,7 +315,7 @@ export function fasitHtml(o: Oppgave): string {
       return 'Åpen oppgave.'
     }
     default:
-      return ''
+      return gaateFasitHtml(o)
   }
 }
 
