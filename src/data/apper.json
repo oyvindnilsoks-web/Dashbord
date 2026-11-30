@@ -200,5 +200,24 @@
     "repo": "oyvindnilsoks-web/dashbord",
     "kortlenke": "https://bit.ly/4AZjAkT",
     "elevUrl": "#aktivitetshefte"
+  },
+  {
+    "id": "sjakk",
+    "navn": "Sjakk",
+    "kort": "Spill sjakk mot datamaskinen på ti nivåer, fra «Nybegynner» til «Stormester». Trekk med dra-og-slipp eller klikk, angre trekk, og spillet lagres på enheten.",
+    "fag": [
+      "alle fag",
+      "matematikk"
+    ],
+    "trinn": "1–10",
+    "status": "live",
+    "laerer": [],
+    "ikon": "/ikoner/sjakk.webp",
+    "farge": [
+      "#1f8a6a",
+      "#0e4d3c"
+    ],
+    "intern": true,
+    "repo": "oyvindnilsoks-web/dashbord"
   }
 ]

@@ -11,7 +11,9 @@ import Gruppedeler from './verktoy/Gruppedeler'
 import Ordbingo from './verktoy/Ordbingo'
 
 // Stort verktøy: lastes først når det åpnes, så hjemskjermen holder seg rask.
+import { tellSide } from './lib/teller'
 const Aktivitetshefte = lazy(() => import('./verktoy/Aktivitetshefte'))
+const Sjakk = lazy(() => import('./verktoy/Sjakk'))
 
 const apper = register as TavlaApp[]
 type Visning = 'alle' | AppStatus
@@ -48,9 +50,11 @@ const dockValg: { id: Visning; navn: string; ikon: ReactNode }[] = [
 function useRute(): Rute {
   const [rute, setRute] = useState(() => parseRute(location.hash))
   useEffect(() => {
+    tellSide(location.hash)
     const oppdater = () => {
       setRute(parseRute(location.hash))
       window.scrollTo(0, 0)
+      tellSide(location.hash)
     }
     window.addEventListener('hashchange', oppdater)
     return () => window.removeEventListener('hashchange', oppdater)
@@ -74,6 +78,12 @@ export default function App() {
       return (
         <Suspense fallback={<p style={{ padding: 32, color: 'var(--color-dempet)' }}>Laster aktivitetsheftet …</p>}>
           <Aktivitetshefte deler={rute.deler} />
+        </Suspense>
+      )
+    case 'sjakk':
+      return (
+        <Suspense fallback={<p style={{ padding: 32, color: 'var(--color-dempet)' }}>Laster sjakkbrettet …</p>}>
+          <Sjakk />
         </Suspense>
       )
     default:

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
+import { tellHendelse } from '../lib/teller'
 import { apneUrl, qrUrl, statusTekst, visKortlenke, type TavlaApp } from '../features/apper'
 import { Ikon } from './AppIkon'
 
@@ -153,7 +154,7 @@ export default function Detaljark({ app, onLukk }: { app: TavlaApp; onLukk: () =
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             {apne ? (
               <>
-                <a style={primar} href={apne} {...mal(apne)} onClick={() => apne.startsWith('#') && onLukk()}>
+                <a style={primar} href={apne} {...mal(apne)} onClick={() => { tellHendelse(app.id, app.navn); if (apne.startsWith('#')) onLukk() }}>
                   Åpne {app.intern ? 'verktøy' : 'app'}
                 </a>
                 {qr && (app.elevUrl || !app.intern) && (
