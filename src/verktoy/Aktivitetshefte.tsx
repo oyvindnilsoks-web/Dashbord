@@ -1,4 +1,4 @@
-// Aktivitetshefte 7 – den digitale utgaven av «Word Explorers – Activity Book 5».
+// Aktivitetshefte 7 Engelsk – den digitale utgaven av «Word Explorers – Activity Book 5».
 // `#aktivitetshefte` = innhold, `#aktivitetshefte/<side>` = en side, `#aktivitetshefte/laerer` = for læreren.
 import { useMemo, type CSSProperties } from 'react'
 import VerktoySide from '../components/VerktoySide'
@@ -52,7 +52,7 @@ function Innhold({ onNullstill }: { onNullstill: () => void }) {
   const begynt = sider.some((s) => s.oppgaver.some((o) => harSvar(s.id, o, t)))
 
   return (
-    <VerktoySide tittel="Aktivitetshefte 7" verktoy={<a href={lenke('laerer')} style={{ ...knapp, minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>For læreren</a>}>
+    <VerktoySide tittel="Aktivitetshefte 7 Engelsk" verktoy={<a href={lenke('laerer')} style={{ ...knapp, minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>For læreren</a>}>
       <BingoKort />
       <section style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'center' }}>
         <img src="/aktivitetshefte/cover4.jpg" alt="Children celebrating around a Christmas tree and a snowman" style={{ width: 'min(100%, 340px)', borderRadius: 20, aspectRatio: '7 / 4', objectFit: 'cover' }} />
@@ -193,7 +193,7 @@ function SideVisning({ side }: { side: Side }) {
 
   return (
     <VerktoySide
-      tittel="Aktivitetshefte 7"
+      tittel="Aktivitetshefte 7 Engelsk"
       verktoy={
         <a href="#aktivitetshefte" style={navLenke}>
           Innhold

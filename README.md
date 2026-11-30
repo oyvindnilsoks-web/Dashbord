@@ -20,7 +20,7 @@ i lærerens nettleser (localStorage), aldri på en server.
 | `#ordbingo` | Lærerens opprop, egne ordlister, QR til elevbrett |
 | `#ordbingo/elev/<str>/<navn>/<svar>` | Elevbrett; hele svarlista ligger i lenken, så elevene trenger ingen server |
 | `#ordbingo/utskrift` | Brett på papir, to per A4-side |
-| `#aktivitetshefte` | Aktivitetshefte 7 (Word Explorers, engelsk): oppgaver med retting, kryssord og ordjakter. Svar lagres per enhet |
+| `#aktivitetshefte` | Aktivitetshefte 7 Engelsk (Word Explorers): oppgaver med retting, kryssord og ordjakter. Svar lagres per enhet |
 | `#aktivitetshefte/laerer` | Kompetansemål og «vis fasit på alle oppgaver» |
 
 Ordbingo tar hvilke som helst par, ett per linje: `det læreren roper opp = det elevene finner`
