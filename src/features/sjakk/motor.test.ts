@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { Chess } from 'chess.js'
-import { hentNivaa, NIVAAER, velgTrekk, vurder } from './motor'
+import { besteTrekk, hentNivaa, hjelpPaaNivaa, NIVAAER, velgTrekk, vurder } from './motor'
 
 // Frøet gir en første verdi over 0,1, så nivåene ikke velger «tilfeldig trekk» i testene.
 // Falsk klokke: 20 ms per oppslag, så de tidsstyrte nivåene gir seg raskt i testene.
@@ -75,5 +75,18 @@ describe('velgTrekk', () => {
     const trekk = velgTrekk(new Chess().fen(), 10, fastRng(), () => (t += 10_000))
     expect(trekk).not.toBeNull()
     expect(trekk!.dybde).toBeLessThanOrEqual(2)
+  })
+})
+
+describe('hjelp til spilleren', () => {
+  it('viser mulige trekk på nivå 1–4 og beste trekk bare på nivå 1', () => {
+    expect(NIVAAER.filter((n) => hjelpPaaNivaa(n.nr).visMuligeTrekk).map((n) => n.nr)).toEqual([1, 2, 3, 4])
+    expect(NIVAAER.filter((n) => hjelpPaaNivaa(n.nr).visBesteTrekk).map((n) => n.nr)).toEqual([1])
+  })
+
+  it('beste trekk finner matt og vinner dronningen, uten tilfeldighet', () => {
+    expect(besteTrekk(MATT_I_EN, klokke())?.san).toBe('Qxf7#')
+    for (let i = 0; i < 5; i++) expect(besteTrekk(HENGENDE_DRONNING, klokke())?.san).toBe('exd5')
+    expect(besteTrekk('7k/5QQ1/8/8/8/8/8/K7 b - - 0 1')).toBeNull()
   })
 })
