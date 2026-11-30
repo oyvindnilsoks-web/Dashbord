@@ -21,7 +21,23 @@ i lærerens nettleser (localStorage), aldri på en server.
 | `#ordbingo/elev/<str>/<navn>/<svar>` | Elevbrett; hele svarlista ligger i lenken, så elevene trenger ingen server |
 | `#ordbingo/utskrift` | Brett på papir, to per A4-side |
 | `#aktivitetshefte` | Aktivitetshefte 7 (Word Explorers, engelsk): oppgaver med retting, kryssord og ordjakter. Svar lagres per enhet |
-| `#aktivitetshefte/laerer` | Kompetansemål og «vis fasit på alle oppgaver» |
+| `#aktivitetshefte/laerer` | Kompetansemål, «vis fasit på alle oppgaver» og klasseoversikt over leveringer |
+| `#aktivitetshefte/levering` | Elevens «Lever til læreren»: QR og kode |
+| `#aktivitetshefte/levering/<kode>` | Lærerens mottak av en levering |
+
+### Lever til læreren (aktivitetshefte, uten server)
+
+Eleven trykker «Lever til læreren» (på innholdssiden eller etter siste side), skriver fornavn/initialer
+(huskes bare i elevens nettleser) og får en QR-kode og «Kopier kode». Koden er en lenke
+`#aktivitetshefte/levering/<kode>` med sidestatus (ikke startet/påbegynt/ferdig), riktige/totalt for
+auto-rettede oppgaver, tidspunkt, navn, formatversjon, utgave-fingeravtrykk og sjekksum, bitpakket og
+base64url (ca. 270 tegn for hele boka). Skrivesvar er ikke med; «Kopier skrivesvar» kopierer dem som vanlig tekst.
+
+Læreren åpner lenken (f.eks. ved å skanne QR) og trykker «Legg til i klasseoversikten». Listen lagres i lærerens
+localStorage (`tavla.aktivitetshefte7.leveringer`); nyeste levering fra samme navn erstatter den gamle. På
+`#aktivitetshefte/laerer` ligger «Klasseoversikt»: tabell elever × seksjoner (sider ferdige og % riktige), lim inn
+kode/lenke manuelt, slett én elev og «Tøm klasseoversikt». Navn forlater aldri enhetene. Logikken ligger i
+`src/features/aktivitetshefte/levering.ts` (med tester); ugyldige eller endrede koder gir en vennlig feilmelding.
 
 Ordbingo tar hvilke som helst par, ett per linje: `det læreren roper opp = det elevene finner`
 (f.eks. `hund = dog`, `to go = went`, `3 · 4 = 12`). Én linje med bare ett ord gir samme ord på

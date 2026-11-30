@@ -11,6 +11,7 @@ import { puslespill } from '../features/aktivitetshefte/puslespill'
 import type { Side } from '../features/aktivitetshefte/typer'
 import { Blokker, HefteKontekst, OK, trykk, useHefte, type HefteApi } from './AktivitetshefteFelles'
 import { OppgaveKort } from './AktivitetshefteOppgaver'
+import { Klasseoversikt, Lever, Mottak } from './AktivitetshefteLevering'
 
 export default function Aktivitetshefte({ deler }: { deler: string[] }) {
   const [t, setT] = useLagret(NOKKEL, tomTilstand(), lesTilstand)
@@ -26,7 +27,9 @@ export default function Aktivitetshefte({ deler }: { deler: string[] }) {
   const side = del ? sider[sideIndeks.get(del) ?? -1] : undefined
   return (
     <HefteKontekst.Provider value={api}>
-      {del === 'laerer' ? (
+      {del === 'levering' ? (
+        deler[1] ? <Mottak kode={deler[1]} /> : <Lever />
+      ) : del === 'laerer' ? (
         <Laerer onNullstill={() => setT(tomTilstand())} onVisFasit={(v) => setT((x) => ({ ...x, visFasit: v || undefined }))} />
       ) : side ? (
         <SideVisning key={side.id} side={side} />
@@ -99,6 +102,9 @@ function Innhold({ onNullstill }: { onNullstill: () => void }) {
           </p>
           <Fremdrift />
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <a href={lenke('levering')} style={{ ...knapp, minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>
+              Lever til læreren
+            </a>
             {forste && (
               <a href={lenke(forste.id)} style={{ ...primar, minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>
                 {begynt ? `Fortsett: ${forste.tittel}` : 'Start med aktivitetsbingoen'}
@@ -262,9 +268,14 @@ function SideVisning({ side }: { side: Side }) {
               Neste: {neste.tittel} →
             </a>
           ) : (
-            <a href="#aktivitetshefte" style={{ ...navLenke, ...primar, minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>
-              Tilbake til innholdet
-            </a>
+            <span style={{ display: 'inline-flex', gap: 10, flexWrap: 'wrap' }}>
+              <a href="#aktivitetshefte" style={navLenke}>
+                Tilbake til innholdet
+              </a>
+              <a href={lenke('levering')} style={{ ...navLenke, ...primar, minHeight: 44, display: 'inline-flex', alignItems: 'center' }}>
+                Lever til læreren
+              </a>
+            </span>
           )}
         </nav>
       </div>
@@ -299,6 +310,8 @@ function Laerer({ onNullstill, onVisFasit }: { onNullstill: () => void; onVisFas
           <Nullstill onNullstill={onNullstill} />
         </div>
       </section>
+
+      <Klasseoversikt />
 
       <section style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <h2 style={{ margin: 0, font: '700 1.25rem/1.2 var(--font-display)' }}>Kompetansemål (LK20 engelsk, forkortet)</h2>
