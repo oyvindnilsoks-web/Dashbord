@@ -103,11 +103,25 @@ export interface NavMaal {
 
 /** «← Forrige» og «Neste →» ligger fast nede i venstre og høyre hjørne, så eleven slipper å bla til bunnen. */
 export function HjorneNav({ forrige, neste, tilInnhold }: { forrige?: NavMaal; neste?: NavMaal; tilInnhold: string }) {
-  const fast: CSSProperties = {
+  // Fast stripe nederst med «Forrige» i venstre og «Neste» i høyre hjørne.
+  // Stripen har egen bakgrunn, så knappene aldri ligger oppå oppgaver eller tallknapper.
+  const stripe: CSSProperties = {
     position: 'fixed',
-    bottom: 'max(16px, env(safe-area-inset-bottom))',
+    left: 0,
+    right: 0,
+    bottom: 0,
     zIndex: 15,
-    minHeight: 52,
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 12,
+    padding: '10px max(16px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left))',
+    background: 'rgba(12,16,22,.86)',
+    backdropFilter: 'blur(12px)',
+    borderTop: '1px solid var(--color-glass-kant)',
+  }
+  const knappStil: CSSProperties = {
+    minHeight: 48,
     padding: '0 20px',
     display: 'inline-flex',
     alignItems: 'center',
@@ -116,28 +130,31 @@ export function HjorneNav({ forrige, neste, tilInnhold }: { forrige?: NavMaal; n
     fontSize: '1rem',
     borderRadius: 999,
     textDecoration: 'none',
-    boxShadow: '0 6px 20px rgba(0,0,0,.35)',
   }
-  const venstre: CSSProperties = { ...fast, left: 'max(16px, env(safe-area-inset-left))', background: 'var(--color-ark)', color: 'var(--color-tekst)', border: '1px solid var(--color-glass-kant)' }
-  const hoyre: CSSProperties = { ...fast, right: 'max(16px, env(safe-area-inset-right))', background: 'var(--color-tekst)', color: 'var(--color-bakgrunn)' }
+  const venstre: CSSProperties = { ...knappStil, background: 'var(--color-ark)', color: 'var(--color-tekst)', border: '1px solid var(--color-glass-kant)' }
+  const hoyre: CSSProperties = { ...knappStil, background: 'var(--color-tekst)', color: 'var(--color-bakgrunn)' }
   return (
     <>
-      {forrige && (
-        <a href={forrige.href} aria-label={`Forrige side: ${forrige.tittel}`} title={forrige.tittel} style={venstre}>
-          ← Forrige
-        </a>
-      )}
-      {neste ? (
-        <a href={neste.href} aria-label={`Neste side: ${neste.tittel}`} title={neste.tittel} style={hoyre}>
-          Neste →
-        </a>
-      ) : (
-        <a href={tilInnhold} style={hoyre}>
-          Til innholdet
-        </a>
-      )}
-      {/* Plass under innholdet så de faste knappene ikke dekker siste oppgave */}
-      <div aria-hidden="true" style={{ height: 72 }} />
+      <nav aria-label="Bla mellom sidene" style={stripe}>
+        {forrige ? (
+          <a href={forrige.href} aria-label={`Forrige side: ${forrige.tittel}`} title={forrige.tittel} style={venstre}>
+            ← Forrige
+          </a>
+        ) : (
+          <span />
+        )}
+        {neste ? (
+          <a href={neste.href} aria-label={`Neste side: ${neste.tittel}`} title={neste.tittel} style={hoyre}>
+            Neste →
+          </a>
+        ) : (
+          <a href={tilInnhold} style={hoyre}>
+            Til innholdet
+          </a>
+        )}
+      </nav>
+      {/* Plass under innholdet så stripen ikke dekker siste oppgave */}
+      <div aria-hidden="true" style={{ height: 80 }} />
     </>
   )
 }
