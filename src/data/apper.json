@@ -22,7 +22,30 @@
       "#1c5d7a"
     ],
     "repo": "oyvindnilsoks-web/glosemester-app",
-    "kortlenke": "https://bit.ly/4j8Za2T"
+    "kortlenke": "https://bit.ly/4j8Za2T",
+    "lesMer": {
+      "ingress": "Gratis gloseapp for norsk skole. Elevene øver engelske gloser etter læreplanen og samler kort mens de lærer. Du lager gloseprøver på et minutt og ser resultatene uten å rette.",
+      "bruk": [
+        "Lag en prøve med ord fra ordlistene etter læreplanen, eller lim inn dine egne.",
+        "Vis QR-koden på tavla. Elevene tar prøven på mobil eller nettbrett uten konto.",
+        "Følg med på resultatene og se hvilke ord klassen sliter med.",
+        "Lag en klasse, så får elevene elevkonto med kortsamling, nivå og bytting."
+      ],
+      "tips": [
+        "Bruk prøvemodus for prøver uten fasit, og øvemodus når elevene skal øve.",
+        "Bruksanvisningen ligger på glosemester.netlify.app/hjelp."
+      ],
+      "skjermbilder": [
+        {
+          "bilde": "/skjermbilder/glosemester-1.webp",
+          "tekst": "Forsiden: logg inn som elev eller lærer"
+        },
+        {
+          "bilde": "/skjermbilder/glosemester-2.webp",
+          "tekst": "Øv gloser: nivåer og temaer etter læreplanen"
+        }
+      ]
+    }
   },
   {
     "id": "impostor",
@@ -46,7 +69,30 @@
       "#7a1f3d"
     ],
     "repo": "oyvindnilsoks-web/imposter-game",
-    "kortlenke": "https://bit.ly/3XgxWia"
+    "kortlenke": "https://bit.ly/3XgxWia",
+    "lesMer": {
+      "ingress": "Et live impostor-spill på enkel engelsk. Elevene blir med via QR-kode, og du styrer rundene og avstemmingene fra tavla.",
+      "bruk": [
+        "Åpne lærervisningen (/host) og trykk «Create new game». QR-kode og spillkode vises.",
+        "Elevene scanner koden, skriver navnet sitt og havner i lobbyen.",
+        "Velg impostorer, start natten og avstemmingene. Spillet teller stemmer og viser vinneren.",
+        "De som er ute, kan løse korte engelskoppgaver som gir laget fordeler."
+      ],
+      "tips": [
+        "Passer fra 5. trinn. Alt elevene ser, er på enkel engelsk.",
+        "«New round, same players» starter en ny runde med samme klasse."
+      ],
+      "skjermbilder": [
+        {
+          "bilde": "/skjermbilder/impostor-1.webp",
+          "tekst": "Elevene blir med med kode og navn"
+        },
+        {
+          "bilde": "/skjermbilder/impostor-2.webp",
+          "tekst": "Lærervisningen: start et nytt spill"
+        }
+      ]
+    }
   },
   {
     "id": "pokejakt",
@@ -75,7 +121,26 @@
       "#d9573b"
     ],
     "repo": "oyvindnilsoks-web/pokejakt",
-    "kortlenke": "https://bit.ly/48Ub1vI"
+    "kortlenke": "https://bit.ly/48Ub1vI",
+    "lesMer": {
+      "ingress": "QR-skattejakt i nærmiljøet. Elevene skanner QR-koder ute, får en tilfeldig figur, og alle fangstene dukker opp live på en felles Pokedex-tavle i klasserommet.",
+      "bruk": [
+        "Sett opp stedene på kartet (lærer) og skriv ut QR-kodene.",
+        "Heng opp kodene i nærmiljøet og én i klasserommet.",
+        "Elevene går i lag, skanner kodene og ser fangsten med en gang.",
+        "Vis Pokedex-tavla på prosjektoren. Den oppdateres mens lagene fanger."
+      ],
+      "tips": [
+        "Samarbeid, ikke konkurranse: alle lag fyller samme Pokedex.",
+        "Fin til uteskole, kroppsøving og tverrfaglige dager."
+      ],
+      "skjermbilder": [
+        {
+          "bilde": "/skjermbilder/pokejakt-1.webp",
+          "tekst": "Startsiden med Pokedex og lærerverktøy"
+        }
+      ]
+    }
   },
   {
     "id": "tribes",
@@ -94,7 +159,25 @@
       "#2f4d2a"
     ],
     "repo": "oyvindnilsoks-web/stammespillet",
-    "kortlenke": "https://bit.ly/3SBFb2m"
+    "kortlenke": "https://bit.ly/3SBFb2m",
+    "lesMer": {
+      "ingress": "Tekstbasert valgspill på engelsk for 7. trinn. Elevene velger en karakter fra en stamme og tar valg som styrer historien. Stammene og karakterene er laget av elevene selv.",
+      "bruk": [
+        "Elevene logger inn og velger en karakter.",
+        "De leser scenene på engelsk og velger hva karakteren skal gjøre.",
+        "Fremgangen lagres, så de kan fortsette neste time.",
+        "Klan-leksikonet og galleriet viser stammene og karakterene klassen har laget."
+      ],
+      "tips": [
+        "Under arbeid: innhold og innlogging bygges ut sammen med klassen."
+      ],
+      "skjermbilder": [
+        {
+          "bilde": "/skjermbilder/tribes-1.webp",
+          "tekst": "Startsiden for The Game of Tribes"
+        }
+      ]
+    }
   },
   {
     "id": "ordbingo",
@@ -120,7 +203,30 @@
       "#3d2a8a"
     ],
     "intern": true,
-    "repo": "oyvindnilsoks-web/dashbord"
+    "repo": "oyvindnilsoks-web/dashbord",
+    "lesMer": {
+      "ingress": "Bingo med hvilke ord du vil: gloser, verbbøyning, staving eller gangestykker. Du roper opp, og elevene finner svaret på brettet sitt.",
+      "bruk": [
+        "Velg en ferdig liste eller lag din egen: «det du roper opp = det elevene finner», ett par per linje.",
+        "Vis QR-koden, så får hver elev sitt eget brett på mobilen. Eller skriv ut brett, to per A4-ark.",
+        "Trykk «Neste ord» og rop opp. «Vis svar» viser fasit på tavla.",
+        "Lista over oppropte ord gjør det lett å sjekke en bingo."
+      ],
+      "tips": [
+        "Lim inn to kolonner fra et regneark for å lage en liste raskt.",
+        "Elevbrettene trenger ingen innlogging, og ingenting lagres."
+      ],
+      "skjermbilder": [
+        {
+          "bilde": "/skjermbilder/ordbingo-1.webp",
+          "tekst": "Oppropet med QR-kode til elevbrettene"
+        },
+        {
+          "bilde": "/skjermbilder/ordbingo-2.webp",
+          "tekst": "Brett på papir, klare til utskrift"
+        }
+      ]
+    }
   },
   {
     "id": "velger",
@@ -138,7 +244,24 @@
       "#24407a"
     ],
     "intern": true,
-    "repo": "oyvindnilsoks-web/dashbord"
+    "repo": "oyvindnilsoks-web/dashbord",
+    "lesMer": {
+      "ingress": "Trekk en tilfeldig elev med klasselisten. Alle blir trukket før noen kommer opp igjen, så ingen blir glemt.",
+      "bruk": [
+        "Legg inn klassen én gang (navn per linje, eller lim inn fra et regneark).",
+        "Trykk «Trekk en elev». Navnet vises stort på tavla.",
+        "Trukne elever strykes ut til runden er ferdig."
+      ],
+      "tips": [
+        "Klasselisten lagres bare på denne datamaskinen, og deles med gruppedeleren."
+      ],
+      "skjermbilder": [
+        {
+          "bilde": "/skjermbilder/velger-1.webp",
+          "tekst": "Elevvelgeren med klasseliste"
+        }
+      ]
+    }
   },
   {
     "id": "grupper",
@@ -156,7 +279,24 @@
       "#7a2a55"
     ],
     "intern": true,
-    "repo": "oyvindnilsoks-web/dashbord"
+    "repo": "oyvindnilsoks-web/dashbord",
+    "lesMer": {
+      "ingress": "Del klassen i jevne grupper på et sekund, med regler for hvem som ikke skal være sammen.",
+      "bruk": [
+        "Velg klasse og hvor mange per gruppe (eller antall grupper).",
+        "Legg inn par som ikke skal være på samme gruppe.",
+        "Trykk «Lag grupper», og vis gruppene på tavla. «Lag nye grupper» stokker på nytt."
+      ],
+      "tips": [
+        "Reglene huskes per klasse på denne datamaskinen."
+      ],
+      "skjermbilder": [
+        {
+          "bilde": "/skjermbilder/grupper-1.webp",
+          "tekst": "Fire grupper med en «skal ikke være sammen»-regel"
+        }
+      ]
+    }
   },
   {
     "id": "timer",
@@ -174,7 +314,24 @@
       "#1f2733"
     ],
     "intern": true,
-    "repo": "oyvindnilsoks-web/dashbord"
+    "repo": "oyvindnilsoks-web/dashbord",
+    "lesMer": {
+      "ingress": "Stor og tydelig nedtelling for prosjektoren. Tallene skifter farge det siste minuttet og piper når tiden er ute.",
+      "bruk": [
+        "Velg 1–20 minutter, eller skriv egne minutter.",
+        "Trykk «Start». Pause og nullstill når du vil.",
+        "Fullskjerm gjør tallene enda større på tavla."
+      ],
+      "tips": [
+        "Fin til stasjonsarbeid, lesestunder og prøver."
+      ],
+      "skjermbilder": [
+        {
+          "bilde": "/skjermbilder/timer-1.webp",
+          "tekst": "Timeren på fem minutter"
+        }
+      ]
+    }
   },
   {
     "id": "aktivitetshefte",
@@ -199,7 +356,25 @@
     "intern": true,
     "repo": "oyvindnilsoks-web/dashbord",
     "kortlenke": "https://bit.ly/4AZjAkT",
-    "elevUrl": "#aktivitetshefte"
+    "elevUrl": "#aktivitetshefte",
+    "lesMer": {
+      "ingress": "Digitalt aktivitetshefte i engelsk for 7. trinn, laget etter LK20. Oppgaver med retting, kryssord, ordjakter og aktivitetsbingo, samlet i temaer.",
+      "bruk": [
+        "Elevene åpner heftet og jobber side for side, i sitt eget tempo.",
+        "Oppgavene rettes med en gang, og fremdriften vises per tema.",
+        "Lærersiden gir oversikt over kompetansemål og innhold."
+      ],
+      "tips": [
+        "Svarene lagres på enheten eleven bruker.",
+        "Et hefte i norsk kommer etter hvert."
+      ],
+      "skjermbilder": [
+        {
+          "bilde": "/skjermbilder/aktivitetshefte-1.webp",
+          "tekst": "Innholdssiden med temaer og aktivitetsbingo"
+        }
+      ]
+    }
   },
   {
     "id": "sjakk",
@@ -218,6 +393,24 @@
       "#0e4d3c"
     ],
     "intern": true,
-    "repo": "oyvindnilsoks-web/dashbord"
+    "repo": "oyvindnilsoks-web/dashbord",
+    "lesMer": {
+      "ingress": "Sjakk mot datamaskinen på ti nivåer, fra «Nybegynner» til «Stormester». Passer både for dem som nettopp har lært reglene og for klassens sjakkesser.",
+      "bruk": [
+        "Velg nivå 1–10 og om du vil spille som hvit eller svart.",
+        "Dra en brikke, eller trykk på brikken og så på feltet. Lovlige trekk markeres.",
+        "Angre trekk for å prøve igjen, og snu brettet når du vil."
+      ],
+      "tips": [
+        "Spillet lagres på enheten, så det kan fortsettes neste time.",
+        "Fin som fritidsaktivitet, i matematikk (logikk) og i friminutt-klubb."
+      ],
+      "skjermbilder": [
+        {
+          "bilde": "/skjermbilder/sjakk-1.webp",
+          "tekst": "Sjakkbrettet med nivåvalg og trekkliste"
+        }
+      ]
+    }
   }
 ]

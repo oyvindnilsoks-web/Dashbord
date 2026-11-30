@@ -6,6 +6,8 @@ describe('besokSti', () => {
     expect(besokSti('')).toBe('/')
     expect(besokSti('#sjakk')).toBe('/sjakk')
     expect(besokSti('#/Timer')).toBe('/timer')
+    expect(besokSti('#om/sjakk')).toBe('/om/sjakk')
+    expect(besokSti('#om/<x>')).toBe('/om')
   })
   it('tar aldri med elevdata fra adressen', () => {
     const sti = besokSti('#ordbingo/elev/4/Dyr%20p%C3%A5%20engelsk/dog%0Acat%0AKari')

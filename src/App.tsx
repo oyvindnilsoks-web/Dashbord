@@ -12,6 +12,7 @@ import Ordbingo from './verktoy/Ordbingo'
 
 // Stort verktøy: lastes først når det åpnes, så hjemskjermen holder seg rask.
 import { tellSide } from './lib/teller'
+import OmApp from './verktoy/OmApp'
 const Aktivitetshefte = lazy(() => import('./verktoy/Aktivitetshefte'))
 const Sjakk = lazy(() => import('./verktoy/Sjakk'))
 
@@ -80,6 +81,8 @@ export default function App() {
           <Aktivitetshefte deler={rute.deler} />
         </Suspense>
       )
+    case 'om':
+      return <OmApp id={rute.deler[0]} />
     case 'sjakk':
       return (
         <Suspense fallback={<p style={{ padding: 32, color: 'var(--color-dempet)' }}>Laster sjakkbrettet …</p>}>

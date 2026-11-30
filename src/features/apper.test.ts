@@ -97,3 +97,16 @@ describe('kortlenke', () => {
     expect(qrUrl(app, 'https://digitavla.netlify.app')).toBe('https://digitavla.netlify.app/#aktivitetshefte')
   })
 })
+
+describe('Les mer', () => {
+  it('alle apper har beskrivelse og skjermbilder som finnes', () => {
+    const filer = Object.keys(import.meta.glob('../../public/skjermbilder/*.webp')).map((f) => f.replace('../../public', ''))
+    for (const a of apper) {
+      expect(a.lesMer, a.id).toBeDefined()
+      for (const b of a.lesMer!.skjermbilder) expect(filer, b.bilde).toContain(b.bilde)
+    }
+  })
+  it('avviser ugyldig lesMer', () => {
+    expect(validerManifest({ ...apper[0], lesMer: { ingress: '', bruk: [], skjermbilder: [{ bilde: 'x.png', tekst: '' }] } }).length).toBeGreaterThanOrEqual(3)
+  })
+})

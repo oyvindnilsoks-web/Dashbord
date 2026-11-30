@@ -27,6 +27,16 @@ export interface TavlaApp {
   ikon: string
   farge: [string, string]
   repo?: string
+  /** Lengre beskrivelse til «Les mer»-siden (#om/<id>). */
+  lesMer?: LesMer
+}
+
+export interface LesMer {
+  ingress: string
+  /** Slik bruker du appen i timen, steg for steg. */
+  bruk: string[]
+  tips?: string[]
+  skjermbilder: { bilde: string; tekst: string }[]
 }
 
 export const statusTekst: Record<AppStatus, string> = {
@@ -55,6 +65,13 @@ export function validerManifest(m: unknown): string[] {
     feil.push('«kortlenke» må starte med https://')
   if (!Array.isArray(a.farge) || a.farge.length !== 2) feil.push('«farge» må være to fargekoder')
   if (!Array.isArray(a.laerer)) feil.push('«laerer» må være en liste (kan være tom)')
+  if (a.lesMer !== undefined) {
+    const l = a.lesMer as Partial<LesMer>
+    if (typeof l.ingress !== 'string' || !l.ingress.trim()) feil.push('«lesMer.ingress» mangler')
+    if (!Array.isArray(l.bruk) || l.bruk.length === 0) feil.push('«lesMer.bruk» må ha minst ett punkt')
+    if (!Array.isArray(l.skjermbilder) || l.skjermbilder.some((b) => typeof b?.bilde !== 'string' || !b.bilde.startsWith('/skjermbilder/') || typeof b?.tekst !== 'string'))
+      feil.push('«lesMer.skjermbilder» må være en liste med { bilde: "/skjermbilder/…", tekst }')
+  }
   return feil
 }
 

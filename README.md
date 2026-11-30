@@ -22,6 +22,8 @@ i lærerens nettleser (localStorage), aldri på en server.
 | `#ordbingo/utskrift` | Brett på papir, to per A4-side |
 | `#aktivitetshefte` | Aktivitetshefte 7 Engelsk (Word Explorers): oppgaver med retting, kryssord og ordjakter. Svar lagres per enhet |
 | `#aktivitetshefte/laerer` | Kompetansemål og «vis fasit på alle oppgaver» |
+| `#sjakk` | Sjakk mot datamaskinen, ti nivåer. Motoren (`features/sjakk/`) har eget raskt brett (perft-testet) og regner i en Web Worker. Spillet lagres per enhet |
+| `#om/<id>` | «Les mer» om en app: beskrivelse, slik bruker du den i timen, tips og skjermbilder (`lesMer` i `apper.json`, bilder i `public/skjermbilder/`) |
 
 Ordbingo tar hvilke som helst par, ett per linje: `det læreren roper opp = det elevene finner`
 (f.eks. `hund = dog`, `to go = went`, `3 · 4 = 12`). Én linje med bare ett ord gir samme ord på
@@ -31,6 +33,12 @@ hefte-generatoren med `scripts/eksporter-aktivitetshefte.py`, så de er like som
 
 Et verktøy som vokser seg stort kan flyttes ut i egen repo; oppføringen i registeret byttes da
 fra `"intern": true` til en `url`.
+
+## Besøkstelling
+
+GoatCounter (uten informasjonskapsler, EU) teller sidevisninger per app og «Åpne app»-klikk på
+https://digitavla.goatcounter.com. Bare den publiserte siden telles, og bare appnavnet sendes, aldri
+resten av adressen (elevlenker inneholder ordlister). Kode og vert står i `src/features/besok.ts`.
 
 ## Kommandoer
 

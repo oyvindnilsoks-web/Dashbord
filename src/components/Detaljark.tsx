@@ -172,6 +172,11 @@ export default function Detaljark({ app, onLukk }: { app: TavlaApp; onLukk: () =
               </a>
             ))}
           </div>
+          {app.lesMer && (
+            <a href={`#om/${app.id}`} onClick={onLukk} style={{ ...knapp, alignSelf: 'flex-start', display: 'inline-flex', gap: 8, alignItems: 'center' }}>
+              Les mer: slik bruker du {app.navn} i timen →
+            </a>
+          )}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
             {app.repo ? (
               <a

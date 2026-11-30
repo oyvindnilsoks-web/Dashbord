@@ -21,6 +21,8 @@ export function besokSti(hash: string): string {
   const app = (deler[0] ?? '').toLowerCase()
   if (!/^[a-z0-9-]+$/.test(app)) return '/'
   const under = (deler[1] ?? '').toLowerCase()
+  // «Les mer»-sidene telles per app: «#om/sjakk» → «/om/sjakk».
+  if (app === 'om') return /^[a-z0-9-]+$/.test(under) ? `/om/${under}` : '/om'
   // Kjente faste undersider kan telles for seg; alt annet slås sammen med appen.
   return ['elev', 'utskrift', 'laerer'].includes(under) ? `/${app}/${under}` : `/${app}`
 }
