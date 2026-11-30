@@ -5,7 +5,7 @@ import { TONER } from '../features/mattehefte/farger'
 import { kodeLinjer } from '../features/mattehefte/kode'
 import { brokerIHtml, vis as visE } from '../features/mattehefte/notasjon'
 import { antallFelter, BOKSTAVER, erLukket, fasitHtml, lagLinjesvar, rett, type Oppgave } from '../features/mattehefte/retting'
-import { erBrett, lagBrett } from '../features/mattehefte/rutenett'
+import { erBrett, lagBrett, type BrettOppgave } from '../features/mattehefte/rutenett'
 import { oppgaveStatus } from '../features/mattehefte/status'
 import { harLangTekst, lytteTekst } from '../features/mattehefte/tale'
 import { hintTekst, rettTall } from '../features/mattehefte/tall'
@@ -14,6 +14,7 @@ import { FasitTekst, IGJEN, inndata, Merke, OK, rettStil, Stjerner, trykk, useHe
 import { Figuren, FargeRutenett, Html, Skaalvekt, Soyler, Stegknapper, Tallinje, Uttrykk } from './MatteFigurer'
 import TallBrett from './MatteBrett'
 import LyttKnapp from './MatteLytt'
+import { Fyrstikker, Kodeknekker, LogikkTabell, LogikkTekst, Vektgate } from './MatteGaater'
 
 type Gruppe<T extends Oppg['type']> = Extract<Oppg, { type: T }>
 
@@ -86,7 +87,7 @@ function Kort({ o, tone: toneNavn }: { o: Oppgave; tone: Tone }) {
   const titId = `t-${o.id}`
   const tone = TONER[toneNavn]
   const lytt = harLangTekst(o) ? lytteTekst(o) : ''
-  const kjent = ['calc', 'word', 'tf', 'mc', 'match', 'table', 'equation', 'eqword', 'ineq', 'ineqword', 'stat', 'numline_read', 'numline_mark', 'compare', 'order', 'parens', 'target', 'open', 'program', 'riddle'].includes(o.type) || erBrett(o)
+  const kjent = ['calc', 'word', 'tf', 'mc', 'match', 'table', 'equation', 'eqword', 'ineq', 'ineqword', 'stat', 'numline_read', 'numline_mark', 'compare', 'order', 'parens', 'target', 'open', 'program', 'riddle', 'matchsticks', 'code', 'weights'].includes(o.type) || erBrett(o)
 
   return (
     <section
@@ -203,6 +204,12 @@ function OppgaveInnhold(p: P) {
       return <Program {...p} o={o} />
     case 'riddle':
       return <Gaate {...p} o={o} />
+    case 'matchsticks':
+      return <Fyrstikker {...p} o={o} />
+    case 'code':
+      return <Kodeknekker {...p} o={o} />
+    case 'weights':
+      return <Vektgate {...p} o={o} />
     case 'open':
       return <Apen {...p} o={o} />
     default:
@@ -815,12 +822,29 @@ function Apen({ o, sv, sett, r, vis, fasit }: P<Gruppe<'open'>>) {
 
 // ---------- Rutenett-gåter
 
-function BrettOppgaveVisning({ o, sv, sett, vis, fasit }: P<Extract<Oppg, { type: 'sudoku' | 'kenken' | 'magic' | 'crossnumber' | 'pyramid' }>>) {
+const BRETTNAVN: Record<string, string> = {
+  sudoku: 'Sudoku',
+  kenken: 'KenKen',
+  magic: 'Magisk kvadrat',
+  crossnumber: 'Kryss-tall',
+  pyramid: 'Tallpyramide',
+  futoshiki: 'Futoshiki',
+  skyscraper: 'Skyskrapergåte',
+  killer: 'Killer-sudoku',
+  kakuro: 'Kakuro',
+  logic: 'Logikkgitter',
+  nonogram: 'Nonogram',
+  numbrix: 'Numbrix',
+}
+
+function BrettOppgaveVisning({ o, sv, sett, vis, fasit }: P<BrettOppgave>) {
   const brett = lagBrett(o)
   const total = brett.rader.flat().length
-  const navn = { sudoku: 'Sudoku', kenken: 'KenKen', magic: 'Magisk kvadrat', crossnumber: 'Kryss-tall', pyramid: 'Tallpyramide' }[o.type]
+  const navn = o.type === 'sudoku' && o.symbols ? 'Bokstav-sudoku' : o.type === 'sudoku' && o.diag ? 'Diagonal-sudoku' : BRETTNAVN[o.type]
+  const verdier = somTekstliste(sv, total)
   return (
     <div style={kol}>
+      {o.type === 'logic' && <LogikkTekst o={o} />}
       {o.type === 'crossnumber' && (
         <div style={{ display: 'flex', gap: 28, flexWrap: 'wrap' }}>
           {(['A', 'D'] as const).map((d) => (
@@ -840,7 +864,8 @@ function BrettOppgaveVisning({ o, sv, sett, vis, fasit }: P<Extract<Oppg, { type
           Tallene: {o.vals.map((v) => String(v).replace('-', '−')).join(', ')}. Summen er <strong style={{ color: 'var(--color-tekst)' }}>{o.S}</strong>.
         </p>
       )}
-      <TallBrett brett={brett} verdier={somTekstliste(sv, total)} onEndre={sett} vis={vis} fasit={fasit} navn={`${navn}: ${o.title}`} luft={o.type === 'pyramid'} />
+      <TallBrett brett={brett} verdier={verdier} onEndre={sett} vis={vis} fasit={fasit} navn={`${navn}: ${o.title}`} luft={o.type === 'pyramid'} />
+      {o.type === 'logic' && <LogikkTabell o={o} verdier={verdier} fasit={fasit} />}
     </div>
   )
 }

@@ -12,6 +12,14 @@ export interface BrettCelle {
   etikett?: string
   /** Tykk kant: [opp, høyre, ned, venstre]. */
   tykk: [boolean, boolean, boolean, boolean]
+  /** Stiplet kant inne i ruta (Killer-bur): [opp, høyre, ned, venstre]. */
+  bur?: [boolean, boolean, boolean, boolean]
+  /** Svart rute med ledetrekant (Kakuro): sum til høyre (øverst til høyre) og nedover (nederst til venstre). */
+  diag?: { hoyre?: string; ned?: string }
+  /** Markert rute (diagonal-sudoku). */
+  skygge?: boolean
+  /** Ulikhetstegn på kanten mot ruta til høyre (`h`) eller ruta under (`v`). Spissen peker mot den minste. */
+  ulikhet?: { h?: '<' | '>'; v?: '<' | '>' }
 }
 
 export interface Brett {
@@ -20,11 +28,26 @@ export interface Brett {
   maksTegn: number
   /** Tastene på tallpaletten. */
   taster: string[]
-  /** Ruter som kan fylles ut. */
+  /** Ruter som kan fylles ut (for brett med `felter`: antall delsvar). */
   antallFelt: number
+  /** Ledetall utenfor brettet. Opp/ned: én tekst per kolonne (linjeskift = under hverandre). Venstre/høyre: én per rad. */
+  kant?: { opp?: string[]; ned?: string[]; venstre?: string[]; hoyre?: string[] }
+  /**
+   * Brett der eleven trykker for å sette merker i stedet for å skrive tall (nonogram, logikkgitter).
+   * `merker` er tegnene en rute kan ha i tillegg til tom; `sol` er '1' der ruta skal ha hovedmerket (fylt / ✓), ellers ''.
+   */
+  veksle?: { merker: string[]; visning: 'fyll' | 'hake' }
+  /** Bredde / høyde på rutene (standard 1 = kvadrat). */
+  forhold?: number
+  /** Egen retting per delsvar (f.eks. én per rad i nonogram). Lengden skal være `antallFelt`. */
+  felter?: (verdier: readonly string[]) => boolean[]
 }
 
-export type BrettOppgave = Extract<Oppg, { type: 'sudoku' | 'kenken' | 'magic' | 'crossnumber' | 'pyramid' }>
+type GammelBrett = Extract<Oppg, { type: 'sudoku' | 'kenken' | 'magic' | 'crossnumber' | 'pyramid' }>
+export type BrettOppgave = Extract<
+  Oppg,
+  { type: 'sudoku' | 'kenken' | 'magic' | 'crossnumber' | 'pyramid' | 'futoshiki' | 'skyscraper' | 'killer' | 'kakuro' | 'logic' | 'nonogram' | 'numbrix' }
+>
 
 /**
  * Rutenett-gåter bygges av en funksjon per oppgavetype. Nye gåtetyper (Futoshiki, Skyskraper, Kakuro …) legges til
@@ -55,21 +78,23 @@ function lagMagisk(o: Extract<BrettOppgave, { type: 'magic' }>): Brett { return 
 function lagKryss(o: Extract<BrettOppgave, { type: 'crossnumber' }>): Brett { return bygg(o) }
 function lagPyramide(o: Extract<BrettOppgave, { type: 'pyramid' }>): Brett { return bygg(o) }
 
-function bygg(o: BrettOppgave): Brett {
+function bygg(o: GammelBrett): Brett {
   let rader: BrettCelle[][]
   let maksTegn = 1
   let taster: string[]
   switch (o.type) {
     case 'sudoku': {
       const [br, bc] = sudokuBoks(o.n)
+      const sym = (v: number) => (o.symbols ? o.symbols[v - 1] : String(v))
       rader = o.puz.map((rad, r) =>
         rad.map((v, c) => ({
-          gitt: v ? String(v) : undefined,
-          sol: String(o.sol[r][c]),
+          gitt: v ? sym(v) : undefined,
+          sol: sym(o.sol[r][c]),
+          skygge: o.diag ? r === c || r + c === o.n - 1 : undefined,
           tykk: [r % br === 0, (c + 1) % bc === 0, (r + 1) % br === 0, c % bc === 0],
         })),
       )
-      taster = siffer(o.n)
+      taster = o.symbols ? [...o.symbols.slice(0, o.n)] : siffer(o.n)
       break
     }
     case 'kenken': {
@@ -134,9 +159,19 @@ export function rettBrett(b: Brett, verdier: readonly string[]): (boolean | null
     for (const c of rad) {
       const v = (verdier[k++] ?? '').replace(/\s/g, '').replace('-', '−')
       if (c.svart || c.gitt) continue
+      if (b.veksle) {
+        // Hovedmerket skal stå der sol er '1'. Andre merker (kryss) er riktige på ruter som skal være tomme.
+        ut.push(v === '' ? null : v === '1' ? c.sol === '1' : c.sol !== '1')
+        continue
+      }
       ut.push(v === '' ? null : v === c.sol!.replace('-', '−'))
     }
   return ut
+}
+
+/** Retting per delsvar: egen `felter` hvis brettet har det, ellers én per rute. */
+export function rettFelter(b: Brett, verdier: readonly string[]): boolean[] {
+  return b.felter ? b.felter(verdier) : rettBrett(b, verdier).map((x) => x === true)
 }
 
 registrerBrett('sudoku', lagSudoku)
@@ -148,7 +183,7 @@ registrerBrett('pyramid', lagPyramide)
 // ---------- Regler (brukes til å kontrollere at fasiten er gyldig og entydig)
 
 /** Ruter som bryter sudokureglene (samme tall to ganger i rad, kolonne eller boks). */
-export function sudokuKonflikter(n: number, v: readonly (readonly number[])[]): boolean[][] {
+export function sudokuKonflikter(n: number, v: readonly (readonly number[])[], diag = false): boolean[][] {
   const [br, bc] = sudokuBoks(n)
   const feil = v.map((r) => r.map(() => false))
   for (let r = 0; r < n; r++)
@@ -157,7 +192,8 @@ export function sudokuKonflikter(n: number, v: readonly (readonly number[])[]): 
       for (let r2 = 0; r2 < n; r2++)
         for (let c2 = 0; c2 < n; c2++) {
           if (r2 === r && c2 === c) continue
-          const samme = r2 === r || c2 === c || (Math.floor(r2 / br) === Math.floor(r / br) && Math.floor(c2 / bc) === Math.floor(c / bc))
+          const dr = diag && ((r === c && r2 === c2) || (r + c === n - 1 && r2 + c2 === n - 1))
+          const samme = dr || r2 === r || c2 === c || (Math.floor(r2 / br) === Math.floor(r / br) && Math.floor(c2 / bc) === Math.floor(c / bc))
           if (samme && v[r2][c2] === v[r][c]) feil[r][c] = true
         }
     }
@@ -165,7 +201,7 @@ export function sudokuKonflikter(n: number, v: readonly (readonly number[])[]): 
 }
 
 /** Teller løsninger (stopper ved `grense`). 1 = brettet har nøyaktig én løsning. */
-export function antallSudokuLosninger(n: number, puz: readonly (readonly number[])[], grense = 2): number {
+export function antallSudokuLosninger(n: number, puz: readonly (readonly number[])[], grense = 2, diag = false): number {
   const [br, bc] = sudokuBoks(n)
   const g = puz.map((r) => [...r])
   let antall = 0
@@ -178,6 +214,8 @@ export function antallSudokuLosninger(n: number, puz: readonly (readonly number[
     const r0 = Math.floor(r / br) * br
     const c0 = Math.floor(c / bc) * bc
     for (let i = 0; i < br; i++) for (let j = 0; j < bc; j++) brukt.add(g[r0 + i][c0 + j])
+    if (diag && r === c) for (let k = 0; k < n; k++) brukt.add(g[k][k])
+    if (diag && r + c === n - 1) for (let k = 0; k < n; k++) brukt.add(g[k][n - 1 - k])
     return Array.from({ length: n }, (_, i) => i + 1).filter((x) => !brukt.has(x))
   }
   const rek = () => {

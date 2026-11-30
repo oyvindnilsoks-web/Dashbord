@@ -15,9 +15,12 @@ MAAL = Path(__file__).resolve().parent.parent / "src" / "data" / "mattehefte.jso
 d = json.loads(KILDE.read_text(encoding="utf-8"))
 assert set(d) == {"meta", "sider"}, "uventede toppnøkler"
 ider = [s["id"] for s in d["sider"]]
-assert len(ider) == len(set(ider)), "doble side-id-er"
 oppg = [t["id"] for s in d["sider"] for t in s["tasks"]]
-assert len(oppg) == len(set(oppg)), "doble oppgave-id-er"
+# Doble id-er rettes ikke her (kopien skal være lik kilden); appen gjør dem unike ved innlasting (src/features/mattehefte/innhold.ts).
+for navn, liste in (("side-id", ider), ("oppgave-id", oppg)):
+    dobbelt = sorted({x for x in liste if liste.count(x) > 1})
+    if dobbelt:
+        print(f"ADVARSEL: doble {navn}-er i kilden: {', '.join(dobbelt)}", file=sys.stderr)
 for s in d["sider"]:
     assert s["sec"] in {x["id"] for x in d["meta"]["seksjoner"]}, s["id"]
     for g in s["goals"] or []:
