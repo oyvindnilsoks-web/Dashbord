@@ -511,7 +511,7 @@
   {
     "id": "julehighscore",
     "navn": "Julehighscore Cork7",
-    "kort": "Felles live highscore-tavle for julekonkurransen i Cork7 på 7. trinn: topp 10, «Kan du slå den voksne?» og plakat som kan lamineres. Rekorden vises til en voksen, på skjermen eller som skjermbilde.",
+    "kort": "Felles live highscore-tavle for julekonkurransen i Cork7 på 7. trinn: topp 10 for elevene, egen lærerliste, «Kan du slå den voksne?» og plakat som kan lamineres.",
     "fag": [
       "kroppsøving",
       "alle fag"
@@ -536,7 +536,7 @@
       "bruk": [
         "Åpne siden på klasseromsskjermen (gjerne i fullskjerm, F11). Den oppdaterer seg selv.",
         "En voksen trykker «Redigeringsmodus» og skriver PIN-koden (1224 til du bytter den under «Konkurranseinfo & PIN»). Det går fint fra mobilen.",
-        "Legg inn den voksnes rekord, løype/modus og frist.",
+        "Legg inn lærerne og de andre voksne på lærerlista, og løype/modus og frist. Den beste på lærerlista blir voksen-rekorden elevene skal slå.",
         "Når en elev viser en poengsum på skjermen eller som skjermbilde, kryss av for at du har sett den og registrer den. Ny 1. plass eller slått voksen-rekord gir konfetti og fanfare på alle skjermer.",
         "Skriv ut plakaten (A4) og laminer den hvis dere også vil ha tavla på veggen."
       ],

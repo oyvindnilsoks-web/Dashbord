@@ -106,7 +106,7 @@
       html, body { background: #fff !important; color: #000 !important; }
       #snow-canvas, #confetti-canvas, #lights-bar, #toast-container, #celebration-banner, #admin-panel,
       #pin-modal, #edit-student-modal, #confirm-modal, header a, header button, aside > section:last-child,
-      #sync-status, #leaderboard-list button, header > div[aria-hidden] { display: none !important; }
+      #sync-status, #leaderboard-list button, #teacher-list button, header > div[aria-hidden] { display: none !important; }
       * { color: #000 !important; background: transparent !important; box-shadow: none !important; text-shadow: none !important; backdrop-filter: none !important; border-color: #999 !important; }
       header, main section, aside section { border: 1px solid #999 !important; break-inside: avoid; }
       main { display: block !important; }
@@ -276,15 +276,15 @@
         <form id="adult-record-form" class="bg-slate-950/70 rounded-2xl p-4 sm:p-5 border border-slate-800 flex flex-col justify-between">
           <div>
             <h3 class="text-base font-extrabold text-amber-400 flex items-center gap-2 mb-3">
-              <span>🎅</span> Oppdater Voksen-rekord
+              <span>🎅</span> Lærerlista: legg til / oppdater
             </h3>
             <div class="space-y-3">
               <div>
-                <label for="adult-name" class="block text-xs font-semibold text-slate-300 mb-1">Navn / tittel på voksen *</label>
+                <label for="adult-name" class="block text-xs font-semibold text-slate-300 mb-1">Navn på læreren / den voksne *</label>
                 <input id="adult-name" type="text" required maxlength="32" placeholder="F.eks. Lærer Lars" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-amber-400">
               </div>
               <div>
-                <label for="adult-score" class="block text-xs font-semibold text-slate-300 mb-1">Voksen poengsum *</label>
+                <label for="adult-score" class="block text-xs font-semibold text-slate-300 mb-1">Poengsum *</label>
                 <input id="adult-score" type="number" required min="0" max="999999999" step="1" placeholder="F.eks. 52400" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-amber-400">
               </div>
               <div>
@@ -294,8 +294,9 @@
             </div>
           </div>
           <button type="submit" class="mt-4 w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow-lg transition">
-            Lagre voksen-rekord
+            Lagre på lærerlista
           </button>
+          <p class="mt-2 text-[11px] text-slate-400">Samme navn igjen oppdaterer poengsummen. Den beste på lærerlista blir voksen-rekorden elevene skal slå.</p>
         </form>
 
         <!-- 3. Konkurranseinnstillinger -->
@@ -401,6 +402,15 @@
             <span class="text-lg">🔥</span>
             <span id="adult-challenge-text">Ingen elever har slått den voksne ennå!</span>
           </div>
+        </section>
+
+        <!-- Lærerlista -->
+        <section class="rounded-3xl bg-slate-900/80 backdrop-blur-md border-2 border-amber-400/40 p-6 shadow-xl">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h3 class="font-display text-lg font-bold text-white flex items-center gap-2"><span>👩‍🏫</span> Lærerlista</h3>
+            <span class="text-xs text-amber-200/80" id="teacher-count"></span>
+          </div>
+          <div id="teacher-list" class="space-y-2"></div>
         </section>
 
         <!-- Slik deltar du / Sjekkliste -->
@@ -561,10 +571,20 @@
         d = d && typeof d === 'object' ? d : {};
         const settings = Object.assign({}, DEFAULT_STATE.settings, d.settings || {});
         delete settings.pin;
+        const gyldig = x => x && typeof x.name === 'string' && Number(x.score) > 0;
+        let teachers = Array.isArray(d.teachers) ? d.teachers.filter(gyldig) : [];
+        // Eldre data hadde bare én voksen-rekord: den blir første plass på lærerlista.
+        if (!Array.isArray(d.teachers) && d.adultRecord && Number(d.adultRecord.score) > 0) {
+          teachers = [{ id: 't_1', name: d.adultRecord.name || 'Voksen', score: Number(d.adultRecord.score), note: d.adultRecord.note || '' }];
+        }
+        teachers.sort((a, b) => b.score - a.score);
+        // «Kan du slå den voksne?» er alltid den beste på lærerlista.
+        const best = teachers[0];
         return {
           settings,
-          adultRecord: Object.assign({}, DEFAULT_STATE.adultRecord, d.adultRecord || {}),
-          students: Array.isArray(d.students) ? d.students.filter(x => x && typeof x.name === 'string' && Number(x.score) > 0) : []
+          adultRecord: best ? { name: best.name, score: best.score, note: best.note || '' } : Object.assign({}, DEFAULT_STATE.adultRecord),
+          teachers,
+          students: Array.isArray(d.students) ? d.students.filter(gyldig) : []
         };
       }
 
@@ -632,8 +652,9 @@
       // Lagrer en endring. `endring` får en kopi av tavla og endrer den (returner false for å avbryte).
       async function endre(endring, nyPin) {
         if (!isEditMode || !pin) { showToast('Lås opp redigering først.', 'warning'); return false; }
-        const kopi = JSON.parse(JSON.stringify(state));
+        let kopi = JSON.parse(JSON.stringify(state));
         if (endring(kopi) === false) return false;
+        kopi = normaliser(kopi); // regner ut voksen-rekorden fra lærerlista før lagring
         lagrer = true;
         try {
           const svar = await rpc('tavla_highscore_lagre', { p_tavle: TAVLE, p_pin: pin, p_data: kopi, p_versjon: versjon, p_ny_pin: nyPin || null });
@@ -872,9 +893,30 @@
         }
 
         // 5. Fyll ut admin-skjemaer med nåværende verdier
-        document.getElementById('adult-name').value = state.adultRecord.name;
-        document.getElementById('adult-score').value = hasAdultRecord() ? state.adultRecord.score : '';
-        document.getElementById('adult-note').value = state.adultRecord.note;
+        // Lærerlista
+        const tl = document.getElementById('teacher-list');
+        document.getElementById('teacher-count').textContent = state.teachers.length ? `${state.teachers.length} voksne` : '';
+        tl.innerHTML = state.teachers.length ? state.teachers.map((t, i) => {
+          const medalje = ['🥇', '🥈', '🥉'][i] || `${i + 1}.`;
+          const kontroll = isEditMode
+            ? `<button type="button" data-action="teacher-edit" data-id="${escapeHtml(t.id)}" class="p-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/40 text-xs" title="Rediger" aria-label="Rediger ${escapeHtml(t.name)}">✏️</button>
+               <button type="button" data-action="teacher-delete" data-id="${escapeHtml(t.id)}" class="p-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/40 text-xs" title="Slett" aria-label="Slett ${escapeHtml(t.name)}">🗑️</button>`
+            : '';
+          return `
+            <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border ${i === 0 ? 'border-amber-400/60 bg-amber-400/10' : 'border-slate-800 bg-slate-950/60'}">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-7 text-center font-bold text-slate-300">${medalje}</span>
+                <div class="min-w-0">
+                  <div class="font-bold text-white text-sm truncate">${escapeHtml(t.name)}</div>
+                  ${t.note ? `<div class="text-[11px] text-slate-400 truncate">${escapeHtml(t.note)}</div>` : ''}
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 flex-shrink-0">
+                <span class="font-display font-bold text-sm ${i === 0 ? 'text-yellow-300' : 'text-white'}">${formatPoints(t.score)}</span>
+                ${kontroll}
+              </div>
+            </div>`;
+        }).join('') : '<p class="text-xs text-slate-400">Ingen voksne har satt en rekord ennå. Lærere og andre voksne legges inn i redigeringsmodus.</p>';
 
         document.getElementById('setting-title').value = state.settings.title;
         document.getElementById('setting-mode').value = state.settings.mode;
@@ -974,7 +1016,7 @@
           async () => {
             const ok = await endre(k => {
               k.students = gammel.students;
-              if (!(Number(k.adultRecord.score) > 0) && Number(gammel.adultRecord.score) > 0) k.adultRecord = gammel.adultRecord;
+              if (!k.teachers.length && gammel.teachers.length) k.teachers = gammel.teachers;
             });
             if (ok) {
               try { localStorage.removeItem(GAMMEL_KEY); } catch (e) { /* ok */ }
@@ -1044,7 +1086,35 @@
         const score = parseInt(document.getElementById('adult-score').value, 10);
         const note = document.getElementById('adult-note').value.trim();
         if (!name || isNaN(score) || score < 0) return;
-        if (await endre(k => { k.adultRecord = { name, score, note }; })) showToast('Voksen-rekorden er oppdatert!');
+        const ok = await endre(k => {
+          k.teachers = k.teachers || [];
+          const i = k.teachers.findIndex(t => t.name.toLowerCase() === name.toLowerCase());
+          if (i !== -1) k.teachers[i] = { id: k.teachers[i].id, name, score, note };
+          else k.teachers.push({ id: 't_' + Date.now(), name, score, note });
+        });
+        if (ok) {
+          showToast(`${name} er lagret på lærerlista!`);
+          ['adult-name', 'adult-score', 'adult-note'].forEach(id => { document.getElementById(id).value = ''; });
+        }
+      });
+
+      // Rediger eller slett på lærerlista
+      document.getElementById('teacher-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const t = state.teachers.find(x => x.id === btn.getAttribute('data-id'));
+        if (!t) return;
+        if (btn.getAttribute('data-action') === 'teacher-delete') {
+          askConfirm('Slett fra lærerlista', `Vil du slette ${t.name} (${formatPoints(t.score)}) fra lærerlista?`, async () => {
+            if (await endre(k => { k.teachers = (k.teachers || []).filter(x => x.id !== t.id); })) showToast(`Slettet ${t.name} fra lærerlista.`);
+          });
+        } else {
+          document.getElementById('adult-name').value = t.name;
+          document.getElementById('adult-score').value = t.score;
+          document.getElementById('adult-note').value = t.note || '';
+          document.getElementById('adult-score').focus();
+          showToast(`Endre poengsummen til ${t.name} og trykk «Lagre på lærerlista».`, 'warning');
+        }
       });
 
       // Oppdater konkurranseinnstillinger (og eventuelt ny PIN)
@@ -1138,6 +1208,7 @@
         const lines = [
           `🎄 ${state.settings.title} (${state.settings.mode}) 🎄`,
           `Voksen-rekord: ${state.adultRecord.name} – ${hasAdultRecord() ? formatPoints(state.adultRecord.score) : 'ikke satt'}`,
+          ...(state.teachers.length ? ['Lærerlista: ' + state.teachers.map((t, i) => `${i + 1}. ${t.name} ${formatPoints(t.score)}`).join(', ')] : []),
           '----------------------------------------',
           ...state.students.slice(0, 10).map((s, i) => `${i + 1}. ${s.name} (${s.className}): ${formatPoints(s.score)}`)
         ].join('\n');
