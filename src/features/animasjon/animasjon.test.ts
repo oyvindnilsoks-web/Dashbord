@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { TEGNEFARGER, lagGif, lagPalett, tilIndekser } from './gif'
-import { MAKS_RAMMER, flytt, forsinkelseCs, klamFps, leggTil, rensProsjekt, slett } from './rammer'
+import { TEGNEFARGER, lagAdaptivPalett, lagGif, lagPalett, tilIndekser } from './gif'
+import { MAKS_RAMMER, flytt, gifRekke, klamFps, leggTil, rensProsjekt, slett, snu, speil, spilleRekke, tikkRekke, tomRamme } from './rammer'
 
 /** Uavhengig GIF-leser etter spesifikasjonen, brukt til å sjekke koderen. */
 function lesGif(b: Uint8Array) {
@@ -108,8 +108,8 @@ describe('lagGif', () => {
 })
 
 describe('rammer', () => {
-  it('legger til, kopierer, sletter og flytter', () => {
-    let { rammer, ny } = leggTil(['a', 'b'], 0)
+  it('legger til, kopierer, sletter, flytter og snur', () => {
+    let { rammer, ny } = leggTil(['a', 'b'], 0, '')
     expect(rammer).toEqual(['a', '', 'b'])
     expect(ny).toBe(1)
     ;({ rammer, ny } = leggTil(rammer, 2, 'b'))
@@ -118,20 +118,67 @@ describe('rammer', () => {
     expect(rammer).toEqual(['', 'a', 'b', 'b'])
     expect(ny).toBe(1)
     expect(flytt(rammer, 0, -1).ny).toBe(0)
-    ;({ rammer, ny } = slett(rammer, 3))
+    ;({ rammer, ny } = slett(rammer, 3, ''))
     expect(rammer).toEqual(['', 'a', 'b'])
     expect(ny).toBe(2)
-    expect(slett(['x'], 0)).toEqual({ rammer: [''], ny: 0 })
+    expect(slett(['x'], 0, '')).toEqual({ rammer: [''], ny: 0 })
+    expect(snu([1, 2, 3])).toEqual([3, 2, 1])
   })
   it('har et tak på antall rammer', () => {
     const full = Array(MAKS_RAMMER).fill('')
-    expect(leggTil(full, 3).rammer).toHaveLength(MAKS_RAMMER)
+    expect(leggTil(full, 3, '').rammer).toHaveLength(MAKS_RAMMER)
   })
-  it('renser lagrede prosjekter og fart', () => {
-    expect(rensProsjekt(null)).toEqual({ rammer: [''], fps: 6 })
-    expect(rensProsjekt({ rammer: ['', 'data:image/png;base64,AAA', 'javascript:x', 5], fps: 99 })).toEqual({ rammer: ['', 'data:image/png;base64,AAA'], fps: 12 })
+  it('renser prosjekter, også det eldre formatet med bare bilder', () => {
+    expect(rensProsjekt(null).rammer).toEqual([tomRamme()])
+    const gammel = rensProsjekt({ rammer: ['', 'data:image/png;base64,AAA', 'javascript:x', 5], fps: 99 })
+    expect(gammel.rammer).toEqual([tomRamme(), tomRamme('data:image/png;base64,AAA')])
+    expect(gammel.fps).toBe(24)
+    const ny = rensProsjekt({
+      rammer: [{ bilde: 'data:image/png;base64,B', hold: 9 }, { bilde: 'https://ondt', hold: 1 }],
+      bakgrunn: 'data:image/jpeg;base64,J',
+      modus: 'frem-tilbake',
+    })
+    expect(ny.rammer).toEqual([{ bilde: 'data:image/png;base64,B', hold: 4 }])
+    expect(ny.bakgrunn).toBe('data:image/jpeg;base64,J')
+    expect(ny.modus).toBe('frem-tilbake')
+    expect(rensProsjekt({ bakgrunn: 'data:text/html,x', modus: 'baklengs' })).toMatchObject({ bakgrunn: '', modus: 'lokke' })
     expect(klamFps(0)).toBe(1)
-    expect(forsinkelseCs(4)).toBe(25)
+  })
+  it('spiller i løkke eller frem og tilbake, med hold per ramme', () => {
+    expect(spilleRekke(4, 'lokke')).toEqual([0, 1, 2, 3])
+    expect(spilleRekke(4, 'frem-tilbake')).toEqual([0, 1, 2, 3, 2, 1])
+    expect(spilleRekke(2, 'frem-tilbake')).toEqual([0, 1])
+    const r = [{ hold: 1 }, { hold: 3 }, { hold: 2 }]
+    expect(tikkRekke(r, 'lokke')).toEqual([0, 1, 1, 1, 2, 2])
+    expect(tikkRekke(r, 'frem-tilbake')).toEqual([0, 1, 1, 1, 2, 2, 1, 1, 1])
+    expect(gifRekke(r, 10, 'lokke')).toEqual([
+      { indeks: 0, forsinkelse: 10 },
+      { indeks: 1, forsinkelse: 30 },
+      { indeks: 2, forsinkelse: 20 },
+    ])
+  })
+  it('speiler om midtlinjen', () => {
+    expect(speil(100, 640)).toBe(540)
+    expect(speil(320, 640)).toBe(320)
+  })
+})
+
+describe('adaptiv palett', () => {
+  it('tar med de vanligste fargene og leser dem tilbake nøyaktig', () => {
+    const px = (r: number, g: number, b: number, n: number) => Array.from({ length: n }, () => [r, g, b, 255]).flat()
+    const bilde = Uint8Array.from([...px(255, 255, 255, 50), ...px(10, 120, 200, 20), ...px(250, 100, 0, 5)])
+    const p = lagAdaptivPalett([bilde], 256)
+    expect(p[0]).toEqual([255, 255, 255])
+    expect(p).toContainEqual([10, 120, 200])
+    expect(p).toContainEqual([250, 100, 0])
+    const idx = tilIndekser(bilde, p)
+    expect(p[idx[60]]).toEqual([10, 120, 200])
+  })
+  it('lager GIF med ulik visningstid per ramme', () => {
+    const p = lagAdaptivPalett([Uint8Array.from([0, 0, 0, 255, 255, 255, 255, 255])])
+    const r = new Uint8Array(4)
+    const lest = lesGif(lagGif([r, r, r], 2, 2, p, [10, 30, 20]))
+    expect(lest.forsinkelser).toEqual([10, 30, 20])
   })
 })
 

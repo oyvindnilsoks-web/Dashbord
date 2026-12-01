@@ -460,7 +460,7 @@
   {
     "id": "animasjon",
     "navn": "Animasjonsstudio",
-    "kort": "Tegn ramme for ramme og lag din egen tegnefilm. Spill av, juster farten og last ned som GIF. Alt lagres bare på enheten.",
+    "kort": "Lag din egen tegnefilm: tegn ramme for ramme på en felles bakgrunn med pensel, spray, former, stempler og speiltegning. Spill av, vis på kino og last ned som GIF.",
     "fag": [
       "kunst og håndverk",
       "alle fag"
@@ -476,22 +476,28 @@
     "intern": true,
     "repo": "oyvindnilsoks-web/dashbord",
     "lesMer": {
-      "ingress": "Et enkelt animasjonsstudio der elevene tegner en tegnefilm ramme for ramme, ser den spilles av og laster den ned som GIF. Ingen innlogging, og alt lagres bare på enheten.",
+      "ingress": "Et animasjonsstudio for kreative elever, inspirert av programmer som FlipaClip og Pencil2D. Elevene tegner en felles bakgrunn og animerer figuren ramme for ramme, med løk, timing og avspilling frem og tilbake. Ingen innlogging, og alt lagres bare på enheten.",
       "bruk": [
-        "Tegn det første bildet med blyant, viskelær og fyll. Velg farge og tykkelse til venstre.",
-        "Trykk «Kopier ramme» og flytt figuren litt. Forrige ramme vises svakt bak (løk), så det er lett å treffe.",
-        "Trykk «Spill av» og juster farten (1–12 bilder i sekundet).",
-        "Trykk «Last ned GIF» for å dele animasjonen eller legge den i en presentasjon."
+        "Velg «Bakgrunn» og start med en ferdig bakgrunn (eng, natt, hav, rom, verdensrom eller ruteark), et eget bilde, eller tegn selv.",
+        "Bytt til «Figur (ramme)» og tegn med pensel, spray, linje, rektangel, ellipse eller stempler. Speiltegning, dekkevne og egen farge gir mange muligheter.",
+        "Trykk «Kopier ramme» og flytt figuren litt (gjerne med «Flytt»). Løk viser rammene før i rødt og neste i grønt.",
+        "Gi rammer lengre tid (1×–4×) for pauser, velg løkke eller frem og tilbake, og trykk «Spill av» eller «Kino».",
+        "Last ned som GIF, eller «Lagre fil» for å jobbe videre senere eller på en annen maskin."
       ],
       "tips": [
-        "Start med en ball som spretter: 8–12 rammer holder.",
-        "Angre og gjør om med Ctrl+Z og Ctrl+Y. Piltastene bytter ramme, mellomrom spiller av.",
-        "Animasjonen ligger bare i nettleseren på den maskinen. Last ned GIF-en før du bytter maskin."
+        "Start med en sprettball: 6–10 rammer, og gi rammen der ballen treffer bakken 2× tid.",
+        "Tastatur: B pensel, E viskelær, S spray, G fyll, L linje, R rektangel, O ellipse, T stempel, I pipette, V flytt. Ctrl+Z angrer.",
+        "Med penn på nettbrett blir streken tykkere jo hardere eleven trykker.",
+        "Animasjonen ligger bare i nettleseren på den maskinen. Lagre fil eller last ned GIF før dere bytter maskin."
       ],
       "skjermbilder": [
         {
           "bilde": "/skjermbilder/animasjon-1.webp",
-          "tekst": "Animasjonsstudioet med verktøy, lerret og rammer"
+          "tekst": "Studioet med felles bakgrunn, løk og rammer med timing"
+        },
+        {
+          "bilde": "/skjermbilder/animasjon-2.webp",
+          "tekst": "Kino-modus viser animasjonen stort"
         }
       ]
     }

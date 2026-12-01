@@ -23,7 +23,7 @@ i lærerens nettleser (localStorage), aldri på en server.
 | `#aktivitetshefte` | Engelskhefte 7 (Word Explorers): oppgaver med retting, kryssord og ordjakter. Svar lagres per enhet |
 | `#aktivitetshefte/laerer` | Kompetansemål og «vis fasit på alle oppgaver» |
 | `#sjakk` | Sjakk mot datamaskinen, ti nivåer. Motoren (`features/sjakk/`) har eget raskt brett (perft-testet) og regner i en Web Worker. Spillet lagres per enhet |
-| `#animasjon` | Animasjonsstudio: tegn ramme for ramme med løk, spill av og last ned som GIF (egen GIF-koder i `features/animasjon/`). Lagres per enhet |
+| `#animasjon` | Animasjonsstudio: felles bakgrunn (maler/eget bilde) og figur ramme for ramme med pensel (trykkfølsom), spray, former, stempler, speil, flytt og pipette. Løk før/etter, hold per ramme, løkke eller frem og tilbake, kino, GIF (egen koder med adaptiv palett i `features/animasjon/`) og prosjektfil. Lagres per enhet |
 | `#om/<id>` | «Les mer» om en app: beskrivelse, slik bruker du den i timen, tips og skjermbilder (`lesMer` i `apper.json`, bilder i `public/skjermbilder/`) |
 
 Ordbingo tar hvilke som helst par, ett per linje: `det læreren roper opp = det elevene finner`

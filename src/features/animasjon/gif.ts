@@ -28,6 +28,33 @@ export function lagPalett(farger: string[] = TEGNEFARGER): Rgb[] {
   return p.slice(0, 32)
 }
 
+/**
+ * Lager en palett med opptil `maks` farger tilpasset bildene (popularitet i 15-bits bøtter,
+ * snittfargen i hver bøtte). Gir mye penere GIF-er med egne farger, stempler og bakgrunnsbilder.
+ */
+export function lagAdaptivPalett(bilder: (Uint8ClampedArray | Uint8Array)[], maks = 256): Rgb[] {
+  const antall = new Uint32Array(32768)
+  const sumR = new Float64Array(32768)
+  const sumG = new Float64Array(32768)
+  const sumB = new Float64Array(32768)
+  for (const d of bilder) {
+    for (let i = 0; i < d.length; i += 4) {
+      const k = ((d[i] >> 3) << 10) | ((d[i + 1] >> 3) << 5) | (d[i + 2] >> 3)
+      antall[k]++
+      sumR[k] += d[i]
+      sumG[k] += d[i + 1]
+      sumB[k] += d[i + 2]
+    }
+  }
+  const brukt: number[] = []
+  for (let k = 0; k < 32768; k++) if (antall[k]) brukt.push(k)
+  brukt.sort((a, b) => antall[b] - antall[a])
+  const p: Rgb[] = brukt.slice(0, maks).map((k) => [Math.round(sumR[k] / antall[k]), Math.round(sumG[k] / antall[k]), Math.round(sumB[k] / antall[k])])
+  if (!p.length) p.push([255, 255, 255])
+  while (p.length < 2) p.push([0, 0, 0])
+  return p
+}
+
 /** Gjør RGBA-piksler (allerede lagt på hvit bakgrunn) om til nærmeste palettfarge. */
 export function tilIndekser(rgba: Uint8ClampedArray | Uint8Array, palett: Rgb[]): Uint8Array {
   const ut = new Uint8Array(rgba.length / 4)
@@ -107,9 +134,9 @@ export function lzw(indekser: Uint8Array, minKode: number): number[] {
 
 /**
  * Lager en animert GIF. `rammer` er palettindekser (bredde × høyde hver),
- * `forsinkelse` er i hundredels sekunder per ramme. Spilles i løkke.
+ * `forsinkelse` er i hundredels sekunder (ett tall for alle, eller ett per ramme). Spilles i løkke.
  */
-export function lagGif(rammer: Uint8Array[], bredde: number, hoyde: number, palett: Rgb[], forsinkelse: number): Uint8Array {
+export function lagGif(rammer: Uint8Array[], bredde: number, hoyde: number, palett: Rgb[], forsinkelse: number | number[]): Uint8Array {
   const bits = Math.max(1, Math.ceil(Math.log2(palett.length)))
   const storrelse = 1 << bits
   const b: number[] = []
@@ -125,15 +152,16 @@ export function lagGif(rammer: Uint8Array[], bredde: number, hoyde: number, pale
   tekst('NETSCAPE2.0')
   b.push(0x03, 0x01, 0x00, 0x00, 0x00)
   const minKode = Math.max(2, bits)
-  for (const r of rammer) {
+  rammer.forEach((r, i) => {
+    const f = Array.isArray(forsinkelse) ? forsinkelse[i] ?? forsinkelse[forsinkelse.length - 1] : forsinkelse
     b.push(0x21, 0xf9, 0x04, 0x04)
-    ord(Math.max(2, Math.round(forsinkelse)))
+    ord(Math.max(2, Math.round(f)))
     b.push(0x00, 0x00)
     b.push(0x2c)
     ord(0); ord(0); ord(bredde); ord(hoyde)
     b.push(0x00, minKode)
     for (const x of lzw(r, minKode)) b.push(x)
-  }
+  })
   b.push(0x3b)
   return Uint8Array.from(b)
 }

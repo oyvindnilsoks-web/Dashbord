@@ -1,28 +1,49 @@
-// Animasjonsstudio: tegn ramme for ramme, se forrige ramme svakt bak (løk), spill av,
-// og last ned som animert GIF. Alt lagres bare på denne enheten.
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+// Animasjonsstudio: tegn ramme for ramme med pensel, spray, former, stempler og speil,
+// på en felles bakgrunn. Løk viser rammene rundt. Spill av i løkke eller frem og tilbake,
+// vis på kino, og last ned som GIF eller prosjektfil. Alt lagres bare på denne enheten.
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import VerktoySide from '../components/VerktoySide'
 import { etikett, glass, knapp, primar } from '../components/stil'
-import { TEGNEFARGER, hexTilRgb, lagGif, lagPalett, tilIndekser } from '../features/animasjon/gif'
+import { TEGNEFARGER, hexTilRgb, lagAdaptivPalett, lagGif, tilIndekser } from '../features/animasjon/gif'
 import { flomfyll } from '../features/animasjon/fyll'
 import {
   MAKS_FPS,
   MAKS_RAMMER,
   MIN_FPS,
   flytt,
-  forsinkelseCs,
+  gifRekke,
+  klamHold,
   leggTil,
   nyttProsjekt,
   rensProsjekt,
   slett,
+  snu,
+  speil,
+  tikkRekke,
+  tomRamme,
+  type Modus,
   type Prosjekt,
+  type Ramme,
 } from '../features/animasjon/rammer'
+import { B, BAKGRUNNSMALER, H, bildeTilBakgrunn, lastBilde, malTilBilde, spray, stempel, tegnForm, type Form } from './animasjon/tegning'
+import Verktoylinje, { Gruppe, VERKTOY, valgStil, type VerktoyValg } from './animasjon/Verktoylinje'
+import Tidslinje from './animasjon/Tidslinje'
 
-const B = 640
-const H = 480
 const NOKKEL = 'tavla.animasjon'
-const TYKKELSER = [3, 8, 18]
-type Verktoy = 'blyant' | 'viskelaer' | 'fyll'
+
+interface Tilstand {
+  rammer: Ramme[]
+  bakgrunn: string
+  aktiv: number
+}
+
+interface Strok {
+  x0: number
+  y0: number
+  x: number
+  y: number
+  bilde?: ImageData
+}
 
 function lesProsjekt(): Prosjekt {
   try {
@@ -32,33 +53,45 @@ function lesProsjekt(): Prosjekt {
   }
 }
 
-function lastBilde(src: string): Promise<HTMLImageElement | null> {
-  return new Promise((ok) => {
-    if (!src) return ok(null)
-    const img = new Image()
-    img.onload = () => ok(img)
-    img.onerror = () => ok(null)
-    img.src = src
-  })
-}
+const KLADD_VERKTOY = new Set(['blyant', 'spray', 'linje', 'rektangel', 'ellipse', 'stempel'])
+const lagFull: CSSProperties = { position: 'absolute', inset: 0, width: '100%', height: '100%' }
 
 export default function Animasjon() {
   const [prosjekt, setProsjekt] = useState<Prosjekt>(lesProsjekt)
   const [aktiv, setAktiv] = useState(0)
-  const [verktoy, setVerktoy] = useState<Verktoy>('blyant')
-  const [farge, setFarge] = useState(TEGNEFARGER[0])
-  const [tykkelse, setTykkelse] = useState(TYKKELSER[1])
-  const [lok, setLok] = useState(true)
+  const [v, setV] = useState<VerktoyValg>({
+    lag: 'ramme',
+    verktoy: 'blyant',
+    farge: TEGNEFARGER[0],
+    tykkelse: 6,
+    dekkevne: 1,
+    fyllt: false,
+    symmetri: false,
+    stempel: '⭐',
+    lokFor: 1,
+    lokEtter: false,
+  })
   const [spiller, setSpiller] = useState(false)
-  const [spillIndeks, setSpillIndeks] = useState(0)
+  const [kino, setKino] = useState(false)
+  const [tikk, setTikk] = useState(0)
   const [lagerGif, setLagerGif] = useState(false)
   const [melding, setMelding] = useState('')
-  const [angreStabel, setAngreStabel] = useState<{ rammer: string[]; aktiv: number }[]>([])
-  const [gjorOmStabel, setGjorOmStabel] = useState<{ rammer: string[]; aktiv: number }[]>([])
-  const lerret = useRef<HTMLCanvasElement>(null)
-  const tegner = useRef(false)
+  const [angreStabel, setAngreStabel] = useState<Tilstand[]>([])
+  const [gjorOmStabel, setGjorOmStabel] = useState<Tilstand[]>([])
+  const hoved = useRef<HTMLCanvasElement>(null)
+  const kladd = useRef<HTMLCanvasElement>(null)
+  const strok = useRef<Strok | null>(null)
   const sistTegnet = useRef<string | null>(null)
-  const { rammer, fps } = prosjekt
+  const forrigeVerktoy = useRef(v.verktoy)
+  const prosjektFil = useRef<HTMLInputElement>(null)
+  const bakgrunnFil = useRef<HTMLInputElement>(null)
+  const { rammer, fps, bakgrunn, modus } = prosjekt
+  const sett = useCallback((e: Partial<VerktoyValg>) => {
+    setV((g) => {
+      if (e.verktoy && e.verktoy !== 'pipette' && g.verktoy !== 'pipette') forrigeVerktoy.current = e.verktoy
+      return { ...g, ...e }
+    })
+  }, [])
 
   // Lagre på enheten. Blir nettleseren full, sier vi fra i stedet for å miste arbeid i det stille.
   useEffect(() => {
@@ -66,151 +99,256 @@ export default function Animasjon() {
       localStorage.setItem(NOKKEL, JSON.stringify(prosjekt))
       setMelding((m) => (m.startsWith('Nettleseren') ? '' : m))
     } catch {
-      setMelding('Nettleseren har ikke mer plass. Last ned GIF-en nå, og slett noen rammer.')
+      setMelding('Nettleseren har ikke mer plass. Last ned prosjektfilen eller GIF-en, og slett noen rammer.')
     }
   }, [prosjekt])
 
-  // Tegn aktiv ramme på lerretet når den byttes (eller endres av angre).
+  // Tegn laget vi jobber på (aktiv ramme eller bakgrunnen) på hovedlerretet.
+  const lagBilde = v.lag === 'bakgrunn' ? bakgrunn : rammer[aktiv]?.bilde ?? ''
   useEffect(() => {
-    const src = rammer[aktiv] ?? ''
-    if (src === sistTegnet.current) return
-    sistTegnet.current = src
-    const ctx = lerret.current?.getContext('2d')
+    const nokkel = v.lag + ':' + lagBilde
+    if (nokkel === sistTegnet.current) return
+    sistTegnet.current = nokkel
+    const ctx = hoved.current?.getContext('2d')
     if (!ctx) return
     let avbrutt = false
-    lastBilde(src).then((img) => {
+    lastBilde(lagBilde).then((img) => {
       if (avbrutt) return
       ctx.globalCompositeOperation = 'source-over'
+      ctx.globalAlpha = 1
       ctx.clearRect(0, 0, B, H)
-      if (img) ctx.drawImage(img, 0, 0)
+      if (img) ctx.drawImage(img, 0, 0, B, H)
     })
     return () => {
       avbrutt = true
     }
-  }, [rammer, aktiv])
+  }, [lagBilde, v.lag])
 
-  // Avspilling
+  // Avspilling: ett tikk per 1/fps sekund; rammer med hold vises flere tikk.
+  const rekke = useMemo(() => tikkRekke(rammer, modus), [rammer, modus])
   useEffect(() => {
     if (!spiller) return
-    setSpillIndeks(0)
-    const t = setInterval(() => setSpillIndeks((i) => (i + 1) % rammer.length), 1000 / fps)
+    setTikk(0)
+    const t = setInterval(() => setTikk((i) => i + 1), 1000 / fps)
     return () => clearInterval(t)
-  }, [spiller, fps, rammer.length])
+  }, [spiller, fps, rekke])
+  const spillIndeks = spiller ? rekke[tikk % rekke.length] : null
+
+  // ---- Endringer med angre/gjør om
 
   const endre = useCallback(
-    (nye: string[], nyAktiv: number) => {
-      setAngreStabel((s) => [...s.slice(-39), { rammer, aktiv }])
+    (ny: Partial<Pick<Prosjekt, 'rammer' | 'bakgrunn'>>, nyAktiv = aktiv) => {
+      setAngreStabel((s) => [...s.slice(-39), { rammer, bakgrunn, aktiv }])
       setGjorOmStabel([])
-      setProsjekt((p) => ({ ...p, rammer: nye }))
+      setProsjekt((p) => ({ ...p, ...ny }))
       setAktiv(nyAktiv)
     },
-    [rammer, aktiv],
+    [rammer, bakgrunn, aktiv],
   )
-
+  const gjenopprett = (t: Tilstand) => {
+    setProsjekt((p) => ({ ...p, rammer: t.rammer, bakgrunn: t.bakgrunn }))
+    setAktiv(Math.min(t.aktiv, t.rammer.length - 1))
+  }
   const angre = useCallback(() => {
     const forrige = angreStabel[angreStabel.length - 1]
     if (!forrige) return
-    setGjorOmStabel((s) => [...s, { rammer, aktiv }])
+    setGjorOmStabel((s) => [...s, { rammer, bakgrunn, aktiv }])
     setAngreStabel((s) => s.slice(0, -1))
-    setProsjekt((p) => ({ ...p, rammer: forrige.rammer }))
-    setAktiv(forrige.aktiv)
-  }, [angreStabel, rammer, aktiv])
-
+    gjenopprett(forrige)
+  }, [angreStabel, rammer, bakgrunn, aktiv])
   const gjorOm = useCallback(() => {
     const neste = gjorOmStabel[gjorOmStabel.length - 1]
     if (!neste) return
-    setAngreStabel((s) => [...s, { rammer, aktiv }])
+    setAngreStabel((s) => [...s, { rammer, bakgrunn, aktiv }])
     setGjorOmStabel((s) => s.slice(0, -1))
-    setProsjekt((p) => ({ ...p, rammer: neste.rammer }))
-    setAktiv(neste.aktiv)
-  }, [gjorOmStabel, rammer, aktiv])
+    gjenopprett(neste)
+  }, [gjorOmStabel, rammer, bakgrunn, aktiv])
 
-  /** Lagrer det som står på lerretet i aktiv ramme. */
+  /** Lagrer hovedlerretet i laget vi tegner på. */
   function lagreLerret() {
-    const c = lerret.current
-    if (!c) return
-    const data = c.toDataURL('image/png')
-    sistTegnet.current = data
-    const nye = [...rammer]
-    nye[aktiv] = data
-    endre(nye, aktiv)
+    const data = hoved.current!.toDataURL('image/png')
+    sistTegnet.current = v.lag + ':' + data
+    if (v.lag === 'bakgrunn') endre({ bakgrunn: data })
+    else endre({ rammer: rammer.map((r, i) => (i === aktiv ? { ...r, bilde: data } : r)) })
   }
 
-  function punkt(e: React.PointerEvent | PointerEvent) {
-    const r = lerret.current!.getBoundingClientRect()
+  // ---- Tegning
+
+  function punkt(e: { clientX: number; clientY: number }) {
+    const r = kladd.current!.getBoundingClientRect()
     return { x: ((e.clientX - r.left) / r.width) * B, y: ((e.clientY - r.top) / r.height) * H }
+  }
+
+  const bredde = (e: PointerEvent | React.PointerEvent) => (e.pointerType === 'pen' && e.pressure > 0 ? v.tykkelse * (0.35 + e.pressure * 1.3) : v.tykkelse)
+
+  /** Et strøk fra a til b, og speilet hvis symmetri er på. */
+  function segment(ctx: CanvasRenderingContext2D, ax: number, ay: number, bx: number, by: number, w: number) {
+    ctx.lineWidth = w
+    for (const s of v.symmetri ? [false, true] : [false]) {
+      ctx.beginPath()
+      ctx.moveTo(s ? speil(ax, B) : ax, ay)
+      ctx.lineTo(s ? speil(bx, B) : bx, by)
+      ctx.stroke()
+    }
+  }
+
+  function tegnFormPaaKladd(x0: number, y0: number, x1: number, y1: number) {
+    const k = kladd.current!.getContext('2d')!
+    k.clearRect(0, 0, B, H)
+    k.strokeStyle = v.farge
+    k.fillStyle = v.farge
+    k.lineWidth = v.tykkelse
+    k.lineCap = 'round'
+    k.lineJoin = 'round'
+    const form = v.verktoy as Form
+    tegnForm(k, form, x0, y0, x1, y1, v.fyllt)
+    if (v.symmetri) tegnForm(k, form, speil(x0, B), y0, speil(x1, B), y1, v.fyllt)
+  }
+
+  async function hentFarge(x: number, y: number) {
+    // Les fargen der eleven trykker, fra bakgrunn + ramme slik det ser ut.
+    const c = document.createElement('canvas')
+    c.width = B
+    c.height = H
+    const ctx = c.getContext('2d')!
+    ctx.fillStyle = '#fff'
+    ctx.fillRect(0, 0, B, H)
+    const bg = await lastBilde(bakgrunn)
+    if (bg) ctx.drawImage(bg, 0, 0, B, H)
+    if (v.lag === 'ramme') ctx.drawImage(hoved.current!, 0, 0)
+    const [r, g, b] = ctx.getImageData(Math.floor(x), Math.floor(y), 1, 1).data
+    sett({ farge: '#' + [r, g, b].map((n) => n.toString(16).padStart(2, '0')).join(''), verktoy: forrigeVerktoy.current === 'pipette' ? 'blyant' : forrigeVerktoy.current })
   }
 
   function ned(e: React.PointerEvent<HTMLCanvasElement>) {
     if (spiller || e.button > 0) return
-    const ctx = lerret.current!.getContext('2d')!
     const { x, y } = punkt(e)
-    if (verktoy === 'fyll') {
+    const ctx = hoved.current!.getContext('2d')!
+    const k = kladd.current!.getContext('2d')!
+    if (v.verktoy === 'pipette') return void hentFarge(x, y)
+    if (v.verktoy === 'fyll') {
       const bilde = ctx.getImageData(0, 0, B, H)
-      const [r, g, b] = hexTilRgb(farge)
-      if (flomfyll(bilde.data, B, H, x, y, [r, g, b, 255])) {
+      const [r, g, b] = hexTilRgb(v.farge)
+      let n = flomfyll(bilde.data, B, H, x, y, [r, g, b, Math.round(255 * v.dekkevne)])
+      if (v.symmetri) n += flomfyll(bilde.data, B, H, speil(x, B), y, [r, g, b, Math.round(255 * v.dekkevne)])
+      if (n) {
         ctx.putImageData(bilde, 0, 0)
         lagreLerret()
       }
       return
     }
+    if (v.verktoy === 'stempel') {
+      const s = v.tykkelse * 3 + 18
+      stempel(k, v.stempel, x, y, s)
+      if (v.symmetri) stempel(k, v.stempel, speil(x, B), y, s)
+      slippKladd()
+      return
+    }
     e.currentTarget.setPointerCapture(e.pointerId)
-    tegner.current = true
-    ctx.lineCap = 'round'
-    ctx.lineJoin = 'round'
-    ctx.lineWidth = verktoy === 'viskelaer' ? tykkelse * 2 : tykkelse
-    ctx.strokeStyle = farge
-    ctx.fillStyle = farge
-    ctx.globalCompositeOperation = verktoy === 'viskelaer' ? 'destination-out' : 'source-over'
-    ctx.beginPath()
-    ctx.arc(x, y, ctx.lineWidth / 2, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.beginPath()
-    ctx.moveTo(x, y)
+    strok.current = { x0: x, y0: y, x, y }
+    if (v.verktoy === 'flytt') {
+      strok.current.bilde = ctx.getImageData(0, 0, B, H)
+      return
+    }
+    const mal = v.verktoy === 'viskelaer' ? ctx : k
+    mal.lineCap = 'round'
+    mal.lineJoin = 'round'
+    mal.strokeStyle = v.farge
+    mal.globalAlpha = 1
+    mal.globalCompositeOperation = v.verktoy === 'viskelaer' ? 'destination-out' : 'source-over'
+    if (v.verktoy === 'blyant' || v.verktoy === 'viskelaer') segment(mal, x, y, x + 0.01, y, v.verktoy === 'viskelaer' ? v.tykkelse * 2 : bredde(e))
+    if (v.verktoy === 'spray') {
+      spray(k, x, y, v.tykkelse * 2, v.farge)
+      if (v.symmetri) spray(k, speil(x, B), y, v.tykkelse * 2, v.farge)
+    }
   }
 
-  function flyttPen(e: React.PointerEvent<HTMLCanvasElement>) {
-    if (!tegner.current) return
-    const ctx = lerret.current!.getContext('2d')!
-    const hendelser = e.nativeEvent.getCoalescedEvents?.() ?? [e.nativeEvent]
+  function flyttPeker(e: React.PointerEvent<HTMLCanvasElement>) {
+    const s = strok.current
+    if (!s) return
+    const ctx = hoved.current!.getContext('2d')!
+    const k = kladd.current!.getContext('2d')!
+    const hendelser = e.nativeEvent.getCoalescedEvents?.() ?? []
     for (const h of hendelser.length ? hendelser : [e.nativeEvent]) {
       const { x, y } = punkt(h)
-      ctx.lineTo(x, y)
+      if (v.verktoy === 'blyant') segment(k, s.x, s.y, x, y, bredde(h))
+      else if (v.verktoy === 'viskelaer') segment(ctx, s.x, s.y, x, y, v.tykkelse * 2)
+      else if (v.verktoy === 'spray') {
+        spray(k, x, y, v.tykkelse * 2, v.farge)
+        if (v.symmetri) spray(k, speil(x, B), y, v.tykkelse * 2, v.farge)
+      }
+      s.x = x
+      s.y = y
     }
-    ctx.stroke()
-    const { x, y } = punkt(e)
-    ctx.beginPath()
-    ctx.moveTo(x, y)
+    if (v.verktoy === 'linje' || v.verktoy === 'rektangel' || v.verktoy === 'ellipse') tegnFormPaaKladd(s.x0, s.y0, s.x, s.y)
+    if (v.verktoy === 'flytt' && s.bilde) {
+      ctx.clearRect(0, 0, B, H)
+      ctx.putImageData(s.bilde, Math.round(s.x - s.x0), Math.round(s.y - s.y0))
+    }
   }
 
-  function opp() {
-    if (!tegner.current) return
-    tegner.current = false
+  /** Legger kladden (strøket) over på hovedlerretet med valgt dekkevne. */
+  function slippKladd() {
+    const ctx = hoved.current!.getContext('2d')!
+    ctx.globalCompositeOperation = 'source-over'
+    ctx.globalAlpha = v.dekkevne
+    ctx.drawImage(kladd.current!, 0, 0)
+    ctx.globalAlpha = 1
+    kladd.current!.getContext('2d')!.clearRect(0, 0, B, H)
     lagreLerret()
   }
 
-  const rammeHandling = (r: { rammer: string[]; ny: number }) => {
-    if (r.rammer !== rammer) endre(r.rammer, r.ny)
+  function opp() {
+    if (!strok.current) return
+    strok.current = null
+    const ctx = hoved.current!.getContext('2d')!
+    ctx.globalCompositeOperation = 'source-over'
+    if (KLADD_VERKTOY.has(v.verktoy)) slippKladd()
+    else lagreLerret()
+  }
+
+  // ---- Rammer
+
+  const rammeHandling = (r: { rammer: Ramme[]; ny: number }) => {
+    setSpiller(false)
+    if (r.rammer !== rammer) endre({ rammer: r.rammer }, r.ny)
     else setAktiv(r.ny)
   }
   const nyRamme = (kopi: boolean) => {
     if (rammer.length >= MAKS_RAMMER) return setMelding(`Du kan ha opptil ${MAKS_RAMMER} rammer.`)
-    rammeHandling(leggTil(rammer, aktiv, kopi ? rammer[aktiv] : ''))
+    rammeHandling(leggTil(rammer, aktiv, kopi ? { ...rammer[aktiv] } : tomRamme()))
+    sett({ lag: 'ramme' })
   }
 
   function nyAnimasjon() {
-    if (!confirm('Starte en ny animasjon? Den du har nå blir borte (last ned GIF-en først hvis du vil ta vare på den).')) return
+    if (!confirm('Starte en ny animasjon? Den du har nå blir borte. Last ned prosjektfilen først hvis du vil ta vare på den.')) return
     setSpiller(false)
     setAngreStabel([])
     setGjorOmStabel([])
     sistTegnet.current = null
     setProsjekt(nyttProsjekt())
     setAktiv(0)
+    sett({ lag: 'ramme' })
   }
+
+  // ---- Bakgrunn
+
+  async function velgBakgrunnsbilde(fil: File | undefined) {
+    if (!fil) return
+    try {
+      endre({ bakgrunn: await bildeTilBakgrunn(fil) })
+      setMelding('Bildet er lagt inn som bakgrunn. Det lagres bare på denne enheten.')
+    } catch {
+      setMelding('Kunne ikke lese bildet. Prøv en JPG eller PNG.')
+    }
+  }
+
+  // ---- Eksport
 
   async function lastNedGif() {
     setLagerGif(true)
     setMelding('')
+    setSpiller(false)
     try {
       const bb = 480
       const hh = 360
@@ -218,22 +356,22 @@ export default function Animasjon() {
       c.width = bb
       c.height = hh
       const ctx = c.getContext('2d', { willReadFrequently: true })!
-      const palett = lagPalett()
-      const ut: Uint8Array[] = []
-      for (const src of rammer) {
+      const bg = await lastBilde(bakgrunn)
+      const piksler: Uint8ClampedArray[] = []
+      for (const r of rammer) {
         ctx.fillStyle = '#ffffff'
         ctx.fillRect(0, 0, bb, hh)
-        const img = await lastBilde(src)
+        if (bg) ctx.drawImage(bg, 0, 0, bb, hh)
+        const img = await lastBilde(r.bilde)
         if (img) ctx.drawImage(img, 0, 0, bb, hh)
-        ut.push(tilIndekser(ctx.getImageData(0, 0, bb, hh).data, palett))
-        await new Promise((r) => setTimeout(r)) // la siden puste mellom rammene
+        piksler.push(ctx.getImageData(0, 0, bb, hh).data)
+        await new Promise((ok) => setTimeout(ok)) // la siden puste
       }
-      const gif = lagGif(ut, bb, hh, palett, forsinkelseCs(fps))
-      const a = document.createElement('a')
-      a.href = URL.createObjectURL(new Blob([gif as BlobPart], { type: 'image/gif' }))
-      a.download = 'min-animasjon.gif'
-      a.click()
-      setTimeout(() => URL.revokeObjectURL(a.href), 5000)
+      const palett = lagAdaptivPalett(piksler, 256)
+      const indekser = piksler.map((p) => tilIndekser(p, palett))
+      const rekkefolge = gifRekke(rammer, fps, modus)
+      const gif = lagGif(rekkefolge.map((r) => indekser[r.indeks]), bb, hh, palett, rekkefolge.map((r) => r.forsinkelse))
+      lastNed(new Blob([gif as BlobPart], { type: 'image/gif' }), 'min-animasjon.gif')
       setMelding('GIF-en er lastet ned. Den ligger i Nedlastinger.')
     } catch {
       setMelding('Kunne ikke lage GIF-en. Prøv igjen.')
@@ -242,30 +380,86 @@ export default function Animasjon() {
     }
   }
 
-  // Tastatur: Ctrl+Z / Ctrl+Y, piltaster bytter ramme, mellomrom spiller.
+  function lastNed(blob: Blob, navn: string) {
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    a.download = navn
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000)
+  }
+
+  function lagreProsjekt() {
+    lastNed(new Blob([JSON.stringify(prosjekt)], { type: 'application/json' }), 'min-animasjon.animasjon.json')
+    setMelding('Prosjektfilen er lastet ned. Åpne den her igjen for å jobbe videre, også på en annen maskin.')
+  }
+
+  async function apneProsjekt(fil: File | undefined) {
+    if (!fil) return
+    try {
+      const p = rensProsjekt(JSON.parse(await fil.text()))
+      setSpiller(false)
+      setAngreStabel([])
+      setGjorOmStabel([])
+      sistTegnet.current = null
+      setProsjekt(p)
+      setAktiv(0)
+      setMelding(`Åpnet animasjon med ${p.rammer.length} rammer.`)
+    } catch {
+      setMelding('Filen kunne ikke åpnes. Velg en .animasjon.json-fil.')
+    }
+  }
+
+  // ---- Tastatur
+
   useEffect(() => {
     const tast = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement) return
       const mod = e.ctrlKey || e.metaKey
-      if (mod && e.key.toLowerCase() === 'z') {
+      const t = e.key.toLowerCase()
+      if (kino && e.key === 'Escape') return setKino(false)
+      if (mod && t === 'z') {
         e.preventDefault()
         if (e.shiftKey) gjorOm()
         else angre()
-      } else if (mod && e.key.toLowerCase() === 'y') {
+      } else if (mod && t === 'y') {
         e.preventDefault()
         gjorOm()
-      } else if (!mod && e.key === 'ArrowLeft') setAktiv((a) => Math.max(0, a - 1))
-      else if (!mod && e.key === 'ArrowRight') setAktiv((a) => Math.min(rammer.length - 1, a + 1))
-      else if (e.key === ' ' && e.target === document.body) {
+      } else if (mod) return
+      else if (e.key === 'ArrowLeft') setAktiv((a) => Math.max(0, a - 1))
+      else if (e.key === 'ArrowRight') setAktiv((a) => Math.min(rammer.length - 1, a + 1))
+      else if (e.key === ' ' && (e.target === document.body || e.target instanceof HTMLCanvasElement)) {
         e.preventDefault()
         setSpiller((s) => !s)
+      } else {
+        const verktoy = VERKTOY.find((x) => x.tast.toLowerCase() === t)
+        if (verktoy) sett({ verktoy: verktoy.id })
       }
     }
     document.addEventListener('keydown', tast)
     return () => document.removeEventListener('keydown', tast)
-  }, [angre, gjorOm, rammer.length])
+  }, [angre, gjorOm, rammer.length, kino, sett])
 
-  const visLok = lok && !spiller && aktiv > 0 && rammer[aktiv - 1]
+  // ---- Visning
+
+  const tegnerFigur = v.lag === 'ramme'
+  const lok: { src: string; filter: string; opacity: number }[] = []
+  if (tegnerFigur && !spiller) {
+    for (let n = v.lokFor; n >= 1; n--) {
+      const r = rammer[aktiv - n]
+      if (r?.bilde) lok.push({ src: r.bilde, filter: 'sepia(1) saturate(6) hue-rotate(-50deg)', opacity: 0.38 / n })
+    }
+    const neste = rammer[aktiv + 1]
+    if (v.lokEtter && neste?.bilde) lok.push({ src: neste.bilde, filter: 'sepia(1) saturate(6) hue-rotate(70deg)', opacity: 0.3 })
+  }
+  const malBilder = useMemo(() => (v.lag === 'bakgrunn' ? BAKGRUNNSMALER.map((m) => ({ ...m, bilde: malTilBilde(m) })) : []), [v.lag])
+  const markor = v.verktoy === 'fyll' ? 'cell' : v.verktoy === 'flytt' ? 'move' : v.verktoy === 'pipette' ? 'copy' : 'crosshair'
+
+  const scene = (indeks: number | null) => (
+    <>
+      {bakgrunn && <img src={bakgrunn} alt="" style={lagFull} />}
+      {indeks !== null && rammer[indeks]?.bilde && <img src={rammer[indeks].bilde} alt="" style={lagFull} />}
+    </>
+  )
 
   return (
     <VerktoySide
@@ -273,110 +467,99 @@ export default function Animasjon() {
       verktoy={
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <button style={knapp} onClick={nyAnimasjon}>
-            Ny animasjon
+            Ny
+          </button>
+          <button style={knapp} onClick={() => prosjektFil.current?.click()}>
+            Åpne …
+          </button>
+          <button style={knapp} onClick={lagreProsjekt} title="Last ned prosjektet som fil, så du kan jobbe videre senere">
+            Lagre fil
           </button>
           <button style={primar} onClick={lastNedGif} disabled={lagerGif}>
             {lagerGif ? 'Lager GIF …' : 'Last ned GIF'}
           </button>
+          <input ref={prosjektFil} type="file" accept=".json,application/json" hidden onChange={(e) => { apneProsjekt(e.target.files?.[0]); e.target.value = '' }} />
         </div>
       }
     >
       <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-        {/* Verktøy */}
-        <aside aria-label="Tegneverktøy" style={{ ...glass, borderRadius: 20, padding: 16, display: 'flex', flexDirection: 'column', gap: 16, width: 'min(100%, 220px)', flex: '1 1 200px', maxWidth: 260 }}>
-          <Gruppe tittel="Verktøy">
-            <div style={{ display: 'flex', gap: 6 }}>
-              <Valg aktiv={verktoy === 'blyant'} onKlikk={() => setVerktoy('blyant')} navn="Blyant">
-                <path d="M4 20h4L19 9l-4-4L4 16z" />
-              </Valg>
-              <Valg aktiv={verktoy === 'viskelaer'} onKlikk={() => setVerktoy('viskelaer')} navn="Viskelær">
-                <path d="m7 21-4-4 10-10 7 7-7 7zM10 21h11" />
-              </Valg>
-              <Valg aktiv={verktoy === 'fyll'} onKlikk={() => setVerktoy('fyll')} navn="Fyll">
-                <path d="m19 11-8-8-8 8 8 8zM5 11h14M20 15s2 2.5 2 4a2 2 0 0 1-4 0c0-1.5 2-4 2-4z" />
-              </Valg>
-            </div>
-          </Gruppe>
-          <Gruppe tittel="Farge">
-            <div role="radiogroup" aria-label="Farge" style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 6 }}>
-              {TEGNEFARGER.map((f) => (
-                <button
-                  key={f}
-                  role="radio"
-                  aria-checked={farge === f}
-                  aria-label={`Farge ${f}`}
-                  onClick={() => {
-                    setFarge(f)
-                    if (verktoy === 'viskelaer') setVerktoy('blyant')
-                  }}
-                  style={{ all: 'unset', cursor: 'pointer', aspectRatio: '1', borderRadius: '50%', background: f, outline: farge === f ? '3px solid var(--color-fokus)' : '1px solid rgba(255,255,255,.25)', outlineOffset: farge === f ? 2 : 0 }}
-                />
-              ))}
-            </div>
-          </Gruppe>
-          <Gruppe tittel="Tykkelse">
-            <div role="radiogroup" aria-label="Tykkelse" style={{ display: 'flex', gap: 6 }}>
-              {TYKKELSER.map((t, i) => (
-                <button
-                  key={t}
-                  role="radio"
-                  aria-checked={tykkelse === t}
-                  aria-label={['Tynn', 'Middels', 'Tykk'][i]}
-                  onClick={() => setTykkelse(t)}
-                  style={{ ...valgStil(tykkelse === t), flex: 1 }}
-                >
-                  <span style={{ width: t + 2, height: t + 2, borderRadius: '50%', background: 'currentColor' }} />
-                </button>
-              ))}
-            </div>
-          </Gruppe>
-          <div style={{ display: 'flex', gap: 6 }}>
-            <button style={{ ...knapp, flex: 1, padding: '8px 6px', opacity: angreStabel.length ? 1 : 0.5 }} onClick={angre} disabled={!angreStabel.length} title="Ctrl+Z">
-              ↶ Angre
-            </button>
-            <button style={{ ...knapp, flex: 1, padding: '8px 6px', opacity: gjorOmStabel.length ? 1 : 0.5 }} onClick={gjorOm} disabled={!gjorOmStabel.length} title="Ctrl+Y">
-              ↷ Gjør om
-            </button>
-          </div>
-          <label style={{ display: 'flex', gap: 10, alignItems: 'center', cursor: 'pointer', fontSize: '.92rem' }}>
-            <input type="checkbox" checked={lok} onChange={(e) => setLok(e.target.checked)} style={{ width: 20, height: 20 }} />
-            Vis forrige ramme svakt (løk)
-          </label>
-        </aside>
+        <Verktoylinje v={v} sett={sett} kanAngre={angreStabel.length > 0} kanGjoreOm={gjorOmStabel.length > 0} onAngre={angre} onGjorOm={gjorOm} />
 
-        {/* Lerret og avspilling */}
         <div style={{ flex: '999 1 420px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ position: 'relative', width: '100%', maxWidth: 860, aspectRatio: `${B} / ${H}`, background: '#fff', borderRadius: 14, overflow: 'hidden', boxShadow: '0 24px 60px -20px rgba(0,0,0,.7)' }}>
-            {visLok && <img src={rammer[aktiv - 1]} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0.28, pointerEvents: 'none' }} />}
+          <div style={{ position: 'relative', width: '100%', maxWidth: 900, aspectRatio: `${B} / ${H}`, background: '#fff', borderRadius: 14, overflow: 'hidden', boxShadow: '0 24px 60px -20px rgba(0,0,0,.7)' }}>
+            {spiller ? (
+              scene(spillIndeks)
+            ) : (
+              <>
+                {tegnerFigur && bakgrunn && <img src={bakgrunn} alt="" style={lagFull} />}
+                {lok.map((l, i) => (
+                  <img key={i} src={l.src} alt="" style={{ ...lagFull, opacity: l.opacity, filter: l.filter, pointerEvents: 'none' }} />
+                ))}
+              </>
+            )}
+            <canvas ref={hoved} width={B} height={H} style={{ ...lagFull, visibility: spiller ? 'hidden' : 'visible' }} />
+            {!tegnerFigur && !spiller && rammer[aktiv]?.bilde && <img src={rammer[aktiv].bilde} alt="" style={{ ...lagFull, opacity: 0.35, pointerEvents: 'none' }} />}
             <canvas
-              ref={lerret}
+              ref={kladd}
               width={B}
               height={H}
-              aria-label={`Tegneflate, ramme ${aktiv + 1} av ${rammer.length}`}
+              aria-label={tegnerFigur ? `Tegneflate, ramme ${aktiv + 1} av ${rammer.length}` : 'Tegneflate for bakgrunnen'}
               onPointerDown={ned}
-              onPointerMove={flyttPen}
+              onPointerMove={flyttPeker}
               onPointerUp={opp}
               onPointerCancel={opp}
-              style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', touchAction: 'none', cursor: verktoy === 'fyll' ? 'cell' : 'crosshair', visibility: spiller ? 'hidden' : 'visible' }}
+              style={{ ...lagFull, opacity: v.dekkevne, touchAction: 'none', cursor: markor, visibility: spiller ? 'hidden' : 'visible' }}
             />
-            {spiller && rammer[spillIndeks] && <img src={rammer[spillIndeks]} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />}
-            {spiller && (
-              <span style={{ position: 'absolute', top: 10, left: 12, ...etikett, color: '#555' }}>
-                Ramme {spillIndeks + 1} / {rammer.length}
-              </span>
-            )}
+            {v.symmetri && !spiller && <span aria-hidden style={{ position: 'absolute', top: 0, bottom: 0, left: '50%', borderLeft: '2px dashed rgba(124,196,255,.8)', pointerEvents: 'none' }} />}
+            <span style={{ position: 'absolute', top: 10, left: 12, ...etikett, color: '#556', background: 'rgba(255,255,255,.75)', padding: '4px 8px', borderRadius: 6, pointerEvents: 'none' }}>
+              {spiller ? `Ramme ${(spillIndeks ?? 0) + 1} / ${rammer.length}` : tegnerFigur ? `Figur · ramme ${aktiv + 1}` : 'Bakgrunn (felles for alle rammer)'}
+            </span>
           </div>
 
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-            <button style={{ ...primar, minWidth: 110 }} onClick={() => setSpiller((s) => !s)}>
+            <button style={{ ...primar, minWidth: 112 }} onClick={() => setSpiller((s) => !s)}>
               {spiller ? '■ Stopp' : '▶ Spill av'}
             </button>
+            <button style={knapp} onClick={() => { setKino(true); setSpiller(true) }} title="Vis animasjonen stort, som på kino">
+              🎬 Kino
+            </button>
+            <div role="radiogroup" aria-label="Avspilling" style={{ display: 'flex', gap: 6 }}>
+              {([['lokke', '↻ Løkke'], ['frem-tilbake', '⇋ Frem og tilbake']] as [Modus, string][]).map(([m, navn]) => (
+                <button key={m} role="radio" aria-checked={modus === m} onClick={() => setProsjekt((p) => ({ ...p, modus: m }))} style={{ ...valgStil(modus === m), padding: '0 12px' }}>
+                  {navn}
+                </button>
+              ))}
+            </div>
             <label style={{ display: 'flex', alignItems: 'center', gap: 10, flex: '1 1 220px', fontSize: '.92rem' }}>
               Fart
               <input type="range" min={MIN_FPS} max={MAKS_FPS} value={fps} onChange={(e) => setProsjekt((p) => ({ ...p, fps: Number(e.target.value) }))} style={{ flex: 1 }} />
               <span style={{ fontVariantNumeric: 'tabular-nums', minWidth: 92 }}>{fps} bilder/sek</span>
             </label>
           </div>
+
+          {v.lag === 'bakgrunn' && (
+            <div style={{ ...glass, borderRadius: 16, padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <Gruppe tittel="Start med en ferdig bakgrunn (du kan tegne videre på den)">
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(96px, 1fr))', gap: 8 }}>
+                  {malBilder.map((m) => (
+                    <button key={m.id} onClick={() => endre({ bakgrunn: m.bilde })} style={{ all: 'unset', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 4, fontSize: '.8rem', fontWeight: 600, textAlign: 'center' }}>
+                      <img src={m.bilde} alt="" style={{ width: '100%', aspectRatio: '4 / 3', borderRadius: 8, border: '1px solid var(--color-glass-kant)' }} />
+                      {m.navn}
+                    </button>
+                  ))}
+                </div>
+              </Gruppe>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <button style={knapp} onClick={() => bakgrunnFil.current?.click()}>
+                  Bruk eget bilde …
+                </button>
+                <button style={knapp} onClick={() => endre({ bakgrunn: '' })} disabled={!bakgrunn}>
+                  Hvit bakgrunn
+                </button>
+                <input ref={bakgrunnFil} type="file" accept="image/*" hidden onChange={(e) => { velgBakgrunnsbilde(e.target.files?.[0]); e.target.value = '' }} />
+              </div>
+            </div>
+          )}
 
           {melding && (
             <p role="status" style={{ margin: 0, padding: '10px 14px', borderRadius: 12, background: 'rgba(124,196,255,.14)', fontSize: '.92rem' }}>
@@ -386,89 +569,36 @@ export default function Animasjon() {
         </div>
       </div>
 
-      {/* Tidslinje */}
-      <section aria-label="Rammer" style={{ ...glass, borderRadius: 20, padding: 14, display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-          <span style={{ ...etikett, marginRight: 'auto' }}>
-            Ramme {aktiv + 1} av {rammer.length}
-          </span>
-          <button style={knapp} onClick={() => nyRamme(false)}>
-            + Ny ramme
-          </button>
-          <button style={knapp} onClick={() => nyRamme(true)} title="Lag en kopi og endre litt: det er slik man animerer">
-            ⧉ Kopier ramme
-          </button>
-          <button style={knapp} onClick={() => rammeHandling(flytt(rammer, aktiv, -1))} disabled={aktiv === 0} aria-label="Flytt rammen til venstre">
-            ◀
-          </button>
-          <button style={knapp} onClick={() => rammeHandling(flytt(rammer, aktiv, 1))} disabled={aktiv === rammer.length - 1} aria-label="Flytt rammen til høyre">
-            ▶
-          </button>
-          <button style={{ ...knapp, color: '#ffb4a8' }} onClick={() => rammeHandling(slett(rammer, aktiv))}>
-            Slett ramme
-          </button>
-        </div>
-        <div style={{ display: 'flex', gap: 10, overflowX: 'auto', paddingBottom: 6 }}>
-          {rammer.map((r, i) => (
-            <button
-              key={i}
-              onClick={() => {
-                setSpiller(false)
-                setAktiv(i)
-              }}
-              aria-label={`Ramme ${i + 1}`}
-              aria-current={i === aktiv}
-              style={{ all: 'unset', cursor: 'pointer', flex: 'none', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}
-            >
-              <span style={{ width: 96, height: 72, borderRadius: 8, background: '#fff', overflow: 'hidden', outline: i === aktiv ? '3px solid var(--color-fokus)' : spiller && i === spillIndeks ? '3px solid var(--color-dev)' : '1px solid var(--color-glass-kant)', outlineOffset: i === aktiv ? 2 : 0 }}>
-                {r && <img src={r} alt="" style={{ width: '100%', height: '100%', display: 'block' }} />}
-              </span>
-              <span style={{ fontSize: '.75rem', color: 'var(--color-dempet)', fontVariantNumeric: 'tabular-nums' }}>{i + 1}</span>
-            </button>
-          ))}
-          <button onClick={() => nyRamme(false)} aria-label="Legg til ramme" style={{ all: 'unset', cursor: 'pointer', flex: 'none', width: 96, height: 72, borderRadius: 8, border: '2px dashed var(--color-glass-kant)', display: 'grid', placeItems: 'center', fontSize: '1.6rem', color: 'var(--color-dempet)' }}>
-            +
+      <Tidslinje
+        rammer={rammer}
+        bakgrunn={bakgrunn}
+        aktiv={aktiv}
+        spillIndeks={spillIndeks}
+        onVelg={(i) => {
+          setSpiller(false)
+          setAktiv(i)
+          sett({ lag: 'ramme' })
+        }}
+        onNy={() => nyRamme(false)}
+        onKopier={() => nyRamme(true)}
+        onFlytt={(steg) => rammeHandling(flytt(rammer, aktiv, steg))}
+        onSlett={() => rammeHandling(slett(rammer, aktiv, tomRamme()))}
+        onHold={(hold) => endre({ rammer: rammer.map((r, i) => (i === aktiv ? { ...r, hold: klamHold(hold) } : r)) })}
+        onSnu={() => endre({ rammer: snu(rammer) }, rammer.length - 1 - aktiv)}
+      />
+      <p style={{ margin: 0, fontSize: '.82rem', color: 'var(--color-svak)' }}>
+        Tips: tegn bakgrunnen én gang, og figuren i rammene. Trykk «Kopier ramme» og flytt figuren litt, gjenta, og trykk «Spill av». Tastatur: B pensel, E viskelær, S spray, G fyll, L linje,
+        R rektangel, O ellipse, T stempel, I pipette, V flytt, ←/→ bytter ramme, mellomrom spiller av. Animasjonen lagres bare på denne enheten.
+      </p>
+
+      {kino && (
+        <div role="dialog" aria-modal="true" aria-label="Kino" onClick={() => setKino(false)} style={{ position: 'fixed', inset: 0, zIndex: 50, background: '#000', display: 'grid', placeItems: 'center', padding: 16 }}>
+          <div style={{ position: 'relative', width: `min(100%, calc((100vh - 100px) * ${B / H}))`, aspectRatio: `${B} / ${H}`, background: '#fff', borderRadius: 8, overflow: 'hidden' }}>{scene(spillIndeks)}</div>
+          <button style={{ ...knapp, position: 'fixed', top: 16, right: 16 }} onClick={() => setKino(false)}>
+            Lukk (Esc)
           </button>
         </div>
-        <p style={{ margin: 0, fontSize: '.82rem', color: 'var(--color-svak)' }}>
-          Tips: tegn første bilde, trykk «Kopier ramme» og flytt figuren litt. Gjenta, og trykk «Spill av». Piltastene bytter ramme, mellomrom spiller av.
-          Animasjonen lagres bare på denne enheten.
-        </p>
-      </section>
+      )}
     </VerktoySide>
-  )
-}
-
-function valgStil(aktiv: boolean): CSSProperties {
-  return {
-    all: 'unset',
-    cursor: 'pointer',
-    height: 44,
-    minWidth: 44,
-    borderRadius: 12,
-    display: 'grid',
-    placeItems: 'center',
-    background: aktiv ? 'var(--color-tekst)' : 'var(--color-glass)',
-    color: aktiv ? 'var(--color-bakgrunn)' : 'var(--color-tekst)',
-    border: '1px solid var(--color-glass-kant)',
-  }
-}
-
-function Valg({ aktiv, onKlikk, navn, children }: { aktiv: boolean; onKlikk: () => void; navn: string; children: ReactNode }) {
-  return (
-    <button aria-pressed={aktiv} aria-label={navn} title={navn} onClick={onKlikk} style={{ ...valgStil(aktiv), flex: 1 }}>
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        {children}
-      </svg>
-    </button>
-  )
-}
-
-function Gruppe({ tittel, children }: { tittel: string; children: ReactNode }) {
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-      <span style={etikett}>{tittel}</span>
-      {children}
-    </div>
   )
 }
