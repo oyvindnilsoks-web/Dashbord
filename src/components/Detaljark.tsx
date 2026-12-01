@@ -17,7 +17,15 @@ const knapp: CSSProperties = {
 }
 const primar: CSSProperties = { ...knapp, background: 'var(--color-tekst)', color: 'var(--color-bakgrunn)' }
 
-export default function Detaljark({ app, onLukk }: { app: TavlaApp; onLukk: () => void }) {
+/** Valg for hjemskjermen (dokk og skjuling). Vises bare når de er sendt inn. */
+export interface Hjemvalg {
+  iDokk: boolean
+  dokkFull: boolean
+  onDokk: () => void
+  onSkjul: () => void
+}
+
+export default function Detaljark({ app, onLukk, hjem }: { app: TavlaApp; onLukk: () => void; hjem?: Hjemvalg }) {
   const [visQr, setVisQr] = useState(false)
   const [kopiert, setKopiert] = useState(false)
   const lukkRef = useRef<HTMLButtonElement>(null)
@@ -176,6 +184,21 @@ export default function Detaljark({ app, onLukk }: { app: TavlaApp; onLukk: () =
             <a href={`#om/${app.id}`} onClick={onLukk} style={{ ...knapp, alignSelf: 'flex-start', display: 'inline-flex', gap: 8, alignItems: 'center' }}>
               Les mer: slik bruker du {app.navn} i timen →
             </a>
+          )}
+          {hjem && (
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <button
+                style={{ ...knapp, fontSize: '.85rem', padding: '8px 12px', opacity: !hjem.iDokk && hjem.dokkFull ? 0.5 : 1 }}
+                disabled={!hjem.iDokk && hjem.dokkFull}
+                title={!hjem.iDokk && hjem.dokkFull ? 'Dokken er full' : undefined}
+                onClick={hjem.onDokk}
+              >
+                {hjem.iDokk ? 'Fjern fra dokken' : 'Fest i dokken'}
+              </button>
+              <button style={{ ...knapp, fontSize: '.85rem', padding: '8px 12px' }} onClick={() => { hjem.onSkjul(); onLukk() }}>
+                Skjul fra hjemskjermen
+              </button>
+            </div>
           )}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
             {app.repo ? (

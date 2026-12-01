@@ -56,3 +56,10 @@ button { font: inherit; color: inherit; }
 }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Redigeringsmodus på hjemskjermen: ikonene vrikker litt, som på et nettbrett. */
+@keyframes vrikk { from { transform: rotate(-1.6deg); } to { transform: rotate(1.6deg); } }
+.vrikk > span > .app-ikon { animation: vrikk .14s ease-in-out infinite alternate; }
+.vrikk:nth-child(2n) > span > .app-ikon { animation-delay: -.07s; }
+.app-knapp.vrikk:hover .app-ikon { transform: none; }
+@media (prefers-reduced-motion: reduce) { .vrikk > span > .app-ikon { animation: none; } }
