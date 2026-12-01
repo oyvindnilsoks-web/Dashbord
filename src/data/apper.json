@@ -511,7 +511,7 @@
   {
     "id": "julehighscore",
     "navn": "Julehighscore Cork7",
-    "kort": "Felles live highscore-tavle for julekonkurransen i Cork7 på 7. trinn: topp 10, «Kan du slå den voksne?» og plakat som kan lamineres. Rekorden må vises til en voksen.",
+    "kort": "Felles live highscore-tavle for julekonkurransen i Cork7 på 7. trinn: topp 10, «Kan du slå den voksne?» og plakat som kan lamineres. Rekorden vises til en voksen, på skjermen eller som skjermbilde.",
     "fag": [
       "kroppsøving",
       "alle fag"
@@ -532,12 +532,12 @@
     ],
     "repo": "oyvindnilsoks-web/dashbord",
     "lesMer": {
-      "ingress": "Juleinspirert highscore-tavle for Cork7-konkurransen på 7. trinn. Lista er felles: det en voksen registrerer (også fra mobilen), vises på alle skjermer i løpet av noen sekunder. Regelen er tydelig: highscoren må vises på skjermen til en voksen før den føres opp.",
+      "ingress": "Juleinspirert highscore-tavle for Cork7-konkurransen på 7. trinn. Lista er felles: det en voksen registrerer (også fra mobilen), vises på alle skjermer i løpet av noen sekunder. Regelen: highscoren må vises til en voksen før den føres opp, direkte på skjermen eller som skjermbilde (også hjemmefra).",
       "bruk": [
         "Åpne siden på klasseromsskjermen (gjerne i fullskjerm, F11). Den oppdaterer seg selv.",
         "En voksen trykker «Redigeringsmodus» og skriver PIN-koden (1224 til du bytter den under «Konkurranseinfo & PIN»). Det går fint fra mobilen.",
         "Legg inn den voksnes rekord, løype/modus og frist.",
-        "Når en elev viser en poengsum på skjermen, kryss av for at du har sett den og registrer den. Ny 1. plass eller slått voksen-rekord gir konfetti og fanfare på alle skjermer.",
+        "Når en elev viser en poengsum på skjermen eller som skjermbilde, kryss av for at du har sett den og registrer den. Ny 1. plass eller slått voksen-rekord gir konfetti og fanfare på alle skjermer.",
         "Skriv ut plakaten (A4) og laminer den hvis dere også vil ha tavla på veggen."
       ],
       "tips": [
