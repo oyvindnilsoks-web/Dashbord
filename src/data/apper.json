@@ -49,8 +49,8 @@
   },
   {
     "id": "impostor",
-    "navn": "The Impostor",
-    "kort": "Live impostor-spill på enkel engelsk. Elevene scanner QR for å bli med, læreren styrer avstemmingene.",
+    "navn": "Forræder",
+    "kort": "Live sosialt deduksjonsspill på enkel engelsk: finn forræderne (impostorene) før det er for sent. Elevene scanner QR, læreren styrer natt og avstemminger.",
     "fag": [
       "engelsk"
     ],
@@ -61,6 +61,10 @@
       {
         "navn": "Start spill (/host)",
         "url": "https://imposter-game-klassen.netlify.app/host"
+      },
+      {
+        "navn": "Lærerveiledning",
+        "url": "https://github.com/oyvindnilsoks-web/Imposter-game#readme"
       }
     ],
     "ikon": "/ikoner/impostor.webp",
@@ -71,7 +75,7 @@
     "repo": "oyvindnilsoks-web/imposter-game",
     "kortlenke": "https://bit.ly/3XgxWia",
     "lesMer": {
-      "ingress": "Et live impostor-spill på enkel engelsk. Elevene blir med via QR-kode, og du styrer rundene og avstemmingene fra tavla.",
+      "ingress": "Forræder er et live deduksjonsspill på enkel engelsk. Elevene blir med via QR-kode, får en hemmelig rolle (crew eller impostor), og diskuterer og stemmer på engelsk. Du styrer rundene fra tavla.",
       "bruk": [
         "Åpne lærervisningen (/host) og trykk «Create new game». QR-kode og spillkode vises.",
         "Elevene scanner koden, skriver navnet sitt og havner i lobbyen.",
