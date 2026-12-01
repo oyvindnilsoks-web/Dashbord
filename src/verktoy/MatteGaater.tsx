@@ -1,11 +1,10 @@
-// Visning av gåtene som ikke er rene brett: fyrstikkgåter, kodeknekker og vektgåter, pluss ledetrådene og svar-tabellen i logikkgitter.
+// Visning av gåtene som ikke er rene brett: fyrstikkgåter og kodeknekker, pluss ledetrådene og svar-tabellen i logikkgitter.
 import type { CSSProperties } from 'react'
 import { somTekstliste, type Svarverdi } from '../features/aktivitetshefte/tilstand'
-import { PAL } from '../features/mattehefte/farger'
 import { logikkTabell, regnestykkeTekst, SEGMENTER, OPSEGMENTER } from '../features/mattehefte/gaater'
 import type { Oppg } from '../features/mattehefte/typer'
 import { FasitTekst, inndata, Merke, rettStil } from './HefteGrunn'
-import { FONT, Papir } from './MatteFigurer'
+import { Papir } from './MatteFigurer'
 
 type G<T extends Oppg['type']> = Extract<Oppg, { type: T }>
 
@@ -154,73 +153,6 @@ export function Kodeknekker({ o, sv, sett, r, vis, fasit }: Props<G<'code'>>) {
         <Merke riktig={r[0]} vis={vis} />
         {fasit && <FasitTekst>{o.a}</FasitTekst>}
       </label>
-    </div>
-  )
-}
-
-// ---------- Vektgåter
-
-const FIGUR_FARGE: Record<string, string> = { sirkel: PAL.petrol, firkant: PAL.korall, trekant: PAL.sennep }
-
-export function Figur({ navn, str = 24 }: { navn: string; str?: number }) {
-  const f = FIGUR_FARGE[navn] ?? PAL.blekk
-  return (
-    <svg aria-hidden width={str} height={str} viewBox="0 0 24 24" style={{ display: 'block', flex: 'none' }}>
-      {navn === 'sirkel' && <circle cx="12" cy="12" r="10" fill={f} stroke="#fff" strokeWidth="1.5" />}
-      {navn === 'firkant' && <rect x="3" y="3" width="18" height="18" rx="2" fill={f} stroke="#fff" strokeWidth="1.5" />}
-      {navn === 'trekant' && <polygon points="12,2.5 22,21 2,21" fill={f} stroke="#fff" strokeWidth="1.5" strokeLinejoin="round" />}
-    </svg>
-  )
-}
-
-function Figurrad({ shapes, terms, slutt }: { shapes: string[]; terms: number[]; slutt: React.ReactNode }) {
-  const deler = terms.flatMap((t, i) => Array.from({ length: t }, () => shapes[i]))
-  const beskrivelse = terms.map((t, i) => (t ? `${t} ${shapes[i]}` : '')).filter(Boolean).join(' pluss ')
-  return (
-    <div role="group" aria-label={beskrivelse} style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-      {deler.map((f, k) => (
-        <span key={k} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-          {k > 0 && <span aria-hidden style={{ color: PAL.dempet, fontWeight: 700 }}>+</span>}
-          <Figur navn={f} />
-        </span>
-      ))}
-      <span style={{ marginLeft: 6, display: 'inline-flex', alignItems: 'center', gap: 8, fontWeight: 700 }}>= {slutt}</span>
-    </div>
-  )
-}
-
-export function Vektgate({ o, sv, sett, r, vis, fasit }: Props<G<'weights'>>) {
-  const s = somTekstliste(sv, 1)[0]
-  return (
-    <div style={kol}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '12px 14px', background: '#fff', color: PAL.blekk, borderRadius: 14, font: `600 1.05rem/1.3 ${FONT}` }}>
-        {o.eqs.map((e, i) => (
-          <Figurrad key={i} shapes={o.shapes} terms={e.terms} slutt={e.total} />
-        ))}
-        <Figurrad
-          shapes={o.shapes}
-          terms={o.q}
-          slutt={
-            <>
-              <input
-                value={s}
-                onChange={(e) => sett([e.target.value])}
-                inputMode="numeric"
-                autoComplete="off"
-                aria-label="Svar: hvor mye veier figurene i spørsmålet?"
-                aria-invalid={vis && r[0] === false ? true : undefined}
-                style={{ ...inndata, color: PAL.blekk, background: '#fff', border: `2px solid ${PAL.petrol}`, width: 96, ...rettStil(r[0], vis) }}
-              />
-              <Merke riktig={r[0]} vis={vis} />
-            </>
-          }
-        />
-      </div>
-      {fasit && (
-        <FasitTekst>
-          {o.shapes.map((f, i) => `${f} = ${o.sol[i]}`).join(', ')}. Svar: {o.a}
-        </FasitTekst>
-      )}
     </div>
   )
 }

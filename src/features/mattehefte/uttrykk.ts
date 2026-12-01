@@ -222,26 +222,9 @@ export function rettLigning(svar: string, riktigX: Brok): boolean {
   return test(riktigX) === true && test(plussB(riktigX, brok(1))) === false && test(minusB(riktigX, brok(1))) === false
 }
 
-/** Heltall i området der ulikheten er sann. Null hvis ulikheten ikke kan tolkes. */
-export function losningerAvUlikhet(svar: string, fra: number, til: number): number[] | null {
-  const d = delVedTegn(medX(svar))
-  if (!d || d.op === '=') return null
-  const a0 = tolk(d.v, brok(0))
-  const b0 = tolk(d.h, brok(0))
-  if (!(a0.harX || b0.harX)) return null
-  const ut: number[] = []
-  for (let x = fra; x <= til; x++) {
-    const a = tolk(d.v, brok(x))
-    const b = tolk(d.h, brok(x))
-    if (!a.verdi || !b.verdi) return null
-    if (holder(a.verdi, d.op, b.verdi)) ut.push(x)
-  }
-  return ut
-}
-
 export const likeMengder = (a: readonly number[], b: readonly number[]) => a.length === b.length && [...a].sort((x, y) => x - y).every((v, i) => v === [...b].sort((x, y) => x - y)[i])
 
-// ---------- Parenteser og «Nå målet»
+// ---------- Parenteser
 
 /** «Sett inn ett par parenteser»: ett par, samme tall og tegn som uttrykket i boka, og riktig verdi. */
 export function rettParentes(svar: string, vanlig: string, mal: string): boolean {
@@ -254,14 +237,4 @@ export function rettParentes(svar: string, vanlig: string, mal: string): boolean
   if (tegn(sRen) !== tegn(pRen)) return false
   if (s.tall.join() !== p.tall.join()) return false
   return likB(s.verdi, fraJson(mal))
-}
-
-/** «Nå målet»: alle fire tall brukt nøyaktig én gang, bare + − · : og parenteser, og riktig verdi. */
-export function rettMal(svar: string, tall: readonly number[], mal: number): boolean {
-  const ren = rensUttrykk(svar)
-  if (/[^\d+\-*/()]/.test(ren)) return false
-  const s = tolk(ren)
-  if (!s.verdi) return false
-  if ([...s.tall].join() !== [...tall].sort((a, b) => a - b).join()) return false
-  return likB(s.verdi, brok(mal))
 }

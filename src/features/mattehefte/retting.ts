@@ -6,8 +6,11 @@ import { somTallliste, somTekstliste, somValgliste, type Svarverdi } from '../ak
 import { brokerIHtml, htmlTilTekst, vis } from './notasjon'
 import { gaateFasitHtml, regnestykkeTekst, rettFyrstikk, rettKode } from './gaater'
 import { lagBrett, rettFelter, erBrett } from './rutenett'
-import { fraJson, lesTall, rettTall, sammenlign, visTall } from './tall'
-import { losningerAvUlikhet, likeMengder, regn, rettLigning, rettMal, rettParentes } from './uttrykk'
+import { arithFasit, multableFelt } from './hjernetrim'
+import { fasitVei, lesVei, rettVei, sirkelVei } from './labyrint'
+import { antallCeller, fasitFarge, fasitStykker, rettFargeCelle, rettLinjer, rettPrikker, skrivStykker } from './tegning'
+import { fraJson, rettTall, sammenlign, visTall } from './tall'
+import { likeMengder, regn, rettLigning, rettParentes } from './uttrykk'
 import type { Oppg } from './typer'
 
 export type Oppgave = Exclude<Oppg, { type: 'info' }>
@@ -16,31 +19,16 @@ export const BOKSTAVER = 'ABCDEFGHIJKL'
 export const ORDEN = ['<', '=', '>'] as const
 
 /** Er oppgaven lukket (kan rettes av appen)? Åpne oppgaver krysses av som «Gjort». */
-const RETTES = new Set(['calc', 'word', 'tf', 'mc', 'match', 'table', 'equation', 'eqword', 'ineq', 'ineqword', 'stat', 'numline_read', 'numline_mark', 'compare', 'order', 'parens', 'target', 'open', 'program', 'riddle', 'matchsticks', 'code', 'weights'])
+const RETTES = new Set(['calc', 'word', 'tf', 'mc', 'equation', 'eqword', 'ineq', 'numline_read', 'numline_mark', 'compare', 'order', 'parens', 'matchsticks', 'code', 'arith', 'multable', 'maze_sq', 'maze_math', 'dots', 'mirror', 'gridcopy', 'colorcode', 'finddiff', 'shapecount', 'oddone'])
+
+/** Oppgaver der fasiten er en tegning (vises i oppgaven med «Vis fasit» og i lærervisningen), ikke bare tekst. Sirkellabyrinten er «Gjør på papir» med fasit. */
+const VISUELLE = new Set(['multable', 'maze_sq', 'maze_math', 'maze_circle', 'dots', 'mirror', 'gridcopy', 'colorcode', 'finddiff'])
+export const harTegnetFasit = (o: Oppgave) => VISUELLE.has(o.type)
 
 export function erLukket(o: Oppgave): boolean {
   // Nye gåtetyper uten bygger eller retting vises som «Gjør på papir» og krysses av som «Gjort».
   if (!RETTES.has(o.type) && !erBrett(o)) return false
-  // Tabell uten utregnede svar (f.eks. terningkast) fylles ut med egne data.
-  if (o.type === 'table') return o.rows.flat().some((c) => 'b' in c)
-  if (o.type === 'open') return o.figure?.kind === 'bar' && !!o.figure.empty
-  return true
-}
-
-// ---------- Program: utskrift
-
-/** Utskrift fra program: tall sammenlignes som tall, alt annet som tekst uten store/små bokstaver. */
-export function rettUtskrift(svar: string, fasit: string): boolean {
-  const s = svar.trim()
-  if (!s) return false
-  if (/^[-−+]?[\d\s.,]+$/.test(fasit)) return rettTall(s, fasit).riktig
-  return s.toLowerCase().replace(/\s+/g, ' ') === fasit.toLowerCase()
-}
-
-/** Tabellcelle: tall rettes som tall (i riktig form), annet (ja/nei) som tekst. */
-export function rettCelle(svar: string, fasit: string): boolean {
-  if (lesTall(fasit)) return rettTall(svar, fasit, { strengForm: true }).riktig
-  return svar.trim().toLowerCase() === fasit.trim().toLowerCase()
+  return o.type !== 'open'
 }
 
 /** «5, 6, 7» eller «5 6 7» til tall. Null hvis noe ikke er et helt tall. */
@@ -64,32 +52,35 @@ export function antallFelter(o: Oppgave): number {
     case 'tf':
     case 'mc':
     case 'equation':
-    case 'riddle':
     case 'numline_read':
     case 'numline_mark':
     case 'compare':
     case 'order':
     case 'parens':
-    case 'target':
     case 'ineq':
-    case 'match':
-      return o.type === 'match' ? o.pairs.length : o.items.length
-    case 'stat':
-      return o.items.length * o.ask.length
+      return o.items.length
     case 'eqword':
-    case 'ineqword':
       return o.items.length * 2
-    case 'program':
-      return o.items.reduce((a, it) => a + it.out.length, 0)
     case 'matchsticks':
       return o.items.length
     case 'code':
-    case 'weights':
+    case 'maze_sq':
+    case 'maze_math':
+    case 'dots':
+    case 'mirror':
+    case 'gridcopy':
       return 1
-    case 'table':
-      return o.rows.flat().filter((c) => 'b' in c).length
-    case 'open':
-      return erLukket(o) ? (o.figure as { cats: string[] }).cats.length : 0
+    case 'arith':
+      return arithFasit(o).length
+    case 'multable':
+      return multableFelt(o).length
+    case 'colorcode':
+      return antallCeller(o)
+    case 'finddiff':
+      return o.diffs.length
+    case 'shapecount':
+    case 'oddone':
+      return o.items.length
     default:
       return erBrett(o) ? lagBrett(o).antallFelt : 0
   }
@@ -114,28 +105,38 @@ export function rett(o: Oppgave, sv: Svarverdi | undefined): boolean[] {
       const s = somTekstliste(sv, o.items.length)
       return o.items.map((it, i) => rettFyrstikk(s[i], it.a))
     }
+    case 'arith': {
+      const f = arithFasit(o)
+      const s = somTekstliste(sv, f.length)
+      return f.map((a, i) => rettTall(s[i], a).riktig)
+    }
+    case 'multable': {
+      const f = multableFelt(o)
+      const s = somTekstliste(sv, f.length)
+      return f.map((x, i) => rettTall(s[i], String(x.fasit)).riktig)
+    }
+    case 'maze_sq':
+    case 'maze_math':
+      return [rettVei(o, lesVei(somTekstliste(sv, 1)[0]))]
+    case 'dots':
+      return [rettPrikker(o, somTekstliste(sv, 1)[0])]
+    case 'mirror':
+    case 'gridcopy':
+      return [rettLinjer(o, somTekstliste(sv, 1)[0]).riktig]
+    case 'colorcode': {
+      const s = somTekstliste(sv, antallCeller(o))
+      const kol = o.pic[0].length
+      return s.map((v, i) => rettFargeCelle(o, Math.floor(i / kol), i % kol, v))
+    }
+    case 'finddiff':
+      return somTekstliste(sv, o.diffs.length).map((v) => v === '1')
+    case 'shapecount':
+    case 'oddone': {
+      const s = somTekstliste(sv, o.items.length)
+      return o.items.map((it, i) => rettTall(s[i], String('ans' in it ? it.ans : it.a)).riktig)
+    }
     case 'code':
       return [rettKode(somTekstliste(sv, 1)[0], o.a)]
-    case 'weights':
-      return [rettTall(somTekstliste(sv, 1)[0], String(o.a)).riktig]
-    case 'riddle': {
-      const s = somTekstliste(sv, o.items.length)
-      return o.items.map((it, i) => it.sol.some((x) => rettTall(s[i], String(x)).riktig))
-    }
-    case 'stat': {
-      const s = somTekstliste(sv, o.items.length * o.ask.length)
-      return o.items.flatMap((it, i) => o.ask.map((k, j) => rettTall(s[i * o.ask.length + j], it.a[k]).riktig))
-    }
-    case 'table': {
-      const celler = o.rows.flat().filter((c): c is Extract<typeof c, { b: true }> => 'b' in c)
-      const s = somTekstliste(sv, celler.length)
-      return celler.map((c, i) => rettCelle(s[i], c.a))
-    }
-    case 'program': {
-      const ut = o.items.flatMap((it) => it.out)
-      const s = somTekstliste(sv, ut.length)
-      return ut.map((f, i) => rettUtskrift(s[i], f))
-    }
     case 'mc': {
       const s = somTallliste(sv, o.items.length)
       return o.items.map((it, i) => s[i] === it.k)
@@ -144,10 +145,6 @@ export function rett(o: Oppgave, sv: Svarverdi | undefined): boolean[] {
     case 'compare': {
       const s = somValgliste(sv, o.items.length)
       return o.items.map((it, i) => s[i] === it.a)
-    }
-    case 'match': {
-      const s = somValgliste(sv, o.pairs.length)
-      return o.a.map((a, i) => s[i] === a)
     }
     case 'order': {
       const s = somTekstliste(sv, o.items.length)
@@ -164,20 +161,9 @@ export function rett(o: Oppgave, sv: Svarverdi | undefined): boolean[] {
       const s = somTekstliste(sv, o.items.length)
       return o.items.map((it, i) => rettParentes(s[i], it.plain, it.target))
     }
-    case 'target': {
-      const s = somTekstliste(sv, o.items.length)
-      return o.items.map((it, i) => rettMal(s[i], it.nums, it.target))
-    }
     case 'eqword': {
       const s = somTekstliste(sv, o.items.length * 2)
       return o.items.flatMap((it, i) => [rettLigning(s[2 * i], fraJson(it.v)), rettTall(s[2 * i + 1], it.a).riktig])
-    }
-    case 'ineqword': {
-      const s = somTekstliste(sv, o.items.length * 2)
-      return o.items.flatMap((it, i) => {
-        const l = losningerAvUlikhet(s[2 * i], it.dom[0], it.dom[1])
-        return [!!l && likeMengder(l, it.sol), rettTall(s[2 * i + 1], String(it.best)).riktig]
-      })
     }
     case 'ineq': {
       const s = somTekstliste(sv, o.items.length)
@@ -192,12 +178,6 @@ export function rett(o: Oppgave, sv: Svarverdi | undefined): boolean[] {
     case 'numline_mark': {
       const s = somTekstliste(sv, o.items.length)
       return o.items.map((it, i) => s[i] !== '' && s[i] === String(Number(fraJson(it.v).t / fraJson(it.v).n)))
-    }
-    case 'open': {
-      if (!erLukket(o)) return []
-      const f = o.figure as { vals: number[] }
-      const s = somTekstliste(sv, f.vals.length)
-      return f.vals.map((v, i) => rettTall(s[i], String(v)).riktig)
     }
     default: {
       if (erBrett(o)) {
@@ -217,41 +197,45 @@ export function fasitSvar(o: Oppgave): Svarverdi {
     case 'word':
     case 'equation':
     case 'numline_read':
-    case 'riddle':
-      return o.items.map((it) => ('sol' in it ? it.a : it.a))
-    case 'stat':
-      return o.items.flatMap((it) => o.ask.map((k) => it.a[k]))
-    case 'table':
-      return o.rows.flat().filter((c): c is Extract<typeof c, { b: true }> => 'b' in c).map((c) => c.a)
-    case 'program':
-      return o.items.flatMap((it) => it.out)
+      return o.items.map((it) => it.a)
     case 'matchsticks':
       return o.items.map((it) => regnestykkeTekst(it.a))
     case 'code':
-    case 'weights':
       return [String(o.a)]
+    case 'arith':
+      return arithFasit(o)
+    case 'multable':
+      return multableFelt(o).map((x) => String(x.fasit))
+    case 'maze_sq':
+    case 'maze_math':
+      return [fasitVei(o)]
+    case 'dots':
+      return [String(o.vals.length)]
+    case 'mirror':
+    case 'gridcopy':
+      return [skrivStykker(fasitStykker(o))]
+    case 'colorcode':
+      return o.pic.flatMap((rad, r) => [...rad].map((_, c) => fasitFarge(o, r, c)))
+    case 'finddiff':
+      return o.diffs.map(() => '1')
+    case 'shapecount':
+    case 'oddone':
+      return o.items.map((it) => String('ans' in it ? it.ans : it.a))
     case 'mc':
       return o.items.map((it) => it.k)
     case 'tf':
     case 'compare':
       return o.items.map((it) => it.a)
-    case 'match':
-      return o.a
     case 'order':
       return o.items.map((it) => it.a.map((x) => it.es.indexOf(x)).join(','))
     case 'parens':
-    case 'target':
       return o.items.map((it) => it.e)
     case 'eqword':
       return o.items.flatMap((it) => [`${it.lhs} = ${it.rhs}`, it.a])
-    case 'ineqword':
-      return o.items.flatMap((it) => [`${it.lhs} ${it.op} ${it.rhs}`, String(it.best)])
     case 'ineq':
       return o.items.map((it) => (o.mode === 'list' ? it.sol.join(', ') : lagLinjesvar(Number(fraJson(it.b).t / fraJson(it.b).n), it.incl, it.right)))
     case 'numline_mark':
       return o.items.map((it) => String(Number(fraJson(it.v).t / fraJson(it.v).n)))
-    case 'open':
-      return erLukket(o) ? (o.figure as { vals: number[] }).vals.map(String) : ''
     default:
       return erBrett(o) ? lagBrett(o).rader.flat().map((c) => (c.svart || c.gitt ? '' : c.sol!)) : ''
   }
@@ -275,26 +259,12 @@ export function fasitHtml(o: Oppgave): string {
       return o.items.map((x, i) => `<b>${L(i)})</b> ${'a' in x ? x.a.replace(/</g, '&lt;').replace(/>/g, '&gt;') : ''}`).join(' &nbsp;·&nbsp; ')
     case 'mc':
       return o.items.map((x, i) => `<b>${i + 1})</b> ${x.a}`).join(' &nbsp;·&nbsp; ')
-    case 'match':
-      return o.a.map((a, i) => `<b>${i + 1}</b> → ${a}`).join(' &nbsp;·&nbsp; ')
-    case 'table':
-      return o.rows
-        .map((r, ri) => {
-          const bl = r.filter((c): c is Extract<typeof c, { b: true }> => 'b' in c).map((c) => medBrok(c.a))
-          return bl.length ? `<b>Rad ${ri + 1}:</b> ${bl.join(', ')}` : ''
-        })
-        .filter(Boolean)
-        .join('<br>')
     case 'eqword':
       return o.items.map((x, i) => `<b>${L(i)})</b> ${vis(x.lhs, true)} = ${vis(x.rhs, true)}; ${medBrok(x.a)}`).join('<br>')
     case 'ineq':
       return o.mode === 'list'
         ? o.items.map((x, i) => `<b>${L(i)})</b> ${x.sol.join(', ') || 'ingen'}`).join(' &nbsp;·&nbsp; ')
         : o.items.map((x, i) => `<b>${L(i)})</b> ${x.incl ? 'fylt' : 'åpen'} sirkel i ${visTall(fraJson(x.b))}, strek mot ${x.right ? 'høyre' : 'venstre'}`).join('<br>')
-    case 'ineqword':
-      return o.items.map((x, i) => `<b>${L(i)})</b> ${x.a}`).join('<br>')
-    case 'stat':
-      return o.items.map((x, i) => `<b>${L(i)})</b> ${Object.entries(x.a).map(([k, v]) => `${k} ${medBrok(v)}`).join(', ')}`).join('<br>')
     case 'numline_read':
       return o.items.map((x) => `<b>${x.bokstav}</b> = ${x.a}`).join(' &nbsp;·&nbsp; ')
     case 'numline_mark':
@@ -303,12 +273,31 @@ export function fasitHtml(o: Oppgave): string {
       return o.items.map((x, i) => `<b>${L(i)})</b> ${x.a.map((e) => vis(e)).join(o.dirn === 'asc' ? ' &lt; ' : ' &gt; ')}`).join('<br>')
     case 'parens':
       return o.items.map((x, i) => `<b>${L(i)})</b> ${vis(x.e)}`).join(' &nbsp;·&nbsp; ')
-    case 'target':
-      return o.items.map((x, i) => `<b>${L(i)})</b> ${vis(x.e)} (ett forslag)`).join(' &nbsp;·&nbsp; ')
-    case 'riddle':
-      return o.items.map((x, i) => `<b>${L(i)})</b> ${x.a}`).join(' &nbsp;·&nbsp; ')
-    case 'program':
-      return o.items.map((x, i) => `<b>${L(i)})</b> ${x.out.length ? x.out.join(', ') : '(ingen utskrift)'}${x.note ? ` <small>${x.note}</small>` : ''}`).join('<br>')
+    case 'arith':
+      return o.mode === 'div'
+        ? o.items.map((x, i) => `<b>${L(i)})</b> ${x.q}${o.rest ? ` rest ${x.r}` : ''}`).join(' &nbsp;·&nbsp; ')
+        : o.items.map((x, i) => `<b>${L(i)})</b> ${x.v}`).join(' &nbsp;·&nbsp; ')
+    case 'multable':
+      return `<table style="border-collapse:collapse"><tr><th style="padding:2px 8px">·</th>${o.cols.map((c) => `<th style="padding:2px 8px">${c}</th>`).join('')}</tr>${o.rows
+        .map((r, i) => `<tr><th style="padding:2px 8px">${r}</th>${o.cols.map((c, j) => `<td style="padding:2px 8px;text-align:right${o.given.some((g) => g[0] === i && g[1] === j) ? '' : ';font-weight:700'}">${r * c}</td>`).join('')}</tr>`)
+        .join('')}</table>`
+    case 'finddiff':
+      return o.a
+    case 'shapecount':
+      return o.items.map((x, i) => `<b>${L(i)})</b> ${x.ans}`).join(' &nbsp;·&nbsp; ')
+    case 'oddone':
+      return o.items.map((x, i) => `<b>${L(i)})</b> ${x.a} <small>(${x.regel})</small>`).join(' &nbsp;·&nbsp; ')
+    case 'maze_sq':
+    case 'maze_math':
+    case 'maze_circle':
+      return `Veien er ${o.type === 'maze_circle' ? sirkelVei(o).length : o.path.length} ruter lang (tegnet i fasitfiguren).`
+    case 'dots':
+      return `Prikkene kobles i rekkefølge fra ${o.vals[0]} til ${o.vals[o.vals.length - 1]}${o.strokes.length > 1 ? ` (${o.strokes.length} streker)` : ''}.`
+    case 'mirror':
+    case 'gridcopy':
+      return o.type === 'mirror' ? 'Speilbildet er tegnet i fasitfiguren.' : 'Figuren er tegnet av i rutenettet i fasitfiguren.'
+    case 'colorcode':
+      return o.legend.filter((l) => l.hex.toUpperCase() !== '#FFFFFF').map((l) => `${l.v} = ${l.navn}`).join(', ')
     case 'open': {
       if (o.ex_text) return o.ex_text
       if (o.ex?.length) return `Eksempel: ${o.ex.map((x) => `${vis(x.e)} = ${vis(x.target)}`).join('; ')}`

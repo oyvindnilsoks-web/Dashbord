@@ -12,6 +12,8 @@ export interface Seksjon {
 
 export interface Maal {
   id: number
+  /** `full`, `delvis` (mål 2: bare hele tall) eller `ingen` (vises som «Ikke dekket i denne utgaven»). */
+  dekning: 'full' | 'delvis' | 'ingen'
   kort: string
   tekst: string
 }
@@ -19,26 +21,11 @@ export interface Maal {
 /** Tekst i svar og spørsmål kan inneholde enkel HTML (<b>, brøker som <span class="fr">). */
 export type Html = string
 
-export interface Cellesvar {
-  b: true
-  e: string
-  v: string
-  /** fasit slik den står i heftet */
-  a: string
-}
-export type TabellCelle = { t: string } | { g: string; e: string } | Cellesvar
-
 export interface FigurFelles {
   kind: string
 }
 export type Figur =
   | { kind: 'bar'; title?: string; cats: string[]; vals: number[]; ymax: number; step: number; unit?: string; empty?: boolean }
-  | { kind: 'line'; title?: string; cats: string[]; vals: number[]; ymin: number; ymax: number; step: number; unit?: string }
-  | { kind: 'pie'; title?: string; cats: string[]; vals: number[] }
-  | { kind: 'grids'; shaded: number[] }
-  | { kind: 'grid_blank'; n: number }
-  | { kind: 'tally'; cats: string[]; vals: number[] }
-  | { kind: 'datatable'; head: string[]; rows: string[][] }
 
 interface Felles {
   id: string
@@ -65,50 +52,54 @@ export type Oppg =
   | (Felles & { type: 'calc' | 'word'; items: Post[]; cols?: number })
   | (Felles & { type: 'tf'; items: { e: string; v: string; a: 'sant' | 'usant'; q?: Html }[] })
   | (Felles & { type: 'mc'; items: { q: Html; opts: { t?: Html; e?: string }[]; k: number; a: string }[] })
-  | (Felles & { type: 'match'; pairs: { l: { t?: Html; e?: string }; r: { t?: Html; e?: string } }[]; order: number[]; a: string[] })
-  | (Felles & { type: 'table'; head: string[]; rows: TabellCelle[][] })
   | (Felles & { type: 'equation'; items: { lhs: string; rhs: string; v: string; a: string }[]; balance?: boolean; check?: boolean; cols?: number })
   | (Felles & { type: 'eqword'; items: { q: Html; lhs: string; rhs: string; v: string; unit?: string; a: string }[] })
   | (Felles & { type: 'ineq'; mode: 'list' | 'line'; lo?: number; hi?: number; items: IneqPost[] })
-  | (Felles & { type: 'ineqword'; items: (IneqPost & { q: Html; a: string; best: number })[] })
-  | (Felles & { type: 'stat'; ask: string[]; unit?: string; items: { navn?: string; data: number[]; a: Record<string, string> }[] })
   | (Felles & { type: 'numline_read'; lo: number; hi: number; step?: number; items: { e: string; v: string; a: string; bokstav: string }[] })
   | (Felles & { type: 'numline_mark'; lo: number; hi: number; step?: number; items: { e: string; v: string; a: string }[] })
   | (Felles & { type: 'compare'; items: { l: string; r: string; a: '<' | '>' | '=' }[] })
   | (Felles & { type: 'order'; dirn: 'asc' | 'desc'; items: { es: string[]; a: string[]; vs: string[] }[] })
   | (Felles & { type: 'parens'; items: { plain: string; target: string; e: string }[] })
-  | (Felles & { type: 'target'; items: { nums: number[]; target: number; e: string }[] })
   | (Felles & {
       type: 'open'
       lines?: number
       ex?: { e: string; v: string; target: string }[]
       ex_text?: Html
-      ex_prog?: unknown
     })
-  | (Felles & { type: 'program'; table: { cols: string[]; rows: (string | number)[][]; navn?: string }; items: { prog: Kode[]; q?: string; out: string[]; note?: string }[] })
-  | (Felles & { type: 'riddle'; items: { q: Html; sol: number[]; a: string }[] })
   | (Felles & { type: 'sudoku'; n: 4 | 6 | 9; puz: number[][]; sol: number[][]; singles?: boolean; symbols?: string; diag?: boolean })
   | (Felles & { type: 'futoshiki'; n: number; givens: [number, number, number][]; ineq: [number, number, number, number][]; sol: number[][] })
   | (Felles & { type: 'skyscraper'; n: number; top: number[]; bottom: number[]; left: number[]; right: number[]; givens: [number, number, number][]; sol: number[][] })
   | (Felles & { type: 'killer'; n: number; box: [number, number]; cages: { cells: [number, number][]; sum: number }[]; givens: [number, number, number][]; sol: number[][] })
-  | (Felles & { type: 'kakuro'; rows: number; cols: number; grid: string[][]; clues: { dir: 'r' | 'd'; r: number; c: number; len: number; sum: number }[]; sol: number[][] })
   | (Felles & { type: 'logic'; n: number; kinds: string[]; cats: { navn: string; items: string[] }[]; clues: { k: 'same' | 'diff' | 'left' | 'adj'; a: [number, number]; b: [number, number]; text: string }[]; sol: number[][] })
   | (Felles & { type: 'matchsticks'; items: { tokens: [number, string, number, number]; a: [number, string, number, number] }[] })
   | (Felles & { type: 'code'; L: number; clues: [string, [number, number]][]; a: string })
-  | (Felles & { type: 'weights'; shapes: string[]; eqs: { terms: number[]; total: number }[]; q: number[]; sol: number[]; a: number })
   | (Felles & { type: 'nonogram'; n: number; rows: number[][]; cols: number[][]; sol: number[][] })
-  | (Felles & { type: 'numbrix'; n: number; givens: [number, number, number][]; sol: number[][] })
   | (Felles & { type: 'kenken'; n: number; cages: Bur[]; sol: number[][] })
-  | (Felles & { type: 'magic'; n: number; vals: number[]; S: number; puz: number[]; sol: number[] })
-  | (Felles & {
-      type: 'crossnumber'
-      pattern: string[]
-      entries: { dir: 'A' | 'D'; r: number; c: number; len: number; nr: number; e: string; a: number }[]
-      numbers: Record<string, number>
-      solution: number[][]
-    })
-  | (Felles & { type: 'pyramid'; rows: number; given: [number, number, number][]; sol: number[][] })
+  | (Felles & { type: 'arith'; mode: 'stack'; items: { a: number; op: '+' | '-' | '*'; b: number; v: number; extra?: number }[]; cols?: number; w?: number })
+  | (Felles & { type: 'arith'; mode: 'div'; items: { a: number; b: number; q: number; r: number; work?: number }[]; cols?: number; rest?: boolean })
+  | (Felles & { type: 'arith'; mode: 'gap'; items: { op: '+' | '-' | '*' | '/'; terms: (number | null)[]; v: number }[]; cols?: number })
+  | (Felles & { type: 'multable'; rows: number[]; cols: number[]; given: [number, number][] })
+  | (Felles & { type: 'maze_sq'; rows: number; cols: number; edges: Kant[]; start: [number, number]; end: [number, number]; path: [number, number][]; cs: number; fcs?: number })
+  | (Felles & { type: 'maze_circle'; rings: number; sectors: number; edges: Kant[]; start: [number, number]; center: [number, number]; path: [number, number][]; w: number })
+  | (Felles & { type: 'maze_math'; rows: number; cols: number; rule: 'g7' | 'partall' | 'e24'; cells: string[][]; start: [number, number]; end: [number, number]; path: [number, number][]; cs: number })
+  | (Felles & { type: 'dots'; w: number; h: number; strokes: Strek[]; mode: 'count' | 'skip' | 'calc'; step: number; labels: string[]; vals: number[]; exprs?: string[]; px: number; fs: number; fpx: number; shape: string })
+  | (Felles & { type: 'mirror'; w: number; h: number; cell: number; axis: { k: 'v' | 'h' | 'd'; at?: number }; lines: Strek[] })
+  | (Felles & { type: 'gridcopy'; w: number; h: number; cell: number; lines: Strek[] })
+  | (Felles & { type: 'colorcode'; pic: string[]; legend: { key: string; v: number; navn: string; hex: string }[]; cells: string[][]; cs: number; fs: number })
+  | (Felles & { type: 'finddiff'; diffs: Forskjell[]; a: string })
+  | (Felles & { type: 'shapecount'; items: { kind: 'fan' | 'grid' | 'sq'; q: string; ans: number; cs?: number; k?: number; cols?: number; rows?: number; n?: number }[] })
+  | (Felles & { type: 'oddone'; items: { nums: number[]; regel: string; a: number }[] })
   | { type: 'info'; id: string; title: string; html: Html; span2?: boolean }
+
+/** Åpen passasje mellom to naborutene: [rad, kolonne, rad, kolonne] (labyrint). */
+export type Kant = [number, number, number, number]
+/** En strek gjennom punkter [x, y]: åpen eller lukket. */
+export interface Strek {
+  pts: [number, number][]
+  closed: boolean
+}
+/** Endring i bilde B (finn-feil): fjern, ny farge, flytt eller skaler et element i grunnscenen. */
+export type Forskjell = ['remove', string] | ['recolor', string, string] | ['move', string, [number, number]] | ['scale', string, number]
 
 export type IneqPost = {
   lhs: string
@@ -127,8 +118,6 @@ export interface Bur {
   op: '+' | '·' | '−' | ':' | '='
   t: number
 }
-
-export type Kode = [string, ...unknown[]]
 
 export type Sidetype = 'forside' | 'bingo' | 'laerer' | 'bruk' | 'innhold'
 

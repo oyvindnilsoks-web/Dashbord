@@ -235,125 +235,6 @@ export function antallKillerLosninger(o: G<'killer'>, grense = 2): number {
   )
 }
 
-// ---------- Kakuro
-
-function lagKakuro(o: G<'kakuro'>): Brett {
-  const rader: BrettCelle[][] = o.grid.map((rad, r) =>
-    rad.map((ch, c) => {
-      if (ch === '#') {
-        const hoyre = o.clues.find((k) => k.dir === 'r' && k.r === r && k.c === c + 1)
-        const ned = o.clues.find((k) => k.dir === 'd' && k.r === r + 1 && k.c === c)
-        return { svart: true, tykk: INGEN, diag: hoyre || ned ? { hoyre: hoyre ? String(hoyre.sum) : undefined, ned: ned ? String(ned.sum) : undefined } : undefined }
-      }
-      return { sol: String(o.sol[r][c]), tykk: INGEN }
-    }),
-  )
-  return ferdig(rader, 1, siffer(9))
-}
-
-/** Ruter i en kakuro-gruppe. */
-export const kakuroRuter = (k: G<'kakuro'>['clues'][number]): [number, number][] =>
-  Array.from({ length: k.len }, (_, i) => (k.dir === 'r' ? [k.r, k.c + i] : [k.r + i, k.c]) as [number, number])
-
-export function kakuroOk(o: G<'kakuro'>, g: readonly (readonly number[])[]): boolean {
-  for (let r = 0; r < o.rows; r++)
-    for (let c = 0; c < o.cols; c++) {
-      const hvit = o.grid[r][c] === '.'
-      if (hvit !== (g[r][c] >= 1 && g[r][c] <= 9)) return false
-    }
-  return o.clues.every((k) => {
-    const v = kakuroRuter(k).map(([r, c]) => g[r][c])
-    return new Set(v).size === v.length && v.reduce((a, x) => a + x, 0) === k.sum
-  })
-}
-
-export function antallKakuroLosninger(o: G<'kakuro'>, grense = 2): number {
-  const hvite: [number, number][] = []
-  o.grid.forEach((rad, r) => rad.forEach((ch, c) => ch === '.' && hvite.push([r, c])))
-  const g = Array.from({ length: o.rows }, () => Array<number>(o.cols).fill(0))
-  const grupper = hvite.map(([r, c]) => o.clues.filter((k) => kakuroRuter(k).some(([rr, cc]) => rr === r && cc === c)))
-  let antall = 0
-  const rek = (i: number) => {
-    if (antall >= grense) return
-    if (i === hvite.length) {
-      antall++
-      return
-    }
-    const [r, c] = hvite[i]
-    for (let x = 1; x <= 9; x++) {
-      g[r][c] = x
-      const ok = grupper[i].every((k) => {
-        const v = kakuroRuter(k).map(([rr, cc]) => g[rr][cc])
-        const satt = v.filter(Boolean)
-        if (new Set(satt).size !== satt.length) return false
-        const sum = satt.reduce((a, y) => a + y, 0)
-        return satt.length === v.length ? sum === k.sum : sum < k.sum
-      })
-      if (ok) rek(i + 1)
-      g[r][c] = 0
-    }
-  }
-  rek(0)
-  return antall
-}
-
-// ---------- Numbrix
-
-function lagNumbrix(o: G<'numbrix'>): Brett {
-  const gitt = new Map(o.givens.map(([r, c, v]) => [`${r},${c}`, v]))
-  const rader: BrettCelle[][] = o.sol.map((rad, r) => rad.map((v, c) => ({ gitt: gitt.has(`${r},${c}`) ? String(v) : undefined, sol: String(v), tykk: INGEN })))
-  const b = ferdig(rader, String(o.n * o.n).length, ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'])
-  return b
-}
-
-/** Tallene 1..n*n står i alle ruter, og v og v+1 er naboer (ikke på skrå). */
-export function numbrixOk(o: G<'numbrix'>, g: readonly (readonly number[])[]): boolean {
-  const n = o.n
-  const pos = new Map<number, [number, number]>()
-  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) pos.set(g[r][c], [r, c])
-  if (pos.size !== n * n) return false
-  for (let v = 1; v <= n * n; v++) if (!pos.has(v)) return false
-  for (let v = 1; v < n * n; v++) {
-    const [a, b] = pos.get(v)!
-    const [x, y] = pos.get(v + 1)!
-    if (Math.abs(a - x) + Math.abs(b - y) !== 1) return false
-  }
-  return o.givens.every(([r, c, v]) => g[r][c] === v)
-}
-
-export function antallNumbrixLosninger(o: G<'numbrix'>, grense = 2): number {
-  const n = o.n
-  const g = Array.from({ length: n }, () => Array<number>(n).fill(0))
-  const plass = new Map(o.givens.map(([r, c, v]) => [v, [r, c] as [number, number]]))
-  const gitt = new Set(o.givens.map(([r, c]) => `${r},${c}`))
-  let antall = 0
-  const rek = (v: number, r: number, c: number) => {
-    if (antall >= grense) return
-    if (v === n * n) {
-      antall++
-      return
-    }
-    for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      const rr = r + dr
-      const cc = c + dc
-      if (rr < 0 || cc < 0 || rr >= n || cc >= n || g[rr][cc]) continue
-      const p = plass.get(v + 1)
-      if (p ? p[0] !== rr || p[1] !== cc : gitt.has(`${rr},${cc}`)) continue
-      g[rr][cc] = v + 1
-      rek(v + 1, rr, cc)
-      g[rr][cc] = 0
-    }
-  }
-  const start = plass.get(1)
-  const startPlasser: [number, number][] = start ? [start] : Array.from({ length: n * n }, (_, i) => [Math.floor(i / n), i % n] as [number, number]).filter(([r, c]) => !gitt.has(`${r},${c}`))
-  for (const [r, c] of startPlasser) {
-    g[r][c] = 1
-    rek(1, r, c)
-    g[r][c] = 0
-  }
-  return antall
-}
-
 // ---------- Nonogram
 
 function lagNonogram(o: G<'nonogram'>): Brett {
@@ -585,25 +466,6 @@ export function kodeLosninger(o: G<'code'>): string[] {
 /** Koden skrives som sifre uten mellomrom (0 først er lov, derfor sammenlignes den som tekst). */
 export const rettKode = (svar: string, a: string) => svar.replace(/[\s,.-]/g, '') === a
 
-// ---------- Vektgåter
-
-/** Alle verdier (1–20 per figur) som passer likningene. Entydig løsning gir én. */
-export function vektLosninger(o: G<'weights'>): number[][] {
-  const k = o.shapes.length
-  const ut: number[][] = []
-  const rek = (v: number[]) => {
-    if (v.length === k) {
-      if (o.eqs.every((e) => e.terms.reduce((s, t, i) => s + t * v[i], 0) === e.total)) ut.push([...v])
-      return
-    }
-    for (let x = 1; x <= 20; x++) rek([...v, x])
-  }
-  rek([])
-  return ut
-}
-
-export const vektSvar = (o: G<'weights'>, v: readonly number[]) => o.q.reduce((s, t, i) => s + t * v[i], 0)
-
 // ---------- Felles
 
 function ferdig(rader: BrettCelle[][], maksTegn: number, taster: string[]): Brett {
@@ -613,10 +475,8 @@ function ferdig(rader: BrettCelle[][], maksTegn: number, taster: string[]): Bret
 registrerBrett('futoshiki', lagFutoshiki)
 registrerBrett('skyscraper', lagSkyskraper)
 registrerBrett('killer', lagKiller)
-registrerBrett('kakuro', lagKakuro)
 registrerBrett('logic', lagLogikk)
 registrerBrett('nonogram', lagNonogram)
-registrerBrett('numbrix', lagNumbrix)
 
 
 // ---------- Fasit som tekst (lærervisningen)
@@ -632,10 +492,7 @@ export function gaateFasitHtml(o: Oppg): string {
     case 'futoshiki':
     case 'skyscraper':
     case 'killer':
-    case 'numbrix':
-      return rutenettTekst(o.sol, (v) => (o.type === 'numbrix' ? String(v).padStart(2, '\u00a0') : String(v)))
-    case 'kakuro':
-      return rutenettTekst(o.sol, (v) => (v ? String(v) : '#'))
+      return rutenettTekst(o.sol)
     case 'nonogram':
       return rutenettTekst(o.sol, (v) => (v ? '█' : '·'))
     case 'logic':
@@ -644,8 +501,6 @@ export function gaateFasitHtml(o: Oppg): string {
       return o.items.map((x, i) => `<b>${'ABCDEFGHIJKL'[i]})</b> ${regnestykkeTekst(x.a)}`).join(' &nbsp;·&nbsp; ')
     case 'code':
       return `Koden er <b>${o.a}</b>`
-    case 'weights':
-      return `${o.shapes.map((f, i) => `${f} = ${o.sol[i]}`).join(', ')}. Svar: <b>${o.a}</b>`
     default:
       return ''
   }

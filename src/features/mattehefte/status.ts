@@ -5,7 +5,8 @@ import { oppgaverPaaSiden } from './innhold'
 import { antallFelter, erLukket, rett, type Oppgave } from './retting'
 import type { Side } from './typer'
 
-export const NOKKEL = 'tavla.mattehefte7'
+// Ny utgave av heftet (andre sider og oppgaver): egen nøkkel, så gamle svar ikke havner på feil oppgave.
+export const NOKKEL = 'tavla.mattehefte7.utg2'
 
 export interface Status {
   /** Antall delsvar i oppgaven (0 for åpne). */

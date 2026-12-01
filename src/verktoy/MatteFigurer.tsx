@@ -1,6 +1,6 @@
 // Figurer i matteheftet: tallinje, diagrammer, rutenett, strekmerking og skålvekt. Tegnet som SVG med heftets egne farger
 // på lyse «papir»-flater, så de er lesbare mot Tavlas mørke bakgrunn.
-import { useId, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
+import { useId, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { PAL, PAPIR } from '../features/mattehefte/farger'
 import { vis as visE } from '../features/mattehefte/notasjon'
 import { visTall, brok } from '../features/mattehefte/tall'
@@ -138,8 +138,6 @@ export function Stegknapper({ verdi, lo, hi, onEndre, navn }: { verdi: number | 
 
 // ---------- Diagrammer
 
-const kolonner = [PAL.petrol, PAL.korall, PAL.sennep, '#8CC3CC', '#F2A58F']
-
 export function Soyler({ fig, verdier, tittel }: { fig: Extract<Figur, { kind: 'bar' }>; verdier?: (number | null)[]; tittel?: string }) {
   const W = 600
   const H = 235
@@ -195,202 +193,7 @@ export function Soyler({ fig, verdier, tittel }: { fig: Extract<Figur, { kind: '
   )
 }
 
-export function Linje({ fig }: { fig: Extract<Figur, { kind: 'line' }> }) {
-  const W = 600
-  const H = 205
-  const [L, B, T, R] = [46, 36, 24, 14]
-  const pw = W - L - R
-  const ph = H - B - T
-  const Y = (v: number) => T + ph - ((v - fig.ymin) / (fig.ymax - fig.ymin)) * ph
-  const xs = fig.cats.map((_, i) => L + (pw * (i + 0.5)) / fig.cats.length)
-  const ticks: number[] = []
-  for (let v = fig.ymin; v <= fig.ymax; v += fig.step) ticks.push(v)
-  return (
-    <Papir label={fig.title}>
-      <svg viewBox={`0 0 ${W} ${H}`} width={W} style={{ maxWidth: '100%', height: 'auto' }} role="img" aria-label={`${fig.title ?? 'Linjediagram'}: ${fig.cats.map((c, i) => `${c} ${fig.vals[i]}`).join(', ')}`}>
-        {ticks.map((v) => (
-          <g key={v}>
-            <line x1={L} y1={Y(v)} x2={W - R} y2={Y(v)} stroke={PAL.linje} strokeWidth="1" />
-            <text x={L - 7} y={Y(v) + 4} fontSize="12" textAnchor="end" fontFamily={FONT} fill={PAL.blekk}>
-              {num(v)}
-            </text>
-          </g>
-        ))}
-        {fig.ymin < 0 && fig.ymax > 0 && <line x1={L} y1={Y(0)} x2={W - R} y2={Y(0)} stroke={PAL.blekk} strokeWidth="2" />}
-        {fig.cats.map((c, i) => (
-          <text key={c} x={xs[i]} y={T + ph + 20} fontSize="12.5" textAnchor="middle" fontFamily={FONT} fill={PAL.blekk}>
-            {c}
-          </text>
-        ))}
-        <polyline points={fig.vals.map((v, i) => `${xs[i]},${Y(v)}`).join(' ')} fill="none" stroke={PAL.korall} strokeWidth="3" strokeLinejoin="round" />
-        {fig.vals.map((v, i) => (
-          <circle key={i} cx={xs[i]} cy={Y(v)} r="4.5" fill={PAL.korall} stroke="#fff" strokeWidth="1.5" />
-        ))}
-        {fig.unit && (
-          <text x="4" y="12" fontSize="12" fontFamily={FONT} fill={PAL.dempet}>
-            {fig.unit}
-          </text>
-        )}
-      </svg>
-    </Papir>
-  )
-}
-
-export function Sektor({ fig }: { fig: Extract<Figur, { kind: 'pie' }> }) {
-  const size = 190
-  const tot = fig.vals.reduce((a, b) => a + b, 0)
-  const r = size / 2 - 6
-  const c = size / 2
-  let a0 = -Math.PI / 2
-  return (
-    <Papir label={fig.title}>
-      <svg viewBox={`0 0 ${size + 260} ${size}`} width={size + 260} style={{ maxWidth: '100%', height: 'auto' }} role="img" aria-label={`${fig.title ?? 'Sektordiagram'}: ${fig.cats.join(', ')}`}>
-        {fig.vals.map((v, i) => {
-          const a1 = a0 + (2 * Math.PI * v) / tot
-          const d = `M${c} ${c} L${c + r * Math.cos(a0)} ${c + r * Math.sin(a0)} A${r} ${r} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${c + r * Math.cos(a1)} ${c + r * Math.sin(a1)}z`
-          a0 = a1
-          return <path key={i} d={d} fill={kolonner[i % kolonner.length]} stroke="#fff" strokeWidth="2.5" />
-        })}
-        {fig.cats.map((cat, i) => (
-          <g key={cat}>
-            <rect x={size + 16} y={26 + i * 34} width="22" height="22" rx="4" fill={kolonner[i % kolonner.length]} />
-            <text x={size + 46} y={43 + i * 34} fontSize="14" fontFamily={FONT} fill={PAL.blekk}>
-              {cat}
-            </text>
-          </g>
-        ))}
-      </svg>
-    </Papir>
-  )
-}
-
-// ---------- Rutenett med 100 ruter
-
-export function Hundrerutenett({ fylt, celle = 15, etikett }: { fylt: number; celle?: number; etikett: string }) {
-  const s = celle * 10
-  return (
-    <svg viewBox={`0 0 ${s + 2} ${s + 2}`} width={s + 2} style={{ maxWidth: '100%', height: 'auto' }} role="img" aria-label={`${etikett}: ${fylt} av 100 ruter er farget`}>
-      {Array.from({ length: 100 }, (_, i) => (
-        <rect key={i} x={1 + (i % 10) * celle} y={1 + Math.floor(i / 10) * celle} width={celle} height={celle} fill={i < fylt ? PAL.petrol : '#fff'} stroke={PAL.blekk} strokeWidth=".9" />
-      ))}
-      <rect x="1" y="1" width={s} height={s} fill="none" stroke={PAL.blekk} strokeWidth="2" />
-    </svg>
-  )
-}
-
-export const FARGER_RUTENETT = [
-  { navn: 'hvit', fyll: '#ffffff' },
-  { navn: 'blå', fyll: PAL.petrol },
-  { navn: 'korall', fyll: PAL.korall },
-  { navn: 'gul', fyll: PAL.sennep },
-]
-
-/** Fargelegg rutenettet: trykk på en rute for å bytte farge (hvit → blå → korall → gul). Lagres som en tekst med 100 tall. */
-export function FargeRutenett({ verdi, onEndre, celle = 26 }: { verdi: string; onEndre: (v: string) => void; celle?: number }) {
-  const v = verdi.padEnd(100, '0').slice(0, 100)
-  const [maks, setMaks] = useState(false)
-  const s = celle * 10
-  const tell = FARGER_RUTENETT.map((_, k) => [...v].filter((c) => c === String(k)).length)
-  const nyFarge = (i: number) => onEndre(v.slice(0, i) + String((Number(v[i]) + 1) % FARGER_RUTENETT.length) + v.slice(i + 1))
-  return (
-    <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-      <Papir>
-        <svg viewBox={`0 0 ${s + 2} ${s + 2}`} width={s + 2} style={{ maxWidth: '100%', height: 'auto' }} role="group" aria-label="Rutenett med 100 ruter. Trykk på en rute for å bytte farge.">
-          {Array.from({ length: 100 }, (_, i) => (
-            <rect
-              key={i}
-              x={1 + (i % 10) * celle}
-              y={1 + Math.floor(i / 10) * celle}
-              width={celle}
-              height={celle}
-              fill={FARGER_RUTENETT[Number(v[i])].fyll}
-              stroke={PAL.blekk}
-              strokeWidth=".9"
-              style={{ cursor: 'pointer' }}
-              onClick={() => nyFarge(i)}
-            />
-          ))}
-          <rect x="1" y="1" width={s} height={s} fill="none" stroke={PAL.blekk} strokeWidth="2" pointerEvents="none" />
-        </svg>
-      </Papir>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: '.95rem' }}>
-        {FARGER_RUTENETT.map((f, k) => (
-          <span key={f.navn} style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-            <i style={{ width: 18, height: 18, borderRadius: 4, background: f.fyll, border: '1.5px solid #fff', display: 'inline-block' }} />
-            {f.navn}: <strong>{tell[k]}</strong> ruter
-          </span>
-        ))}
-        <button type="button" style={trykk} onClick={() => onEndre('')} aria-pressed={maks} onFocus={() => setMaks(false)}>
-          Fjern all farge
-        </button>
-      </div>
-    </div>
-  )
-}
-
-// ---------- Strekmerking, tabell og skålvekt
-
-export function Strekmerking({ cats, vals }: { cats: string[]; vals: number[] }) {
-  return (
-    <Papir style={{ justifyContent: 'flex-start' }} label="Strekmerking">
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 220 }}>
-        {cats.map((c, i) => {
-          const full = Math.floor(vals[i] / 5)
-          const rest = vals[i] % 5
-          const w = full * 36 + rest * 7 + 8
-          return (
-            <div key={c} style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 34 }}>
-              <span style={{ width: 70, fontSize: '.95rem' }}>{c}</span>
-              <svg width={w} height="28" viewBox={`0 0 ${w} 28`} role="img" aria-label={`${vals[i]} streker`}>
-                {Array.from({ length: full }, (_, g) => (
-                  <g key={g}>
-                    {[0, 1, 2, 3].map((k) => (
-                      <line key={k} x1={g * 36 + 4 + k * 7} y1="3" x2={g * 36 + 4 + k * 7} y2="25" stroke={PAL.blekk} strokeWidth="2.2" />
-                    ))}
-                    <line x1={g * 36} y1="21" x2={g * 36 + 33} y2="6" stroke={PAL.korall} strokeWidth="2.2" />
-                  </g>
-                ))}
-                {Array.from({ length: rest }, (_, k) => (
-                  <line key={k} x1={full * 36 + 4 + k * 7} y1="3" x2={full * 36 + 4 + k * 7} y2="25" stroke={PAL.blekk} strokeWidth="2.2" />
-                ))}
-              </svg>
-            </div>
-          )
-        })}
-      </div>
-    </Papir>
-  )
-}
-
-export function Datatabell({ head, rows }: { head: string[]; rows: string[][] }) {
-  const celle: CSSProperties = { border: `1.5px solid ${PAL.linje}`, padding: '6px 14px', textAlign: 'left' }
-  return (
-    <Papir style={{ justifyContent: 'flex-start' }}>
-      <table style={{ borderCollapse: 'collapse', fontSize: '.95rem' }}>
-        <thead>
-          <tr>
-            {head.map((h) => (
-              <th key={h} style={{ ...celle, background: PAL.petrol_l }}>
-                {h}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r, i) => (
-            <tr key={i}>
-              {r.map((c, j) => (
-                <td key={j} style={celle}>
-                  {c}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </Papir>
-  )
-}
+// ---------- Skålvekt
 
 export function Skaalvekt({ lhs, rhs }: { lhs: string; rhs: string }) {
   const id = useId()
@@ -422,31 +225,5 @@ export function Skaalvekt({ lhs, rhs }: { lhs: string; rhs: string }) {
 
 /** Figuren som hører til en oppgave (der den ikke er et svarfelt). */
 export function Figuren({ fig }: { fig: Figur }) {
-  switch (fig.kind) {
-    case 'bar':
-      return fig.empty ? null : <Soyler fig={fig} />
-    case 'line':
-      return <Linje fig={fig} />
-    case 'pie':
-      return <Sektor fig={fig} />
-    case 'grids':
-      return (
-        <Papir>
-          <div style={{ display: 'flex', gap: 22, flexWrap: 'wrap', justifyContent: 'space-around', width: '100%' }}>
-            {fig.shaded.map((k, i) => (
-              <figure key={i} style={{ margin: 0, textAlign: 'center' }}>
-                <Hundrerutenett fylt={k} etikett={`Rutenett ${'ABCDEFGH'[i]}`} />
-                <figcaption style={{ fontWeight: 700 }}>{'ABCDEFGH'[i]}</figcaption>
-              </figure>
-            ))}
-          </div>
-        </Papir>
-      )
-    case 'tally':
-      return <Strekmerking cats={fig.cats} vals={fig.vals} />
-    case 'datatable':
-      return <Datatabell head={fig.head} rows={fig.rows} />
-    case 'grid_blank':
-      return null
-  }
+  return fig.empty ? null : <Soyler fig={fig} />
 }

@@ -1,16 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { maalSider, oppgaverPaaSiden, sider } from './innhold'
+import { oppgaverPaaSiden, sider } from './innhold'
 import {
   antallFutoshikiLosninger,
-  antallKakuroLosninger,
   antallKillerLosninger,
   antallLogikkLosninger,
   antallNonogramLosninger,
-  antallNumbrixLosninger,
   antallSkyskraperLosninger,
   blokker,
   futoshikiOk,
-  kakuroOk,
   killerOk,
   kodeLosninger,
   kodeTilbakemelding,
@@ -19,16 +16,13 @@ import {
   logikkOk,
   logikkTabell,
   nonogramOk,
-  numbrixOk,
   rettFyrstikk,
   rettKode,
   skyskraperOk,
   synlige,
-  vektLosninger,
-  vektSvar,
 } from './gaater'
 import { antallFelter, fasitHtml, fasitSvar, rett, type Oppgave } from './retting'
-import { lagBrett, rettBrett, sudokuKonflikter } from './rutenett'
+import { lagBrett, rettBrett } from './rutenett'
 import type { Oppg } from './typer'
 
 const alle = sider.flatMap((s) => oppgaverPaaSiden(s))
@@ -115,62 +109,16 @@ describe('Killer-sudoku', () => {
   })
 })
 
-describe('Bokstav- og diagonal-sudoku', () => {
+describe('Bokstav- og diagonal-sudoku (støttes av brettet, men er ikke i denne utgaven)', () => {
   it('bokstavene A–F tegnes i stedet for 1–6, og tastene er bokstavene', () => {
-    const o = av('sudoku').find((x) => x.symbols)!
+    const o = { ...av('sudoku').find((x) => x.n === 6)!, symbols: 'ABCDEF' }
     const b = lagBrett(o)
     expect(b.taster).toEqual([...'ABCDEF'])
-    expect(b.rader[0][0].gitt).toBe('A')
     expect(b.rader.flat().every((c) => /^[A-F]$/.test(c.sol!))).toBe(true)
   })
-  it('diagonal-sudoku: begge diagonaler markeres og inneholder 1–9 én gang', () => {
-    const o = av('sudoku').find((x) => x.diag)!
-    const b = lagBrett(o)
-    expect(b.rader.flat().filter((c) => c.skygge)).toHaveLength(17)
-    expect(new Set(o.sol.map((r, i) => r[i])).size).toBe(9)
-    expect(new Set(o.sol.map((r, i) => r[8 - i])).size).toBe(9)
-    // uten diagonalregelen finnes en konflikt, med den ikke
-    expect(sudokuKonflikter(9, o.sol, true).flat().some(Boolean)).toBe(false)
-  })
-})
-
-describe('Kakuro', () => {
-  const brett = av('kakuro')
-  it('løsningen følger summene og brettet har nøyaktig én løsning', () => {
-    expect(brett).toHaveLength(2)
-    for (const o of brett) {
-      expect(kakuroOk(o, o.sol), o.id).toBe(true)
-      expect(antallKakuroLosninger(o), o.id).toBe(1)
-    }
-  })
-  it('ledetrekantene ligger i svarte ruter rett før gruppen, med sum til høyre og nedover', () => {
-    for (const o of brett) {
-      const b = lagBrett(o)
-      for (const k of o.clues) {
-        const [r, c] = k.dir === 'r' ? [k.r, k.c - 1] : [k.r - 1, k.c]
-        const celle = b.rader[r][c]
-        expect(celle.svart, `${o.id} ${r},${c}`).toBe(true)
-        expect(k.dir === 'r' ? celle.diag?.hoyre : celle.diag?.ned, `${o.id} ${r},${c}`).toBe(String(k.sum))
-      }
-      expect(b.antallFelt, o.id).toBe(o.grid.flat().filter((x) => x === '.').length)
-    }
-  })
-})
-
-describe('Numbrix', () => {
-  it('løsningen er en sammenhengende sti og brettet har nøyaktig én løsning', () => {
-    const brett = av('numbrix')
-    expect(brett).toHaveLength(3)
-    for (const o of brett) {
-      expect(numbrixOk(o, o.sol), o.id).toBe(true)
-      expect(antallNumbrixLosninger(o), o.id).toBe(1)
-    }
-  })
-  it('ruter med to sifre (opp til n·n) kan skrives', () => {
-    const o = av('numbrix')[2]
-    const b = lagBrett(o)
-    expect(b.maksTegn).toBe(2)
-    expect(rett(o, fasitSvar(o)).every(Boolean)).toBe(true)
+  it('diagonal-sudoku: begge diagonaler markeres', () => {
+    const o = { ...av('sudoku').find((x) => x.n === 9)!, diag: true }
+    expect(lagBrett(o).rader.flat().filter((c) => c.skygge)).toHaveLength(17)
   })
 })
 
@@ -217,7 +165,7 @@ describe('Nonogram', () => {
 describe('Logikkgitter', () => {
   const brett = av('logic')
   it('løsningen følger alle ledetrådene og hvert brett har nøyaktig én løsning', () => {
-    expect(brett).toHaveLength(3)
+    expect(brett).toHaveLength(2)
     for (const o of brett) {
       expect(logikkOk(o, o.sol), o.id).toBe(true)
       expect(antallLogikkLosninger(o), o.id).toBe(1)
@@ -321,56 +269,18 @@ describe('Kodeknekkeren', () => {
   })
 })
 
-describe('Vektgåter', () => {
-  it('verdiene 1–20 er entydige, og svaret stemmer', () => {
-    const v = av('weights')
-    expect(v).toHaveLength(3)
-    for (const o of v) {
-      const l = vektLosninger(o)
-      expect(l, o.id).toEqual([o.sol])
-      expect(vektSvar(o, o.sol), o.id).toBe(o.a)
-    }
-  })
-  it('retting godtar tallet med mellomrom og enhet-fri tekst', () => {
-    const o = av('weights')[0]
-    expect(rett(o, [String(o.a)])).toEqual([true])
-    expect(rett(o, ['1'])).toEqual([false])
-  })
-})
-
-describe('Aldersgåter og tenk på et tall (eksisterende retting)', () => {
-  it('ligningstekstene godtar fasiten og avviser feil svar', () => {
-    const side = sider.find((s) => s.id === 'alder1')!
-    for (const o of oppgaverPaaSiden(side).filter((x) => x.type === 'eqword') as Oppgave[]) {
-      expect(rett(o, fasitSvar(o)).every(Boolean), o.id).toBe(true)
-      expect(rett(o, undefined).some(Boolean), o.id).toBe(false)
-    }
-  })
-})
-
 describe('fasit i lærervisningen for de nye typene', () => {
   it('alle nye oppgaver har fasittekst', () => {
-    const typer = ['futoshiki', 'skyscraper', 'killer', 'kakuro', 'logic', 'nonogram', 'numbrix', 'matchsticks', 'code', 'weights']
+    const typer = ['futoshiki', 'skyscraper', 'killer', 'logic', 'nonogram', 'matchsticks', 'code']
     for (const o of alle.filter((x) => typer.includes(x.type))) expect(fasitHtml(o as Oppgave).length, o.id).toBeGreaterThan(0)
-    for (const o of av('sudoku').filter((x) => x.symbols || x.diag)) expect(fasitHtml(o).length, o.id).toBeGreaterThan(0)
-  })
+      })
   it('hver brett-type godtar sin ene løsning i appen og avviser tomt svar', () => {
-    const typer = ['futoshiki', 'skyscraper', 'killer', 'kakuro', 'logic', 'nonogram', 'numbrix', 'sudoku']
+    const typer = ['futoshiki', 'skyscraper', 'killer', 'logic', 'nonogram', 'sudoku']
     for (const o of alle.filter((x) => typer.includes(x.type))) {
       const r = rett(o as Oppgave, fasitSvar(o as Oppgave))
       expect(r, o.id).toHaveLength(antallFelter(o as Oppgave))
       expect(r.every(Boolean), o.id).toBe(true)
       expect(rett(o as Oppgave, undefined).some(Boolean), o.id).toBe(false)
     }
-  })
-})
-
-describe('kompetansemål-tabellen i lærervisningen', () => {
-  it('de nye sidene står under målene de trener', () => {
-    const sidenr = (maal: number) => maalSider().find((m) => m.maal.id === maal)!.sider.map((s) => s.nr)
-    expect(sidenr(7)).toContain(45) // Futoshiki
-    expect(sidenr(2)).toContain(49) // Kakuro
-    expect(sidenr(5)).toContain(54) // Vektgåter
-    expect(sidenr(6)).toEqual(expect.arrayContaining([54, 55])) // Vektgåter, aldersgåter
   })
 })

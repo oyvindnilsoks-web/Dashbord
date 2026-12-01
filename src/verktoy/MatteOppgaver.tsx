@@ -1,70 +1,22 @@
 // Én komponent per oppgavetype i matteheftet, pluss rammen rundt hver oppgave (tittel, nivå, Sjekk svar, Vis fasit, Gjort, Lytt).
-import { useState, type CSSProperties, type ReactNode } from 'react'
-import { somTallliste, somTekst, somTekstliste, somValgliste, type Svarverdi } from '../features/aktivitetshefte/tilstand'
+import { useState } from 'react'
+import { somTallliste, somTekst, somTekstliste, somValgliste } from '../features/aktivitetshefte/tilstand'
 import { TONER } from '../features/mattehefte/farger'
-import { kodeLinjer } from '../features/mattehefte/kode'
-import { brokerIHtml, vis as visE } from '../features/mattehefte/notasjon'
-import { antallFelter, BOKSTAVER, erLukket, fasitHtml, lagLinjesvar, rett, type Oppgave } from '../features/mattehefte/retting'
+import { vis as visE } from '../features/mattehefte/notasjon'
+import { antallFelter, BOKSTAVER, erLukket, fasitHtml, harTegnetFasit, lagLinjesvar, rett, type Oppgave } from '../features/mattehefte/retting'
 import { erBrett, lagBrett, type BrettOppgave } from '../features/mattehefte/rutenett'
 import { oppgaveStatus } from '../features/mattehefte/status'
 import { harLangTekst, lytteTekst } from '../features/mattehefte/tale'
-import { hintTekst, rettTall } from '../features/mattehefte/tall'
 import type { Oppg, Tone } from '../features/mattehefte/typer'
-import { FasitTekst, IGJEN, inndata, Merke, OK, rettStil, Stjerner, trykk, useHefte } from './HefteGrunn'
-import { Figuren, FargeRutenett, Html, Skaalvekt, Soyler, Stegknapper, Tallinje, Uttrykk } from './MatteFigurer'
+import { IGJEN, inndata, Merke, OK, rettStil, Stjerner, trykk, useHefte } from './HefteGrunn'
+import { Chip, FasitSvar, Felt, kol, P, rad, bokstav, tallHint, type Gruppe } from './MatteFelles'
+import { Figuren, Html, Skaalvekt, Stegknapper, Tallinje, Uttrykk } from './MatteFigurer'
 import TallBrett from './MatteBrett'
 import LyttKnapp from './MatteLytt'
-import { Fyrstikker, Kodeknekker, LogikkTabell, LogikkTekst, Vektgate } from './MatteGaater'
-
-type Gruppe<T extends Oppg['type']> = Extract<Oppg, { type: T }>
-
-interface P<T = Oppgave> {
-  o: T
-  sv: Svarverdi | undefined
-  sett: (v: Svarverdi) => void
-  /** Retting per delsvar (tom liste hvis oppgaven er åpen). */
-  r: boolean[]
-  vis: boolean
-  fasit: boolean
-}
-
-const rad: CSSProperties = { display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }
-const kol: CSSProperties = { display: 'flex', flexDirection: 'column', gap: 14 }
-const bokstav: CSSProperties = { fontWeight: 700, color: 'var(--color-dempet)', minWidth: 22 }
-
-/** Et svarfelt (tekst, tall, brøk, uttrykk) med riktig/prøv igjen-merke. */
-function Felt({ verdi, onChange, etikett, riktig, vis, bredde = 120, plass, hint }: { verdi: string; onChange: (v: string) => void; etikett: string; riktig?: boolean; vis: boolean; bredde?: number | string; plass?: string; hint?: string }) {
-  return (
-    <span style={{ display: 'inline-flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
-      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-        <input
-          value={verdi}
-          onChange={(e) => onChange(e.target.value)}
-          aria-label={etikett}
-          aria-invalid={vis && riktig === false ? true : undefined}
-          placeholder={plass}
-          autoComplete="off"
-          autoCapitalize="none"
-          spellCheck={false}
-          style={{ ...inndata, width: typeof bredde === 'number' ? `min(100%, ${bredde}px)` : bredde, ...rettStil(riktig, vis) }}
-        />
-        <Merke riktig={riktig} vis={vis} />
-      </span>
-      {vis && riktig === false && hint && <span style={{ fontSize: '.8rem', color: IGJEN }}>{hint}</span>}
-    </span>
-  )
-}
-
-const FasitSvar = ({ a }: { a: string }) => (
-  <FasitTekst>
-    <Html h={brokerIHtml(a)} />
-  </FasitTekst>
-)
-
-function tallHint(svar: string, fasit: string, strengForm = false) {
-  const r = rettTall(svar, fasit, { strengForm })
-  return r.hint ? hintTekst[r.hint] : undefined
-}
+import { Labyrint, LabyrintFasit, SirkelFigur } from './MatteLabyrint'
+import { FinnFeil, FinnFeilFasit, Gangetabellen, HvilketPasserIkke, Oppstilling, TellFormer } from './MatteNye'
+import { FargeBilde, Fargelegg, Linjetegning, LinjeFasit, Prikker, PrikkerSvg } from './MatteTegning'
+import { Fyrstikker, Kodeknekker, LogikkTabell, LogikkTekst } from './MatteGaater'
 
 // ---------- Rammen
 
@@ -82,12 +34,12 @@ function Kort({ o, tone: toneNavn }: { o: Oppgave; tone: Tone }) {
   const sv = h.t.svar[o.id]
   const r = lukket ? rett(o, sv) : []
   const fasitTekst = fasitHtml(o)
-  const harFasit = fasitTekst !== '' && fasitTekst !== 'Åpen oppgave.' || erBrett(o)
+  const harFasit = (fasitTekst !== '' && fasitTekst !== 'Åpen oppgave.') || erBrett(o) || harTegnetFasit(o)
   const props: P = { o, sv, sett: (v) => h.sett(o.id, v), r, vis: sjekket, fasit }
   const titId = `t-${o.id}`
   const tone = TONER[toneNavn]
   const lytt = harLangTekst(o) ? lytteTekst(o) : ''
-  const kjent = ['calc', 'word', 'tf', 'mc', 'match', 'table', 'equation', 'eqword', 'ineq', 'ineqword', 'stat', 'numline_read', 'numline_mark', 'compare', 'order', 'parens', 'target', 'open', 'program', 'riddle', 'matchsticks', 'code', 'weights'].includes(o.type) || erBrett(o)
+  const kjent = erLukket(o) || erBrett(o) || o.type === 'open'
 
   return (
     <section
@@ -115,12 +67,12 @@ function Kort({ o, tone: toneNavn }: { o: Oppgave; tone: Tone }) {
         <OppgaveInnhold {...props} />
         {!kjent && (
           <p style={{ margin: 0, color: 'var(--color-dempet)' }}>
-            <strong>Gjør på papir.</strong> Denne oppgaven finnes i papirheftet.
+            <strong>Gjør på papir.</strong> {o.type === 'maze_circle' ? 'Tegn veien med blyant i papirheftet. Trykk «Vis fasit» for å se veien.' : 'Denne oppgaven finnes i papirheftet.'}
           </p>
         )}
       </div>
       {o.hint && <Html as="p" h={`Tips: ${o.hint}`} style={{ margin: 0, color: 'var(--color-dempet)', fontSize: '.95rem' }} />}
-      {fasit && fasitTekst && !erBrett(o) && (
+      {fasit && fasitTekst && !erBrett(o) && !harTegnetFasit(o) && (
         <div style={{ color: 'var(--color-fasit)', fontSize: '.95rem', lineHeight: 1.7 }}>
           <strong>Fasit: </strong>
           <Html h={fasitTekst} />
@@ -174,20 +126,12 @@ function OppgaveInnhold(p: P) {
       return <SantUsant {...p} o={o} />
     case 'mc':
       return <Flervalg {...p} o={o} />
-    case 'match':
-      return <Koble {...p} o={o} />
-    case 'table':
-      return <Tabell {...p} o={o} />
     case 'equation':
       return <Ligning {...p} o={o} />
     case 'eqword':
       return <Ligningstekst {...p} o={o} />
     case 'ineq':
       return <Ulikhet {...p} o={o} />
-    case 'ineqword':
-      return <Ulikhetstekst {...p} o={o} />
-    case 'stat':
-      return <Sentralmaal {...p} o={o} />
     case 'numline_read':
       return <LesTallinje {...p} o={o} />
     case 'numline_mark':
@@ -198,18 +142,32 @@ function OppgaveInnhold(p: P) {
       return <Sorter {...p} o={o} />
     case 'parens':
       return <Parenteser {...p} o={o} />
-    case 'target':
-      return <NaaMaalet {...p} o={o} />
-    case 'program':
-      return <Program {...p} o={o} />
-    case 'riddle':
-      return <Gaate {...p} o={o} />
     case 'matchsticks':
       return <Fyrstikker {...p} o={o} />
     case 'code':
       return <Kodeknekker {...p} o={o} />
-    case 'weights':
-      return <Vektgate {...p} o={o} />
+    case 'arith':
+      return <Oppstilling {...p} o={o} />
+    case 'multable':
+      return <Gangetabellen {...p} o={o} />
+    case 'maze_sq':
+    case 'maze_math':
+      return <Labyrint o={o} sv={p.sv} sett={p.sett} vis={p.vis} fasit={p.fasit} />
+    case 'maze_circle':
+      return <SirkelFigur o={o} fasit={p.fasit} />
+    case 'dots':
+      return <Prikker o={o} sv={p.sv} sett={p.sett} vis={p.vis} fasit={p.fasit} />
+    case 'mirror':
+    case 'gridcopy':
+      return <Linjetegning o={o} sv={p.sv} sett={p.sett} vis={p.vis} fasit={p.fasit} />
+    case 'colorcode':
+      return <Fargelegg o={o} sv={p.sv} sett={p.sett} vis={p.vis} fasit={p.fasit} />
+    case 'finddiff':
+      return <FinnFeil {...p} o={o} />
+    case 'shapecount':
+      return <TellFormer {...p} o={o} />
+    case 'oddone':
+      return <HvilketPasserIkke {...p} o={o} />
     case 'open':
       return <Apen {...p} o={o} />
     default:
@@ -263,22 +221,6 @@ function Regn({ o, sv, sett, r, vis, fasit }: P<Gruppe<'calc' | 'word'>>) {
   )
 }
 
-function Gaate({ o, sv, sett, r, vis }: P<Gruppe<'riddle'>>) {
-  const s = somTekstliste(sv, o.items.length)
-  return (
-    <div style={kol}>
-      {o.items.map((it, i) => (
-        <div key={i} style={rad}>
-          <span style={bokstav}>{BOKSTAVER[i]})</span>
-          <Html h={it.q} style={{ flex: '1 1 280px' }} />
-          <span>Jeg er:</span>
-          <Felt verdi={s[i]} onChange={(v) => sett(s.map((x, k) => (k === i ? v : x)))} etikett={`Tallet i gåte ${BOKSTAVER[i]}`} riktig={r[i]} vis={vis} bredde={110} />
-        </div>
-      ))}
-    </div>
-  )
-}
-
 function Ligning({ o, sv, sett, r, vis }: P<Gruppe<'equation'>>) {
   const s = somTekstliste(sv, o.items.length)
   return (
@@ -324,57 +266,7 @@ function Ligningstekst({ o, sv, sett, r, vis }: P<Gruppe<'eqword'>>) {
   )
 }
 
-function Sentralmaal({ o, sv, sett, r, vis }: P<Gruppe<'stat'>>) {
-  const s = somTekstliste(sv, o.items.length * o.ask.length)
-  return (
-    <div style={kol}>
-      {o.items.map((it, i) => (
-        <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <div style={rad}>
-            <span style={bokstav}>{BOKSTAVER[i]})</span>
-            <span>
-              {it.navn && <strong>{it.navn}: </strong>}
-              {it.data.map((d) => String(d).replace('.', ',')).join(', ')}
-            </span>
-          </div>
-          <div style={{ ...rad, marginLeft: 32, gap: 16 }}>
-            {o.ask.map((k, j) => {
-              const idx = i * o.ask.length + j
-              return (
-                <label key={k} style={{ ...rad, gap: 6 }}>
-                  <span>{k.charAt(0).toUpperCase() + k.slice(1)}:</span>
-                  <Felt verdi={s[idx]} onChange={(v) => sett(s.map((x, q) => (q === idx ? v : x)))} etikett={`${k} i ${it.navn ?? BOKSTAVER[i]}`} riktig={r[idx]} vis={vis} bredde={100} hint={tallHint(s[idx], it.a[k])} />
-                </label>
-              )
-            })}
-          </div>
-        </div>
-      ))}
-    </div>
-  )
-}
-
 // ---------- Valg
-
-function Chip({ valgt, onClick, children, status, label }: { valgt: boolean; onClick: () => void; children: ReactNode; status?: boolean; label?: string }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={valgt}
-      aria-label={label}
-      style={{
-        ...trykk,
-        minWidth: 44,
-        background: valgt ? 'var(--color-tekst)' : 'var(--color-glass)',
-        color: valgt ? 'var(--color-bakgrunn)' : 'var(--color-tekst)',
-        ...(status === undefined ? {} : status ? { borderColor: OK, boxShadow: `0 0 0 2px ${OK}` } : { borderColor: IGJEN, borderStyle: 'dashed', boxShadow: `0 0 0 2px ${IGJEN}` }),
-      }}
-    >
-      {children}
-    </button>
-  )
-}
 
 function SantUsant({ o, sv, sett, r, vis }: P<Gruppe<'tf'>>) {
   const s = somValgliste(sv, o.items.length)
@@ -446,39 +338,6 @@ function Flervalg({ o, sv, sett, r, vis }: P<Gruppe<'mc'>>) {
   )
 }
 
-function Koble({ o, sv, sett, r, vis }: P<Gruppe<'match'>>) {
-  const s = somValgliste(sv, o.pairs.length)
-  const del = (x: { t?: string; e?: string }) => (x.t ? <Html h={x.t} /> : <Uttrykk e={x.e!} />)
-  return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: 24 }}>
-      <div style={kol}>
-        {o.pairs.map((p, i) => (
-          <div key={i} style={rad}>
-            <span style={bokstav}>{i + 1}</span>
-            <span style={{ fontSize: '1.1rem', minWidth: 56 }}>{del(p.l)}</span>
-            <span aria-hidden>→</span>
-            {o.pairs.map((_, k) => (
-              <Chip key={k} valgt={s[i] === BOKSTAVER[k]} onClick={() => sett(s.map((x, q) => (q === i ? (x === BOKSTAVER[k] ? null : BOKSTAVER[k]) : x)))} status={vis && s[i] === BOKSTAVER[k] ? r[i] : undefined} label={`Koble ${i + 1} til ${BOKSTAVER[k]}`}>
-                {BOKSTAVER[k]}
-              </Chip>
-            ))}
-            <Merke riktig={r[i]} vis={vis} />
-          </div>
-        ))}
-      </div>
-      <div style={kol} aria-label="Alternativer å koble til">
-        {o.order.map((pi, pos) => (
-          <div key={pos} style={{ ...rad, minHeight: 44 }}>
-            <span style={{ ...bokstav, color: 'var(--color-tekst)' }}>{BOKSTAVER[pos]}</span>
-            <span style={{ fontSize: '1.1rem' }}>{del(o.pairs[pi].r)}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-/** Sorter: trykk på tallene i riktig rekkefølge. */
 function Sorter({ o, sv, sett, r, vis }: P<Gruppe<'order'>>) {
   const s = somTekstliste(sv, o.items.length)
   return (
@@ -519,57 +378,6 @@ function Sorter({ o, sv, sett, r, vis }: P<Gruppe<'order'>>) {
 }
 
 // ---------- Tabell
-
-function Tabell({ o, sv, sett, r, vis, fasit }: P<Gruppe<'table'>>) {
-  const lukket = erLukket(o)
-  const celler = o.rows.flat()
-  const redigerbare = celler.filter((c) => ('b' in c ? true : !lukket && 't' in c && c.t === ''))
-  const s = somTekstliste(sv, redigerbare.length)
-  let k = 0
-  const celle: CSSProperties = { borderBottom: '1px solid var(--color-glass-kant)', padding: '6px 8px', textAlign: 'left', verticalAlign: 'middle' }
-  return (
-    <div style={{ overflowX: 'auto' }}>
-      <table style={{ borderCollapse: 'collapse', width: '100%', fontSize: '1rem' }}>
-        <thead>
-          <tr>
-            {o.head.map((hh) => (
-              <th key={hh} style={{ ...celle, color: 'var(--color-dempet)', fontWeight: 600 }}>
-                {hh}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {o.rows.map((rd, ri) => (
-            <tr key={ri}>
-              {rd.map((c, ci) => {
-                if ('b' in c || (!lukket && 't' in c && c.t === '')) {
-                  const i = k++
-                  const a = 'b' in c ? c.a : ''
-                  return (
-                    <td key={ci} style={celle}>
-                      <Felt verdi={s[i]} onChange={(v) => sett(s.map((x, q) => (q === i ? v : x)))} etikett={`${o.head[ci]}, rad ${ri + 1}`} riktig={'b' in c ? r[i] : undefined} vis={vis} bredde={110} hint={'b' in c ? tallHint(s[i], a, true) : undefined} />
-                      {fasit && 'b' in c && (
-                        <div>
-                          <FasitSvar a={c.a} />
-                        </div>
-                      )}
-                    </td>
-                  )
-                }
-                return (
-                  <td key={ci} style={{ ...celle, fontWeight: ci === 0 ? 600 : 400 }}>
-                    {'g' in c ? <Html h={brokerIHtml(c.g)} /> : <Html h={c.t} />}
-                  </td>
-                )
-              })}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  )
-}
 
 // ---------- Tallinje og ulikheter
 
@@ -668,29 +476,6 @@ function Ulikhet({ o, sv, sett, r, vis }: P<Gruppe<'ineq'>>) {
   )
 }
 
-function Ulikhetstekst({ o, sv, sett, r, vis }: P<Gruppe<'ineqword'>>) {
-  const s = somTekstliste(sv, o.items.length * 2)
-  const set = (i: number, v: string) => sett(s.map((x, k) => (k === i ? v : x)))
-  return (
-    <div style={kol}>
-      {o.items.map((it, i) => (
-        <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <div style={{ ...rad, alignItems: 'flex-start', flexWrap: 'nowrap' }}>
-            <span style={bokstav}>{BOKSTAVER[i]})</span>
-            <Html h={it.q} style={{ maxWidth: '68ch' }} />
-          </div>
-          <div style={{ ...rad, marginLeft: 32 }}>
-            <strong>Ulikhet:</strong>
-            <Felt verdi={s[2 * i]} onChange={(v) => set(2 * i, v)} etikett={`Ulikhet ${BOKSTAVER[i]}`} riktig={r[2 * i]} vis={vis} bredde={220} plass="f.eks. 5x ≤ 40" hint="Skriv ulikheten med x (≤, ≥, < eller >)." />
-            <strong>Svar:</strong>
-            <Felt verdi={s[2 * i + 1]} onChange={(v) => set(2 * i + 1, v)} etikett={`Svar ${BOKSTAVER[i]}`} riktig={r[2 * i + 1]} vis={vis} bredde={110} />
-          </div>
-        </div>
-      ))}
-    </div>
-  )
-}
-
 // ---------- Uttrykk
 
 function Parenteser({ o, sv, sett, r, vis }: P<Gruppe<'parens'>>) {
@@ -710,106 +495,15 @@ function Parenteser({ o, sv, sett, r, vis }: P<Gruppe<'parens'>>) {
   )
 }
 
-function NaaMaalet({ o, sv, sett, r, vis }: P<Gruppe<'target'>>) {
-  const s = somTekstliste(sv, o.items.length)
-  return (
-    <div style={kol}>
-      {o.items.map((it, i) => (
-        <div key={i} style={rad}>
-          <span style={bokstav}>{BOKSTAVER[i]})</span>
-          {it.nums.map((n, k) => (
-            <span key={k} style={{ width: 38, height: 38, borderRadius: 10, display: 'grid', placeItems: 'center', background: 'var(--aksent-fyll)', color: 'var(--aksent-pa)', fontWeight: 700 }}>
-              {n}
-            </span>
-          ))}
-          <span>→ {it.target}:</span>
-          <Felt verdi={s[i]} onChange={(v) => sett(s.map((x, k) => (k === i ? v : x)))} etikett={`Uttrykk som gir ${it.target}`} riktig={r[i]} vis={vis} bredde={260} plass="f.eks. (2 + 4) · 6 − 3" hint="Bruk alle fire tallene nøyaktig én gang." />
-        </div>
-      ))}
-    </div>
-  )
-}
-
 // ---------- Programmering
-
-function Program({ o, sv, sett, r, vis }: P<Gruppe<'program'>>) {
-  const total = o.items.reduce((a, it) => a + it.out.length, 0)
-  const s = somTekstliste(sv, total)
-  const celle: CSSProperties = { border: '1.5px solid var(--color-glass-kant)', padding: '4px 12px', textAlign: 'left' }
-  let k = 0
-  return (
-    <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'flex-start' }}>
-      <div>
-        <strong style={{ fontSize: '.9rem' }}>{o.table.navn ?? 'Tabell'}</strong>
-        <table style={{ borderCollapse: 'collapse', marginTop: 4 }}>
-          <thead>
-            <tr>{o.table.cols.map((c) => <th key={c} style={{ ...celle, background: 'var(--aksent-bunn)' }}>{c}</th>)}</tr>
-          </thead>
-          <tbody>
-            {o.table.rows.map((rd, i) => (
-              <tr key={i}>{rd.map((v, j) => <td key={j} style={celle}>{typeof v === 'number' ? String(v).replace('-', '−') : v}</td>)}</tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <div style={{ ...kol, flex: '1 1 300px', minWidth: 0 }}>
-        {o.items.map((it, i) => (
-          <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <div><strong>{BOKSTAVER[i]})</strong> {it.q ?? 'Hva skriver programmet ut?'}</div>
-            <pre style={{ margin: 0, padding: '10px 14px', borderRadius: 12, background: '#071318', border: '1px solid var(--color-glass-kant)', font: '500 .95rem/1.7 var(--font-mono)', overflowX: 'auto' }}>
-              {kodeLinjer(it.prog).map((l, q) => (
-                <div key={q} style={{ paddingLeft: l.innrykk * 18 }}>
-                  <Html h={l.html} />
-                </div>
-              ))}
-            </pre>
-            {it.out.map((_, q) => {
-              const idx = k++
-              return (
-                <label key={q} style={rad}>
-                  <strong>{it.out.length > 1 ? `Utskrift ${q + 1}:` : 'Svar:'}</strong>
-                  <Felt verdi={s[idx]} onChange={(v) => sett(s.map((x, z) => (z === idx ? v : x)))} etikett={`Utskrift ${q + 1} fra program ${BOKSTAVER[i]}`} riktig={r[idx]} vis={vis} bredde={160} />
-                </label>
-              )
-            })}
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
 
 // ---------- Åpne oppgaver
 
-function Apen({ o, sv, sett, r, vis, fasit }: P<Gruppe<'open'>>) {
-  const h = useHefte()
-  if (o.figure?.kind === 'bar' && o.figure.empty) {
-    const fig = o.figure
-    const s = somTekstliste(sv, fig.cats.length)
-    const verdier = s.map((x) => (x.trim() === '' || Number.isNaN(Number(x.replace(',', '.'))) ? null : Number(x.replace(',', '.'))))
-    return (
-      <div style={kol}>
-        <Soyler fig={fig} verdier={verdier} tittel="Søylediagrammet ditt" />
-        <div style={{ ...rad, gap: 14 }}>
-          {fig.cats.map((c, i) => (
-            <label key={c} style={{ ...rad, gap: 6 }}>
-              <span>{c}</span>
-              <Felt verdi={s[i]} onChange={(v) => sett(s.map((x, k) => (k === i ? v : x)))} etikett={`Høyden på søylen ${c}`} riktig={r[i]} vis={vis} bredde={80} />
-            </label>
-          ))}
-        </div>
-        {fasit && <span style={{ color: 'var(--color-fasit)' }}>Fasit: {fig.cats.map((c, i) => `${c} ${fig.vals[i]}`).join(', ')}</span>}
-      </div>
-    )
-  }
-  const rutenett = o.figure?.kind === 'grid_blank'
-  const nokkelR = `${o.id}.rutenett`
-  const tekst = somTekst(sv)
+function Apen({ o, sv, sett }: P<Gruppe<'open'>>) {
   return (
     <div style={kol}>
-      {rutenett && <FargeRutenett verdi={somTekst(h.t.svar[nokkelR])} onEndre={(v) => h.sett(nokkelR, v)} />}
       <textarea
-        value={tekst}
+        value={somTekst(sv)}
         onChange={(e) => sett(e.target.value)}
         rows={Math.max(2, o.lines ?? 3)}
         aria-label={`Svar på oppgave ${o.nr}`}
@@ -825,16 +519,11 @@ function Apen({ o, sv, sett, r, vis, fasit }: P<Gruppe<'open'>>) {
 const BRETTNAVN: Record<string, string> = {
   sudoku: 'Sudoku',
   kenken: 'KenKen',
-  magic: 'Magisk kvadrat',
-  crossnumber: 'Kryss-tall',
-  pyramid: 'Tallpyramide',
   futoshiki: 'Futoshiki',
   skyscraper: 'Skyskrapergåte',
   killer: 'Killer-sudoku',
-  kakuro: 'Kakuro',
   logic: 'Logikkgitter',
   nonogram: 'Nonogram',
-  numbrix: 'Numbrix',
 }
 
 function BrettOppgaveVisning({ o, sv, sett, vis, fasit }: P<BrettOppgave>) {
@@ -845,29 +534,39 @@ function BrettOppgaveVisning({ o, sv, sett, vis, fasit }: P<BrettOppgave>) {
   return (
     <div style={kol}>
       {o.type === 'logic' && <LogikkTekst o={o} />}
-      {o.type === 'crossnumber' && (
-        <div style={{ display: 'flex', gap: 28, flexWrap: 'wrap' }}>
-          {(['A', 'D'] as const).map((d) => (
-            <div key={d} style={{ minWidth: 180 }}>
-              <h4 style={{ margin: '0 0 6px', font: '700 1rem/1.2 var(--font-display)', color: 'var(--aksent-tekst)' }}>{d === 'A' ? 'Vannrett →' : 'Loddrett ↓'}</h4>
-              {o.entries.filter((e) => e.dir === d).map((e) => (
-                <div key={e.nr} style={{ marginBottom: 4 }}>
-                  <strong>{e.nr}</strong>&nbsp; <Uttrykk e={e.e} />
-                </div>
-              ))}
-            </div>
-          ))}
-        </div>
-      )}
-      {o.type === 'magic' && (
-        <p style={{ margin: 0, color: 'var(--color-dempet)' }}>
-          Tallene: {o.vals.map((v) => String(v).replace('-', '−')).join(', ')}. Summen er <strong style={{ color: 'var(--color-tekst)' }}>{o.S}</strong>.
-        </p>
-      )}
-      <TallBrett brett={brett} verdier={verdier} onEndre={sett} vis={vis} fasit={fasit} navn={`${navn}: ${o.title}`} luft={o.type === 'pyramid'} />
+      <TallBrett brett={brett} verdier={verdier} onEndre={sett} vis={vis} fasit={fasit} navn={`${navn}: ${o.title}`} />
       {o.type === 'logic' && <LogikkTabell o={o} verdier={verdier} fasit={fasit} />}
     </div>
   )
 }
 
 export { antallFelter }
+
+/** Fasiten som tegning i lærervisningen (labyrinter, tall til tall, speiling, fargelegg, finn feil). Tom for resten. */
+export function FasitFigur({ o }: { o: Oppgave }) {
+  switch (o.type) {
+    case 'maze_sq':
+    case 'maze_math':
+    case 'maze_circle':
+      return <LabyrintFasit o={o} />
+    case 'dots':
+      return (
+        <div style={{ background: '#fff', borderRadius: 10, padding: 6, maxWidth: 320 }}>
+          <PrikkerSvg o={o} n={o.vals.length} />
+        </div>
+      )
+    case 'mirror':
+    case 'gridcopy':
+      return <LinjeFasit o={o} />
+    case 'colorcode':
+      return (
+        <div style={{ maxWidth: 220 }}>
+          <FargeBilde o={o} />
+        </div>
+      )
+    case 'finddiff':
+      return <FinnFeilFasit diffs={o.diffs} />
+    default:
+      return null
+  }
+}

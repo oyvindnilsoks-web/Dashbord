@@ -379,7 +379,7 @@
   {
     "id": "mattehefte",
     "navn": "Mattehefte 7",
-    "kort": "Tallknusere – matteheftet for 7. trinn på skjerm, med samme sider og oppgavenummer som papirheftet: prosent, ligninger, sudoku, KenKen og mer, med retting, fasit og «Lytt til oppgaven». Svarene lagres bare på enheten.",
+    "kort": "Tallknusere – matteheftet for 7. trinn på skjerm, med samme sider og oppgavenummer som papirheftet: de fire regneartene, labyrinter, hjernetrim, prikk til prikk, speiling, fargelegg, sudoku og KenKen, med retting, fasit og «Lytt til oppgaven». Svarene lagres bare på enheten.",
     "fag": [
       "matematikk"
     ],
@@ -401,7 +401,7 @@
     "elevUrl": "#mattehefte",
     "kortlenke": "https://bit.ly/4jcQSak",
     "lesMer": {
-      "ingress": "Tallknusere, matteheftet for 7. trinn, på skjerm. Samme sider og oppgavenummer som papirheftet, laget etter LK20: prosent, brøk, regnestrategier, negative tall, ligninger og tallgåter som sudoku og KenKen.",
+      "ingress": "Tallknusere, matteheftet for 7. trinn, på skjerm. Samme sider og oppgavenummer som papirheftet, laget etter LK20: de fire regneartene, regnestrategier, negative tall, ligninger, labyrinter, hjernetrim, prikk til prikk, speiling og fargelegg, og tallgåter som sudoku og KenKen.",
       "bruk": [
         "Elevene åpner heftet og går til samme side som i papirheftet.",
         "De svarer rett på skjermen og får retting med en gang. «Lytt til oppgaven» leser teksten høyt.",

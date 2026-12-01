@@ -43,10 +43,10 @@ export interface Brett {
   felter?: (verdier: readonly string[]) => boolean[]
 }
 
-type GammelBrett = Extract<Oppg, { type: 'sudoku' | 'kenken' | 'magic' | 'crossnumber' | 'pyramid' }>
+type GammelBrett = Extract<Oppg, { type: 'sudoku' | 'kenken' }>
 export type BrettOppgave = Extract<
   Oppg,
-  { type: 'sudoku' | 'kenken' | 'magic' | 'crossnumber' | 'pyramid' | 'futoshiki' | 'skyscraper' | 'killer' | 'kakuro' | 'logic' | 'nonogram' | 'numbrix' }
+  { type: 'sudoku' | 'kenken' | 'futoshiki' | 'skyscraper' | 'killer' | 'logic' | 'nonogram' }
 >
 
 /**
@@ -62,7 +62,6 @@ export const registrerBrett = (type: string, bygger: (o: any) => Brett) => {
 export const erBrett = (o: Oppg): o is BrettOppgave => o.type in BYGGERE
 
 const siffer = (n: number) => Array.from({ length: n }, (_, i) => String(i + 1))
-const INGEN: [boolean, boolean, boolean, boolean] = [false, false, false, false]
 
 export function sudokuBoks(n: number): [number, number] {
   return n === 4 ? [2, 2] : n === 6 ? [2, 3] : [3, 3]
@@ -74,9 +73,6 @@ export function lagBrett(o: BrettOppgave): Brett {
 
 function lagSudoku(o: Extract<BrettOppgave, { type: 'sudoku' }>): Brett { return bygg(o) }
 function lagKenken(o: Extract<BrettOppgave, { type: 'kenken' }>): Brett { return bygg(o) }
-function lagMagisk(o: Extract<BrettOppgave, { type: 'magic' }>): Brett { return bygg(o) }
-function lagKryss(o: Extract<BrettOppgave, { type: 'crossnumber' }>): Brett { return bygg(o) }
-function lagPyramide(o: Extract<BrettOppgave, { type: 'pyramid' }>): Brett { return bygg(o) }
 
 function bygg(o: GammelBrett): Brett {
   let rader: BrettCelle[][]
@@ -117,35 +113,6 @@ function bygg(o: GammelBrett): Brett {
       taster = siffer(o.n)
       break
     }
-    case 'magic': {
-      rader = Array.from({ length: o.n }, (_, r) =>
-        Array.from({ length: o.n }, (_, c) => {
-          const v = o.puz[r * o.n + c]
-          return { gitt: v ? String(v) : undefined, sol: String(o.sol[r * o.n + c]), tykk: INGEN }
-        }),
-      )
-      maksTegn = Math.max(...o.sol.map((v) => String(v).length))
-      taster = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '−']
-      break
-    }
-    case 'crossnumber': {
-      rader = o.pattern.map((rad, r) =>
-        [...rad].map((ch, c) =>
-          ch === '#'
-            ? { svart: true, tykk: INGEN }
-            : { sol: String(o.solution[r][c]), etikett: o.numbers[`${r},${c}`] ? String(o.numbers[`${r},${c}`]) : undefined, tykk: INGEN },
-        ),
-      )
-      taster = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']
-      break
-    }
-    case 'pyramid': {
-      const gitt = new Set(o.given.map(([r, i]) => `${r},${i}`))
-      rader = o.sol.map((rad, r) => rad.map((v, i) => ({ gitt: gitt.has(`${r},${i}`) ? String(v) : undefined, sol: String(v), tykk: INGEN })))
-      maksTegn = Math.max(...o.sol.flat().map((v) => String(v).length))
-      taster = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']
-      break
-    }
   }
   const antallFelt = rader.flat().filter((c) => !c.svart && !c.gitt).length
   return { rader, maksTegn, taster, antallFelt }
@@ -176,9 +143,6 @@ export function rettFelter(b: Brett, verdier: readonly string[]): boolean[] {
 
 registrerBrett('sudoku', lagSudoku)
 registrerBrett('kenken', lagKenken)
-registrerBrett('magic', lagMagisk)
-registrerBrett('crossnumber', lagKryss)
-registrerBrett('pyramid', lagPyramide)
 
 // ---------- Regler (brukes til å kontrollere at fasiten er gyldig og entydig)
 
@@ -297,28 +261,4 @@ export function antallKenkenLosninger(o: Extract<Oppg, { type: 'kenken' }>, gren
   }
   rek(0)
   return antall
-}
-
-/** Alle rader, kolonner og begge diagonaler har summen S, og tallene i listen brukes én gang hver. */
-export function magiskOk(n: number, v: readonly number[], S: number, tillatte?: readonly number[]): boolean {
-  const sum = (idx: number[]) => idx.reduce((a, i) => a + v[i], 0)
-  const rad = (r: number) => Array.from({ length: n }, (_, c) => r * n + c)
-  const kol = (c: number) => Array.from({ length: n }, (_, r) => r * n + c)
-  for (let i = 0; i < n; i++) if (sum(rad(i)) !== S || sum(kol(i)) !== S) return false
-  if (sum(Array.from({ length: n }, (_, i) => i * n + i)) !== S) return false
-  if (sum(Array.from({ length: n }, (_, i) => i * n + (n - 1 - i))) !== S) return false
-  if (tillatte && [...v].sort((a, b) => a - b).join() !== [...tillatte].sort((a, b) => a - b).join()) return false
-  return true
-}
-
-/** Hvert tall i en tallpyramide er summen av de to under. */
-export const pyramideOk = (sol: readonly (readonly number[])[]) =>
-  sol.every((rad, r) => r === sol.length - 1 || rad.every((v, i) => v === sol[r + 1][i] + sol[r + 1][i + 1]))
-
-/** Kryss-tall: hvert svar står riktig i rutene sine, og regnestykkene gir svaret. */
-export function kryssTallOk(o: Extract<Oppg, { type: 'crossnumber' }>, regn: (e: string) => number | null): boolean {
-  return o.entries.every((e) => {
-    const sifre = Array.from({ length: e.len }, (_, i) => (e.dir === 'A' ? o.solution[e.r][e.c + i] : o.solution[e.r + i][e.c])).join('')
-    return sifre === String(e.a) && regn(e.e) === e.a
-  })
 }

@@ -12,7 +12,7 @@ import { bingoStatusMatte, fremdrift, harSvar, NOKKEL, sideStatus } from '../fea
 import type { Side } from '../features/mattehefte/typer'
 import { Fremdrift, HefteKontekst, HjorneNav, Nullstill, OK, Statusprikk, useHefte, type HefteApi } from './HefteGrunn'
 import { Html } from './MatteFigurer'
-import { OppgaveKort } from './MatteOppgaver'
+import { FasitFigur, OppgaveKort } from './MatteOppgaver'
 
 const TITTEL = 'Mattehefte 7'
 const knappLenke: CSSProperties = { ...knapp, minHeight: 44, display: 'inline-flex', alignItems: 'center' }
@@ -61,7 +61,7 @@ function Innhold({ onNullstill }: { onNullstill: () => void }) {
       <BingoKort />
       <section style={{ display: 'flex', gap: 24, flexWrap: 'wrap', alignItems: 'center' }}>
         <div aria-hidden style={{ width: 'min(100%, 300px)', aspectRatio: '7 / 4', borderRadius: 20, background: TONER.petrol.fyll, display: 'grid', placeItems: 'center', color: '#fff', font: '700 2.6rem/1 var(--font-display)', letterSpacing: '.02em', border: `4px solid ${TONER.sennep.fyll}` }}>
-          % + − ÷ x
+          + − · : =
         </div>
         <div style={{ flex: '1 1 300px', display: 'flex', flexDirection: 'column', gap: 12 }}>
           <h2 style={{ margin: 0, font: '700 clamp(1.6rem, 4vw, 2.3rem)/1.1 var(--font-display)' }}>{meta.undertittel}</h2>
@@ -329,7 +329,7 @@ function Laerer({ onNullstill, onVisFasit }: { onNullstill: () => void; onVisFas
     <VerktoySide tittel="For læreren" verktoy={<a href="#mattehefte" style={knappLenke}>Innhold</a>}>
       <section style={{ ...kort, maxWidth: 820 }}>
         <p style={{ margin: 0 }}>
-          Dette er den digitale utgaven av <em>{meta.tittel}</em> («{meta.undertittel}»). Sidetall og oppgavenummer er de samme som i papirheftet, så elever med papir og skjerm kan følge med på samme side. Lukkede oppgaver (tall, brøk, avkrysning, sant/usant, koble, brett) rettes med «Sjekk svar». Fasiten vises bare når eleven ber om den. Åpne oppgaver krysses av som «Gjort».
+          Dette er den digitale utgaven av <em>{meta.tittel}</em> («{meta.undertittel}»). Sidetall og oppgavenummer er de samme som i papirheftet, så elever med papir og skjerm kan følge med på samme side. Lukkede oppgaver (tall, avkrysning, sant/usant, labyrinter, tegning, fargelegging, brett) rettes med «Sjekk svar». Fasiten vises bare når eleven ber om den. Åpne oppgaver krysses av som «Gjort».
         </p>
         <p style={{ margin: 0, color: 'var(--color-dempet)' }}>Svarene lagres bare i nettleseren på enheten eleven bruker, uten navn og uten nettverk. Delte maskiner bør nullstilles mellom elever.</p>
         <label style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 44, cursor: 'pointer', fontWeight: 600 }}>
@@ -354,6 +354,8 @@ function Laerer({ onNullstill, onVisFasit }: { onNullstill: () => void; onVisFas
                   <td style={{ ...celle, fontWeight: 700 }}>{m.id}</td>
                   <td style={celle}>{m.tekst}</td>
                   <td style={celle}>
+                    {m.dekning === 'ingen' && <em style={{ color: 'var(--color-dempet)' }}>Ikke dekket i denne utgaven</em>}
+                    {m.dekning === 'delvis' && <div style={{ color: 'var(--color-dempet)', fontSize: '.88rem' }}>Delvis dekket: bare hele tall.</div>}
                     {ss.map((s, k) => (
                       <span key={s.id}>
                         {k > 0 && ', '}
@@ -370,14 +372,17 @@ function Laerer({ onNullstill, onVisFasit }: { onNullstill: () => void; onVisFas
 
       <section id="fasit" style={{ ...kort }}>
         <h2 style={{ margin: 0, font: '700 1.25rem/1.2 var(--font-display)' }}>Fasit (side for side)</h2>
-        <p style={{ margin: 0, color: 'var(--color-dempet)' }}>Samme svar som fasitsidene bakerst i papirheftet. Fasiten er regnet ut av kode. Åpne oppgaver har eksempelsvar. Sudoku, KenKen og de andre brettene står som tekst her, og vises ferdig utfylt med «Vis fasit» på selve oppgaven.</p>
+        <p style={{ margin: 0, color: 'var(--color-dempet)' }}>Samme svar som fasitsidene (side 50–60) bakerst i papirheftet. Fasiten er regnet ut av kode. Åpne oppgaver har eksempelsvar. Labyrinter, tall-til-tall, speiling, rutenett-tegning, fargelegg og finn-feil vises som tegning. Sudoku og de andre brettene står som tekst her, og vises ferdig utfylt med «Vis fasit» på selve oppgaven.</p>
         {sider.filter((s) => oppgaverPaaSiden(s).length).map((s) => (
           <details key={s.id}>
             <summary style={{ minHeight: 44, display: 'flex', alignItems: 'center', cursor: 'pointer', fontWeight: 600 }}>Side {s.nr} · {s.title}</summary>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '4px 0 10px 12px', color: 'var(--color-fasit)' }}>
               {oppgaverPaaSiden(s).map((o) => (
-                <div key={o.id}>
-                  <strong>Oppg. {o.nr}</strong> <Html h={fasitHtml(o) || '<i>Se oppgaven (Vis fasit).</i>'} />
+                <div key={o.id} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                  <div>
+                    <strong>Oppg. {o.nr}</strong> <Html h={fasitHtml(o) || '<i>Se oppgaven (Vis fasit).</i>'} />
+                  </div>
+                  <FasitFigur o={o} />
                 </div>
               ))}
             </div>
@@ -388,11 +393,15 @@ function Laerer({ onNullstill, onVisFasit }: { onNullstill: () => void; onVisFas
       <section style={{ ...kort, maxWidth: 820 }}>
         <h2 style={{ margin: 0, font: '700 1.25rem/1.2 var(--font-display)' }}>Slik er heftet tilpasset skjerm</h2>
         <ul style={{ margin: 0, paddingLeft: 22, display: 'flex', flexDirection: 'column', gap: 4, color: 'var(--color-dempet)' }}>
-          <li>Skrive svar → svarfelt som godtar komma eller punktum, mellomrom i store tall, enhet og % etter tallet og brøk som 3/4.</li>
+          <li>Skrive svar → svarfelt som godtar komma eller punktum, mellomrom i store tall og brøk som 3/4. Regning med oppstilling, gangetabell og tekstoppgaver rettes som tall.</li>
           <li>Trekke streker mellom ting → trykk på bokstaven. Sortere → trykk på tallene i rekkefølge. Tallinje → trykk på linja, bruk piltastene eller ◀ ▶.</li>
-          <li>Sudoku (også bokstav og diagonal), KenKen, Killer, Futoshiki, skyskraper, Kakuro, Numbrix, magiske kvadrater, kryss-tall og tallpyramider → trykk på en rute og skriv tallet eller bokstaven (tastatur eller paletten).</li>
-          <li>Nonogram → velg «Fyll» eller «Kryss» og trykk på rutene. Logikkgitter → velg ✗ eller ✓ og trykk i gitteret; svar-tabellen fylles ut av ✓-merkene. Bare ✓ rettes, kryss er hjelpemerker.</li>
-          <li>Fyrstikkgåter → skriv det riktige regnestykket (én fyrstikk flyttet; du trenger ikke flytte noe på skjermen). Kodeknekker og vektgåter → skriv svaret som tall.</li>
+          <li>Labyrinter (rute og matte) → dra med musa, eller trykk på ruta du vil til (også langt unna på rett linje). Piltastene flytter. «Sjekk svar» sier om veien er riktig. Sirkellabyrinten gjøres på papir, med «Vis fasit».</li>
+          <li>Tall til tall → trykk prikkene i rekkefølge, så tegnes streken og den ferdige figuren vises. Feil prikk gir en mild beskjed. «Forstørr» gjør prikkene lettere å treffe.</li>
+          <li>Speiling og tegning etter rutenett → trykk på ett punkt og så på neste for å trekke en strek. Trykk på samme to punkter igjen for å fjerne streken. «Sjekk svar» farger riktige streker grønne og feil røde.</li>
+          <li>Fargelegg etter svar → velg farge i fargekoden og trykk på ruta. «Sjekk svar» merker feil ruter, og det ferdige bildet vises når alt er riktig.</li>
+          <li>Finn de fem feilene → trykk på forskjellene i bilde B. Tell former → skriv antallet. Hvilket tall passer ikke → trykk på tallet.</li>
+          <li>Sudoku (også bokstav og diagonal), KenKen, Killer, Futoshiki og skyskraper → trykk på en rute og skriv tallet eller bokstaven (tastatur eller paletten). Nonogram → velg «Fyll» eller «Kryss» og trykk på rutene. Logikkgitter → velg ✗ eller ✓ og trykk i gitteret.</li>
+          <li>Fyrstikkgåter → skriv det riktige regnestykket (én fyrstikk flyttet; du trenger ikke flytte noe på skjermen). Kodeknekker → skriv koden som tall.</li>
           <li>«Lytt til oppgaven» leser tekstoppgaver høyt med talesyntesen i nettleseren (norsk stemme hvis den finnes).</li>
           <li>Oppgaver som bare kan gjøres på papir er merket «Gjør på papir».</li>
         </ul>

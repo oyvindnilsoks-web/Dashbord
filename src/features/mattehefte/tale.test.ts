@@ -18,11 +18,11 @@ describe('tilTale', () => {
 
 describe('lytteTekst', () => {
   it('leser instruksjon og spørsmål, og tekstoppgaver har lyttknapp', () => {
-    const o = oppgaverPaaSiden(sider.find((s) => s.id === 'prosent3')!)[1]
+    const o = oppgaverPaaSiden(sider.find((s) => s.id === 'ops6')!)[1]
     expect(o.type).toBe('word')
     const t = lytteTekst(o)
-    expect(t).toContain('Vis utregningen')
-    expect(t).toContain('25 prosent avslag')
+    expect(t).toContain('Skriv regnestykket og svaret')
+    expect(t).toContain('348 pepperkaker')
     expect(harLangTekst(o)).toBe(true)
   })
   it('alle tekstoppgaver gir tekst uten HTML', () => {

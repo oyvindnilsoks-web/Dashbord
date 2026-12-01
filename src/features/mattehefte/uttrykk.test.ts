@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { brok } from './tall'
-import { losningerAvUlikhet, regn, rettLigning, rettMal, rettParentes, tolk } from './uttrykk'
+import { regn, rettLigning, rettParentes, tolk } from './uttrykk'
 import { vis, htmlTilTekst } from './notasjon'
 
 describe('regn', () => {
@@ -49,29 +49,13 @@ describe('rettLigning', () => {
   })
 })
 
-describe('ulikheter', () => {
-  it('finner hvilke hele tall som passer', () => {
-    expect(losningerAvUlikhet('8x ≤ 120', 0, 40)).toEqual(Array.from({ length: 16 }, (_, i) => i))
-    expect(losningerAvUlikhet('x>=38', 0, 40)).toEqual([38, 39, 40])
-    expect(losningerAvUlikhet('120 >= 8x', 0, 3)).toEqual([0, 1, 2, 3])
-    expect(losningerAvUlikhet('x = 3', 0, 5)).toBeNull()
-    expect(losningerAvUlikhet('8 < 9', 0, 5)).toBeNull()
-  })
-})
-
-describe('parenteser og «Nå målet»', () => {
+describe('parenteser', () => {
   it('«ett par parenteser»', () => {
     expect(rettParentes('(2 + 3) * 4', '2 + 3 * 4', '20')).toBe(true)
     expect(rettParentes('4 * (2 + 3)', '2 + 3 * 4', '20')).toBe(true)
     expect(rettParentes('2 + (3 * 4)', '2 + 3 * 4', '20')).toBe(false)
     expect(rettParentes('((2 + 3)) * 4', '2 + 3 * 4', '20')).toBe(false)
     expect(rettParentes('20', '2 + 3 * 4', '20')).toBe(false)
-  })
-  it('«Nå målet» bruker alle tallene én gang', () => {
-    expect(rettMal('(3 − 2) · (4 · 6)', [2, 3, 4, 6], 24)).toBe(true)
-    expect(rettMal('2*3*4*1', [2, 3, 4, 6], 24)).toBe(false)
-    expect(rettMal('6*4', [2, 3, 4, 6], 24)).toBe(false)
-    expect(rettMal('2*3*4*6/6', [2, 3, 4, 6], 24)).toBe(false)
   })
 })
 

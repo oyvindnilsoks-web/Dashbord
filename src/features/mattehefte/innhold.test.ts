@@ -1,16 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { bingoStatusMatte } from './status'
-import { bingoRuter, erFasitside, finnSide, maalSider, meta, oppgaverPaaSiden, sider } from './innhold'
-import { antallFelter, erLukket, fasitHtml, fasitSvar, rett, type Oppgave } from './retting'
+import { bingoRuter, erFasitside, finnSide, maalSider, meta, oppgaverPaaSiden, sider, SISTE_INNHOLDSSIDE, SISTE_SIDE_I_PAPIRHEFTET } from './innhold'
+import { antallFelter, erLukket, fasitHtml, fasitSvar, harTegnetFasit, rett, type Oppgave } from './retting'
 import {
   antallKenkenLosninger,
   antallSudokuLosninger,
   erBrett,
   kenkenOk,
-  kryssTallOk,
   lagBrett,
-  magiskOk,
-  pyramideOk,
   sudokuKonflikter,
 } from './rutenett'
 import kopi from '../../data/mattehefte.json'
@@ -22,44 +19,51 @@ const KILDE = '/home/claude/mattehefte/data/innhold.json'
 const alle = sider.flatMap((s) => oppgaverPaaSiden(s).map((o) => ({ s, o })))
 
 describe('sidene i papirheftet er med', () => {
-  it('har alle 57 innholdssider i riktig rekkefølge med sidetall 1–57', () => {
-    expect(sider).toHaveLength(57)
-    expect(sider.map((s) => s.nr)).toEqual(Array.from({ length: 57 }, (_, i) => i + 1))
+  it('har alle 49 innholdssider i riktig rekkefølge med sidetall 1–49 (som papirheftet)', () => {
+    expect(sider).toHaveLength(49)
+    expect(sider.map((s) => s.nr)).toEqual(Array.from({ length: 49 }, (_, i) => i + 1))
     expect(sider[0].kind).toBe('forside')
     expect(sider[1].kind).toBe('bingo')
+    expect(SISTE_INNHOLDSSIDE).toBe(49)
+    expect(SISTE_SIDE_I_PAPIRHEFTET).toBe(60)
   })
   it('finner sider på sidetall og på id', () => {
-    expect(finnSide('5')?.id).toBe('prosent1')
-    expect(finnSide('prosent1')?.nr).toBe(5)
+    expect(finnSide('5')?.id).toBe('ops1')
+    expect(finnSide('ops1')?.nr).toBe(5)
     expect(finnSide('0')).toBeUndefined()
     expect(finnSide('99')).toBeUndefined()
     expect(finnSide('laerer')?.nr).toBe(3) // siden «Til læreren»; lærervisningen ruter Mattehefte.tsx før oppslag
   })
-  it('fasitsidene (58–66) ligger i lærervisningen', () => {
-    expect(erFasitside(57)).toBe(false)
-    expect(erFasitside(58)).toBe(true)
-    expect(erFasitside(66)).toBe(true)
-    expect(erFasitside(67)).toBe(false)
+  it('fasitsidene (50–60) ligger i lærervisningen', () => {
+    expect(erFasitside(49)).toBe(false)
+    expect(erFasitside(50)).toBe(true)
+    expect(erFasitside(60)).toBe(true)
+    expect(erFasitside(61)).toBe(false)
   })
-  it('alle sider i JSON finnes digitalt: hver side i kilden har en side i appen med samme tittel og oppgaver', () => {
+  it('alle sider i JSON finnes digitalt: hver side i kilden har en side i appen med samme id, tittel og oppgaver', () => {
     const rå = (kopi as unknown as { sider: { id: string; title: string; tasks: { id: string; type: string }[] }[] }).sider
     expect(sider).toHaveLength(rå.length)
     rå.forEach((r, i) => {
+      expect(sider[i].id).toBe(r.id)
       expect(sider[i].title).toBe(r.title)
+      expect(sider[i].tasks.map((t) => t.id)).toEqual(r.tasks.map((t) => t.id))
       expect(sider[i].tasks.map((t) => t.type)).toEqual(r.tasks.map((t) => t.type))
     })
   })
-  it('doble id-er i kilden (to sider med id «kode1») gjøres unike i appen', () => {
+  it('side-id og oppgave-id er unike rett fra kilden (mast1 er ikke lenger doblet)', () => {
     const ider = sider.map((s) => s.id)
     expect(new Set(ider).size).toBe(ider.length)
-    expect(finnSide('kode1')?.title).toBe('Les en tabell med kode')
-    expect(finnSide('kode1_2')?.title).toBe('Kodeknekkeren')
-    expect(finnSide('53')?.id).toBe('kode1_2')
+    expect(finnSide('mast1')?.title).toBe('Kodeknekkeren')
+    expect(finnSide('kode1')).toBeUndefined()
   })
-  it('hver oppgave i de nye sidene (45–57) har digital visning: brett, retting eller «Gjort»', () => {
-    const nye = sider.slice(44).flatMap((s) => oppgaverPaaSiden(s))
-    expect(nye.length).toBeGreaterThan(30)
-    for (const o of nye) expect(erLukket(o) || o.type === 'open', `${o.id} (${o.type})`).toBe(true)
+  it('hver oppgave på hver side har digital visning: retting, brett eller «Gjør på papir» (sirkellabyrint) / «Gjort» (åpne)', () => {
+    expect(alle.length).toBeGreaterThan(100)
+    for (const { o } of alle) expect(erLukket(o) || o.type === 'open' || o.type === 'maze_circle', `${o.id} (${o.type})`).toBe(true)
+  })
+  it('bare sirkellabyrinten er «Gjør på papir», og den har fasit (veien)', () => {
+    const papir = alle.filter((x) => !erLukket(x.o) && x.o.type !== 'open')
+    expect(papir.map((x) => x.o.type)).toEqual(['maze_circle'])
+    expect(harTegnetFasit(papir[0].o)).toBe(true)
   })
   it('hver side har tittel, seksjon som finnes og unike oppgave-id-er', () => {
     const ider = new Set<string>()
@@ -73,17 +77,24 @@ describe('sidene i papirheftet er med', () => {
     }
     expect(ider.size).toBe(sider.reduce((a, s) => a + s.tasks.length, 0))
   })
-  it('hver oppgave er med: hver type har en visning og retting', () => {
+  it('hver type i heftet har en visning og retting (og ingen type er ukjent)', () => {
     const typer = new Set(alle.map((x) => x.o.type))
-    for (const t of typer) expect(['calc', 'word', 'tf', 'mc', 'match', 'table', 'equation', 'eqword', 'ineq', 'ineqword', 'stat', 'numline_read', 'numline_mark', 'compare', 'order', 'parens', 'target', 'open', 'program', 'riddle', 'sudoku', 'kenken', 'magic', 'crossnumber', 'pyramid', 'futoshiki', 'skyscraper', 'killer', 'kakuro', 'logic', 'matchsticks', 'code', 'weights', 'nonogram', 'numbrix']).toContain(t)
+    const kjente = ['calc', 'word', 'tf', 'mc', 'equation', 'eqword', 'ineq', 'numline_read', 'numline_mark', 'compare', 'order', 'parens', 'open', 'sudoku', 'kenken', 'futoshiki', 'skyscraper', 'killer', 'logic', 'matchsticks', 'code', 'nonogram', 'arith', 'multable', 'maze_sq', 'maze_circle', 'maze_math', 'dots', 'mirror', 'gridcopy', 'colorcode', 'finddiff', 'shapecount', 'oddone']
+    for (const t of typer) expect(kjente).toContain(t)
+    for (const t of ['arith', 'multable', 'maze_sq', 'maze_circle', 'maze_math', 'dots', 'mirror', 'gridcopy', 'colorcode', 'finddiff', 'shapecount', 'oddone', 'nonogram']) expect(typer.has(t as never), t).toBe(true)
   })
-  it('alle 14 sudokubrett er med (12 vanlige, bokstav og diagonal)', () => {
-    expect(alle.filter((x) => x.o.type === 'sudoku')).toHaveLength(14)
+  it('alle 10 sudokubrett er med', () => {
+    expect(alle.filter((x) => x.o.type === 'sudoku')).toHaveLength(10)
   })
-  it('kompetansemålene peker på sider som finnes, og alle mål brukes', () => {
+  it('kompetansemålene: mål med dekning «ingen» har ingen sider, de andre har sider', () => {
     const m = maalSider()
     expect(m).toHaveLength(meta.maal.length)
-    for (const x of m) expect(x.sider.length, `mål ${x.maal.id}`).toBeGreaterThan(0)
+    expect(m.filter((x) => x.maal.dekning === 'ingen').map((x) => x.maal.id)).toEqual([1, 8, 10, 11])
+    expect(m.filter((x) => x.maal.dekning === 'delvis').map((x) => x.maal.id)).toEqual([2])
+    for (const x of m) {
+      if (x.maal.dekning === 'ingen') expect(x.sider, `mål ${x.maal.id}`).toHaveLength(0)
+      else expect(x.sider.length, `mål ${x.maal.id}`).toBeGreaterThan(0)
+    }
   })
   it('bingoen har 24 aktiviteter og blir 5×5 med FREE i midten', () => {
     const r = bingoRuter(sider[1])
@@ -107,9 +118,11 @@ describe('fasit i appen = fasit i JSON', () => {
       expect(r.every(Boolean), `${o.id} (${o.type}): ${JSON.stringify(r)}`).toBe(true)
     }
   })
-  it('tomme svar er aldri riktige', () => {
+  it('tomme svar er aldri riktige (hvite ruter i fargelegg-bildene skal være tomme, så de teller ikke som svar)', () => {
     for (const { o } of alle.filter((x) => erLukket(x.o))) {
-      expect(rett(o, undefined).some(Boolean), o.id).toBe(false)
+      const r = rett(o, undefined)
+      if (o.type === 'colorcode') expect(r.every(Boolean), o.id).toBe(false)
+      else expect(r.some(Boolean), o.id).toBe(false)
     }
   })
   it('hvert lukket svar er funnet av kode: verdien `v` stemmer med uttrykket `e`', () => {
@@ -156,19 +169,6 @@ describe('brettene', () => {
       expect(o.cages.flatMap((b) => b.cells)).toHaveLength(o.n * o.n)
     }
   })
-  it('magiske kvadrater: alle summer er like og tallene brukes én gang', () => {
-    for (const o of brett.filter((b) => b.type === 'magic')) {
-      expect(magiskOk(o.n, o.sol, o.S, o.vals), o.id).toBe(true)
-      o.puz.forEach((v, i) => v && expect(v, o.id).toBe(o.sol[i]))
-    }
-  })
-  it('kryss-tall og tallpyramider stemmer', () => {
-    for (const o of brett.filter((b) => b.type === 'crossnumber')) expect(kryssTallOk(o, (e) => { const v = regn(e); return v && v.n === 1 ? v.t : null }), o.id).toBe(true)
-    for (const o of brett.filter((b) => b.type === 'pyramid')) {
-      expect(pyramideOk(o.sol), o.id).toBe(true)
-      for (const [r, i, v] of o.given) expect(o.sol[r][i], o.id).toBe(v)
-    }
-  })
   it('brettformatet har like mange felt som oppgaven har tomme ruter', () => {
     for (const o of brett) {
       const b = lagBrett(o)
@@ -176,15 +176,14 @@ describe('brettene', () => {
       expect(b.rader.flat().every((c) => c.svart || c.sol !== undefined)).toBe(true)
     }
   })
-  it('retter ett og ett felt og godtar minustegn i magiske kvadrater', () => {
-    const m = brett.find((b) => b.type === 'magic' && b.vals[0] === -3)!
+  it('retter ett og ett felt: én feil verdi gir nøyaktig ett feil felt', () => {
+    const m = brett.find((b) => b.type === 'sudoku')!
     const b = lagBrett(m)
-    const svar = b.rader.flat().map((c) => (c.gitt ? '' : c.sol!.replace('-', '−')))
+    const svar = b.rader.flat().map((c) => (c.gitt ? '' : c.sol!))
     expect(rett(m, svar).every(Boolean)).toBe(true)
-    expect(rett(m, svar.map((s) => s.replace('−', '-'))).every(Boolean)).toBe(true)
     const feil = [...svar]
     const i = feil.findIndex((s) => s !== '')
-    feil[i] = '99'
+    feil[i] = '9'.repeat(1) === feil[i] ? '8' : '9'
     expect(rett(m, feil).filter((x) => !x)).toHaveLength(1)
   })
   it('delvis utfylt brett: bare ferdige og riktige ruter teller', () => {
