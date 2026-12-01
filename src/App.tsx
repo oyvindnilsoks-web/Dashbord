@@ -12,6 +12,7 @@ import OmApp from './verktoy/OmApp'
 const Aktivitetshefte = lazy(() => import('./verktoy/Aktivitetshefte'))
 const Sjakk = lazy(() => import('./verktoy/Sjakk'))
 const Mattehefte = lazy(() => import('./verktoy/Mattehefte'))
+const Animasjon = lazy(() => import('./verktoy/Animasjon'))
 
 function useRute(): Rute {
   const [rute, setRute] = useState(() => parseRute(location.hash))
@@ -52,6 +53,12 @@ export default function App() {
       return (
         <Suspense fallback={<p style={{ padding: 32, color: 'var(--color-dempet)' }}>Laster sjakkbrettet …</p>}>
           <Sjakk />
+        </Suspense>
+      )
+    case 'animasjon':
+      return (
+        <Suspense fallback={<p style={{ padding: 32, color: 'var(--color-dempet)' }}>Laster animasjonsstudioet …</p>}>
+          <Animasjon />
         </Suspense>
       )
     case 'mattehefte':
