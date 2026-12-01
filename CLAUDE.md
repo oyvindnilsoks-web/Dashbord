@@ -10,6 +10,7 @@ All UI-tekst og alle identifikatorer er på norsk bokmål.
 - Besøkstelling: GoatCounter via `src/lib/teller.ts`. Send aldri mer enn appnavnet (se `features/besok.ts`).
 - Hjemskjermen er et lite «OS» (`src/components/Skrivebord.tsx`): rekkefølge, mapper, dokk, skjulte apper, bakgrunn og notat lagres i localStorage (`tavla.skrivebord`, eget bilde i `tavla.bakgrunnsbilde`). Logikken ligger i `features/skrivebord.ts`; `rensOppsett` tilpasser lagret oppsett når apper legges til eller fjernes.
 - Klasselister lagres kun i localStorage (`src/lib/lagring.ts`). Ikke send elevnavn til noen server.
+  Unntak: Julehighscore (`public/highscore/`) lagrer kallenavn/fornavn + initial i Supabase (EU) etter Øyvinds ønske; se README.
 - `src/components/` — UI med inline style-objekter og tokens via `var(--color-*)` (definert i `src/styles.css`).
 
 ## Regler

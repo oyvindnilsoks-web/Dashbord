@@ -47,9 +47,14 @@ Hjemskjermen fungerer som et lite operativsystem, og alt lagres bare på enheten
 ## Julehighscore (Cork7)
 
 `public/highscore/` er en frittstående side (ikke React) for julekonkurransen i Cork7 på 7. trinn:
-`index.html` er highscore-tavla (PIN-lås for voksne, voksen-rekord, konfetti) og `plakat.html` er A4-plakaten
-til laminering. Listen lagres i localStorage på maskinen den oppdateres fra. Stilene er Tailwind bygget til
-`highscore.css`; etter endringer i klassene i `index.html`, bygg på nytt med
+`index.html` er highscore-tavla og `plakat.html` er A4-plakaten til laminering.
+
+Lista er **felles**: den lagres i Supabase-prosjektet `ifsjiuyfblsfozmvdett` (EU) i tabellen `tavla_highscore`,
+uavhengig av GloseMester. Skjemaet ligger i `supabase/julehighscore.sql` (kjøres direkte, ikke som
+GloseMester-migrering). Alle kan lese tavla; endringer krever PIN, som sjekkes og lagres som hash på serveren,
+med sperre etter fem feil. Sidene henter tavla hvert 15. sekund. Bruk fornavn + initial eller kallenavn.
+
+Stilene er Tailwind bygget til `highscore.css`; etter endringer i klassene i `index.html`, bygg på nytt med
 `npx tailwindcss@3 -i inn.css -o public/highscore/highscore.css --content public/highscore/index.html --minify`
 (der `inn.css` har de tre `@tailwind`-linjene).
 

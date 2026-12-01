@@ -290,20 +290,32 @@
   <script>
     (function () {
       'use strict';
-      // Samme lagring som highscore-siden (index.html). Plakaten leser bare, den endrer ingenting.
-      var NOKKEL = 'cork7_julekonkurranse_7trinn_v1';
+      // Henter fellestavla (samme som highscore-siden). Plakaten leser bare, den endrer ingenting.
+      var SUPABASE_URL = 'https://ifsjiuyfblsfozmvdett.supabase.co';
+      var SUPABASE_KEY = 'sb_publishable_9Eos2KhmOqSL8-LJs8Yxgw_MCPRHTU-';
+      var CACHE_KEY = 'cork7_tavle_cache_v2';
+      var tavle = null;
       var lys = document.querySelector('.lysrekke');
       for (var i = 0; i < 22; i++) lys.appendChild(document.createElement('span'));
 
-      function les() {
-        try { return JSON.parse(localStorage.getItem(NOKKEL) || 'null'); } catch (e) { return null; }
+      function lesCache() {
+        try { return JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); } catch (e) { return null; }
+      }
+      function hent() {
+        return fetch(SUPABASE_URL + '/rest/v1/rpc/tavla_highscore_hent', {
+          method: 'POST',
+          headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ p_tavle: 'cork7-7trinn' })
+        }).then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (svar) { tavle = svar && svar.data ? svar.data : lesCache(); tegn(); })
+          .catch(function () { tavle = lesCache(); tegn(); });
       }
       function poeng(n) { return Number(n || 0).toLocaleString('nb-NO'); }
       function sett(id, tekst) { document.getElementById(id).textContent = tekst || ''; }
 
       function tegn() {
         var fyll = document.getElementById('fyll').checked;
-        var d = fyll ? les() : null;
+        var d = fyll ? tavle : null;
         var elever = d && Array.isArray(d.students) ? d.students.slice().sort(function (a, b) { return b.score - a.score; }) : [];
         var tbody = document.getElementById('rader');
         tbody.innerHTML = '';
@@ -324,7 +336,9 @@
         sett('voksen-poeng', v ? poeng(v.score) : '');
       }
 
-      document.getElementById('fyll').addEventListener('change', tegn);
+      document.getElementById('fyll').addEventListener('change', function () {
+        if (this.checked && !tavle) hent(); else tegn();
+      });
       tegn();
     })();
   </script>
