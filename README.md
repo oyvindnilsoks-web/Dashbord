@@ -20,7 +20,7 @@ i lærerens nettleser (localStorage), aldri på en server.
 | `#ordbingo` | Lærerens opprop, egne ordlister, QR til elevbrett |
 | `#ordbingo/elev/<str>/<navn>/<svar>` | Elevbrett; hele svarlista ligger i lenken, så elevene trenger ingen server |
 | `#ordbingo/utskrift` | Brett på papir, to per A4-side |
-| `#aktivitetshefte` | Aktivitetshefte 7 Engelsk (Word Explorers): oppgaver med retting, kryssord og ordjakter. Svar lagres per enhet |
+| `#aktivitetshefte` | Engelskhefte 7 (Word Explorers): oppgaver med retting, kryssord og ordjakter. Svar lagres per enhet |
 | `#aktivitetshefte/laerer` | Kompetansemål og «vis fasit på alle oppgaver» |
 | `#sjakk` | Sjakk mot datamaskinen, ti nivåer. Motoren (`features/sjakk/`) har eget raskt brett (perft-testet) og regner i en Web Worker. Spillet lagres per enhet |
 | `#om/<id>` | «Les mer» om en app: beskrivelse, slik bruker du den i timen, tips og skjermbilder (`lesMer` i `apper.json`, bilder i `public/skjermbilder/`) |

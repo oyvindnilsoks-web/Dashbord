@@ -1,4 +1,4 @@
-// Felles byggeklosser for Aktivitetshefte 7 Engelsk: blokker (tekst, bokser, tabeller, lesetekster). Tilstand, stil og skall ligger i HefteGrunn.
+// Felles byggeklosser for Engelskhefte 7: blokker (tekst, bokser, tabeller, lesetekster). Tilstand, stil og skall ligger i HefteGrunn.
 import { type CSSProperties } from 'react'
 import { lydfil } from '../features/aktivitetshefte/innhold'
 import type { Blokk } from '../features/aktivitetshefte/typer'
