@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Cork7 Julekonkurranse – Highscore 7. trinn</title>
+  <link rel="icon" href="/ikoner/julehighscore.webp" type="image/webp">
+  <!-- Tailwind-klassene er bygget til en lokal fil (ingen CDN, virker også bak skolefiltre).
+       Bygg på nytt etter endringer i klassene: se README.md, «Julehighscore». -->
+  <link rel="stylesheet" href="highscore.css">
+  <!-- Google Fonts: Inter & Fredoka -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 55%, #090d16 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .font-display {
+      font-family: 'Fredoka', 'Inter', sans-serif;
+    }
+
+    /* Snøfnugg-animasjon i bakgrunnen */
+    #snow-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Konfetti-canvas ved ny rekord */
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Julelys-lenke langs toppen */
+    .christmas-lights {
+      display: flex;
+      justify-content: space-around;
+      padding: 0 10px;
+      overflow: hidden;
+      height: 22px;
+    }
+    .light-bulb {
+      width: 12px;
+      height: 18px;
+      border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%;
+      position: relative;
+      animation: twinkle 1.8s infinite alternate;
+    }
+    .light-bulb::before {
+      content: '';
+      position: absolute;
+      top: -4px;
+      left: 3px;
+      width: 6px;
+      height: 5px;
+      background: #334155;
+      border-radius: 2px;
+    }
+    .light-bulb:nth-child(4n+1) { background: #ef4444; box-shadow: 0 2px 12px #ef4444; animation-delay: 0s; }
+    .light-bulb:nth-child(4n+2) { background: #22c55e; box-shadow: 0 2px 12px #22c55e; animation-delay: 0.45s; }
+    .light-bulb:nth-child(4n+3) { background: #eab308; box-shadow: 0 2px 12px #eab308; animation-delay: 0.9s; }
+    .light-bulb:nth-child(4n+4) { background: #38bdf8; box-shadow: 0 2px 12px #38bdf8; animation-delay: 1.35s; }
+
+    @keyframes twinkle {
+      0% { opacity: 0.45; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1.08); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .light-bulb { animation: none; }
+    }
+
+    /* Glødende kort for pallplasser og voksen-rekord */
+    .podium-1 {
+      background: linear-gradient(135deg, rgba(234, 179, 8, 0.25) 0%, rgba(161, 98, 7, 0.15) 100%);
+      border-color: rgba(250, 204, 21, 0.65);
+    }
+    .podium-2 {
+      background: linear-gradient(135deg, rgba(203, 213, 225, 0.2) 0%, rgba(100, 116, 139, 0.15) 100%);
+      border-color: rgba(203, 213, 225, 0.5);
+    }
+    .podium-3 {
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.22) 0%, rgba(154, 52, 18, 0.15) 100%);
+      border-color: rgba(251, 146, 60, 0.55);
+    }
+
+    /* Tilpasset scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+  </style>
+</head>
+<body class="relative selection:bg-red-600 selection:text-white">
+
+  <!-- Bakgrunnssnø og feiringskonfetti -->
+  <canvas id="snow-canvas"></canvas>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Julelys øverst -->
+  <div class="christmas-lights relative z-10 border-b border-slate-800/80 bg-slate-950/60" id="lights-bar" aria-hidden="true"></div>
+
+  <!-- Meldingsboks / Toast for tilbakemeldinger (erstatter alert) -->
+  <div id="toast-container" class="fixed top-6 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none" aria-live="polite"></div>
+
+  <!-- Feiringsbanner når ny 1. plass eller voksenrekord slås -->
+  <div id="celebration-banner" class="hidden fixed inset-x-0 top-16 z-50 flex justify-center px-4 pointer-events-none" role="status">
+    <div class="bg-gradient-to-r from-red-700 via-amber-600 to-emerald-700 text-white px-6 py-4 rounded-2xl shadow-2xl border-2 border-yellow-300 text-center max-w-lg animate-bounce">
+      <div class="text-xs uppercase tracking-widest font-extrabold text-yellow-200" id="celebration-kicker">NY REKORD!</div>
+      <div class="text-xl sm:text-2xl font-display font-bold mt-0.5" id="celebration-text">Fantastisk kjøring!</div>
+    </div>
+  </div>
+
+  <!-- Hovedcontainer -->
+  <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- Toppbanner / Header -->
+    <header class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-red-800 via-red-700 to-rose-900 border-2 border-red-500/40 shadow-2xl p-6 sm:p-8 mb-6">
+      <!-- Dekorative ikoner i hjørnet -->
+      <div class="absolute -right-6 -bottom-6 opacity-15 pointer-events-none select-none text-white" aria-hidden="true">
+        <svg class="w-48 h-48" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2L14.8 8.5L22 9.2L16.5 13.9L18.2 21L12 17.2L5.8 21L7.5 13.9L2 9.2L9.2 8.5L12 2Z"/>
+        </svg>
+      </div>
+
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 relative z-10">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-950/70 border border-emerald-400/40 text-emerald-200 text-xs sm:text-sm font-bold tracking-wide uppercase mb-3">
+            <span>❄️</span>
+            <span>7. trinn • Twintip &amp; Freeski</span>
+            <span>🎄</span>
+          </div>
+          <h1 id="display-title" class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight drop-shadow">
+            CORK7 JULEKONKURRANSE
+          </h1>
+          <p class="text-red-100 text-sm sm:text-base mt-2 max-w-2xl font-medium">
+            Hvem lander de råeste triksene på <a href="https://cork7.com/" target="_blank" rel="noopener noreferrer" class="underline decoration-yellow-300 decoration-2 underline-offset-2 font-bold text-yellow-200 hover:text-white transition">cork7.com</a> før juleferien?
+          </p>
+        </div>
+
+        <!-- Konkurranseinfo + Redigeringsknapp -->
+        <div class="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-3">
+          <div class="bg-slate-950/50 backdrop-blur-md border border-white/15 rounded-2xl px-4 py-3 text-left lg:text-right">
+            <div class="text-xs text-red-200 uppercase tracking-wider font-semibold">Aktiv løype / modus</div>
+            <div id="display-mode" class="text-sm sm:text-base font-extrabold text-yellow-300">Slopestyle / Big Air – Valgfri bakke</div>
+            <div class="text-xs text-slate-300 mt-1">Frist: <span id="display-deadline" class="font-semibold text-white">Fredag før juleavslutning kl. 13:00</span></div>
+          </div>
+
+          <div class="flex items-center gap-2 justify-end">
+            <button id="sound-toggle-btn" type="button" title="Slå av/på feiringslyd" class="p-3 rounded-xl bg-slate-950/50 hover:bg-slate-900/80 border border-white/15 text-slate-200 transition flex items-center gap-1.5 text-xs font-semibold">
+              <span id="sound-icon">🔊</span>
+              <span class="hidden sm:inline">Lyd</span>
+            </button>
+            <button id="edit-mode-btn" type="button" class="px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-bold text-sm shadow-lg border border-emerald-400/40 transition flex items-center gap-2">
+              <span id="edit-mode-icon">🔒</span>
+              <span id="edit-mode-label">Redigeringsmodus</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Viktig regelboks: MÅ vises til en voksen! -->
+      <div class="mt-6 rounded-2xl bg-amber-400/15 border-2 border-amber-300/70 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center gap-3">
+        <div class="flex-shrink-0 w-10 h-10 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center font-black text-xl shadow">
+          👀
+        </div>
+        <div class="text-sm sm:text-base text-amber-50 leading-snug">
+          <strong class="text-yellow-300 uppercase tracking-wide font-extrabold">Viktig regel for godkjent rekord:</strong>
+          Highscoren <strong class="underline decoration-yellow-300 decoration-2">MÅ vises direkte på skjermen til en voksen</strong> før den kan registreres på topplisten! Skjermbilder uten voksent vitne godkjennes ikke.
+        </div>
+      </div>
+    </header>
+
+    <!-- Admin / Redigeringspanel (skjult til man låser opp) -->
+    <section id="admin-panel" class="hidden mb-8 rounded-3xl bg-slate-900/95 border-2 border-emerald-500/60 shadow-2xl p-5 sm:p-7 backdrop-blur-md">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-6 border-b border-slate-800">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 text-xs font-bold uppercase tracking-wider mb-1">Admin / Lærer-verktøy</span>
+          <h2 class="text-xl sm:text-2xl font-display font-bold text-white">Oppdater konkurranse og poengsummer</h2>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <a href="plakat.html" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition">
+            🖨️ Plakat til utskrift
+          </a>
+          <button id="export-btn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition">
+            📋 Kopier sikkerhetskopi
+          </button>
+          <button id="reset-demo-btn" type="button" class="px-3.5 py-2 rounded-xl bg-rose-950/80 hover:bg-rose-900 text-rose-200 text-xs font-semibold border border-rose-800 transition">
+            ↺ Nullstill liste
+          </button>
+          <button id="lock-admin-btn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold transition">
+            ✓ Ferdig &amp; lås
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- 1. Registrer ny elev-poengsum -->
+        <form id="add-student-form" class="bg-slate-950/70 rounded-2xl p-4 sm:p-5 border border-slate-800 flex flex-col justify-between">
+          <div>
+            <h3 class="text-base font-extrabold text-emerald-400 flex items-center gap-2 mb-3">
+              <span>⛷️</span> Legg til / oppdater elevscore
+            </h3>
+            <div class="space-y-3">
+              <div>
+                <label for="student-name" class="block text-xs font-semibold text-slate-300 mb-1">Navn / kallenavn *</label>
+                <input id="student-name" type="text" required maxlength="28" placeholder="F.eks. Maja S." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-400">
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="student-class" class="block text-xs font-semibold text-slate-300 mb-1">Klasse</label>
+                  <select id="student-class" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-400">
+                    <option value="7A">7A</option>
+                    <option value="7B">7B</option>
+                    <option value="7C">7C</option>
+                    <option value="7D">7D</option>
+                    <option value="7. trinn">7. trinn</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="student-score" class="block text-xs font-semibold text-slate-300 mb-1">Poengsum *</label>
+                  <input id="student-score" type="number" required min="1" max="999999999" step="1" placeholder="F.eks. 48500" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-400">
+                </div>
+              </div>
+              <div>
+                <label for="student-trick" class="block text-xs font-semibold text-slate-300 mb-1">Beste triks / kommentar (valgfritt)</label>
+                <input id="student-trick" type="text" maxlength="40" placeholder="F.eks. Double Cork 1080" class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-400">
+              </div>
+              <label class="flex items-start gap-2 text-xs text-amber-200 font-semibold">
+                <input id="student-approved" type="checkbox" required class="mt-0.5 w-4 h-4 accent-amber-400">
+                <span>Jeg (voksen) har sett poengsummen på skjermen selv.</span>
+              </label>
+            </div>
+          </div>
+          <button type="submit" class="mt-4 w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg transition">
+            + Registrer godkjent score
+          </button>
+        </form>
+
+        <!-- 2. Oppdater Voksen-highscore -->
+        <form id="adult-record-form" class="bg-slate-950/70 rounded-2xl p-4 sm:p-5 border border-slate-800 flex flex-col justify-between">
+          <div>
+            <h3 class="text-base font-extrabold text-amber-400 flex items-center gap-2 mb-3">
+              <span>🎅</span> Oppdater Voksen-rekord
+            </h3>
+            <div class="space-y-3">
+              <div>
+                <label for="adult-name" class="block text-xs font-semibold text-slate-300 mb-1">Navn / tittel på voksen *</label>
+                <input id="adult-name" type="text" required maxlength="32" placeholder="F.eks. Lærer Lars" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-amber-400">
+              </div>
+              <div>
+                <label for="adult-score" class="block text-xs font-semibold text-slate-300 mb-1">Voksen poengsum *</label>
+                <input id="adult-score" type="number" required min="0" max="999999999" step="1" placeholder="F.eks. 52400" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-amber-400">
+              </div>
+              <div>
+                <label for="adult-note" class="block text-xs font-semibold text-slate-300 mb-1">Utfordring / triks-kommentar</label>
+                <input id="adult-note" type="text" maxlength="55" placeholder="F.eks. Switch Misty 900 – slå den hvis dere klarer!" class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-amber-400">
+              </div>
+            </div>
+          </div>
+          <button type="submit" class="mt-4 w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow-lg transition">
+            Lagre voksen-rekord
+          </button>
+        </form>
+
+        <!-- 3. Konkurranseinnstillinger -->
+        <form id="settings-form" class="bg-slate-950/70 rounded-2xl p-4 sm:p-5 border border-slate-800 flex flex-col justify-between">
+          <div>
+            <h3 class="text-base font-extrabold text-sky-400 flex items-center gap-2 mb-3">
+              <span>⚙️</span> Konkurranseinfo &amp; PIN
+            </h3>
+            <div class="space-y-3">
+              <div>
+                <label for="setting-title" class="block text-xs font-semibold text-slate-300 mb-1">Overskrift</label>
+                <input id="setting-title" type="text" maxlength="42" class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-sky-400">
+              </div>
+              <div>
+                <label for="setting-mode" class="block text-xs font-semibold text-slate-300 mb-1">Aktiv løype / modus i Cork7</label>
+                <input id="setting-mode" type="text" maxlength="50" class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-sky-400">
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="setting-deadline" class="block text-xs font-semibold text-slate-300 mb-1">Frist / finale</label>
+                  <input id="setting-deadline" type="text" maxlength="40" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-sky-400">
+                </div>
+                <div>
+                  <label for="setting-pin" class="block text-xs font-semibold text-slate-300 mb-1">PIN-kode (4 siffer)</label>
+                  <input id="setting-pin" type="text" maxlength="8" placeholder="Ny kode" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-sky-400">
+                </div>
+              </div>
+            </div>
+          </div>
+          <button type="submit" class="mt-4 w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm shadow-lg transition">
+            Oppdater innstillinger
+          </button>
+        </form>
+      </div>
+      <p class="mt-5 text-xs text-slate-400">
+        Listen lagres i nettleseren på denne maskinen (f.eks. klasseromsskjermen). Oppdater den fra samme maskin, så alle ser den samme lista.
+      </p>
+    </section>
+
+    <!-- Hovedinnhold: 2 kolonner på storskjerm (Topp 10 til venstre, Voksen-utfordring & status til høyre) -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Venstre kolonne (8/12): Topp 10 – 7. trinn -->
+      <section class="lg:col-span-8 rounded-3xl bg-slate-900/80 backdrop-blur-md border border-slate-700/80 shadow-2xl overflow-hidden">
+        <div class="bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-900 px-6 py-4 border-b border-emerald-600/40 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <span class="text-2xl">🏆</span>
+            <div>
+              <h2 class="font-display text-xl sm:text-2xl font-bold text-white tracking-wide">TOPP 10 – 7. TRINN</h2>
+              <p class="text-xs text-emerald-200">Kun godkjente rekorder vist til en voksen</p>
+            </div>
+          </div>
+          <div class="text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-950/40 text-emerald-100 border border-emerald-400/20">
+            Totalt <span id="total-entries-count" class="font-bold text-white">0</span> registrerte
+          </div>
+        </div>
+
+        <!-- Tabell / Liste -->
+        <div class="p-4 sm:p-6">
+          <div id="leaderboard-list" class="space-y-2.5">
+            <!-- Fylles ut dynamisk med JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Høyre kolonne (4/12): Voksen-highscore utfordring + Kjøreregler -->
+      <aside class="lg:col-span-4 space-y-6">
+
+        <!-- Voksen-highscore kort -->
+        <section class="relative overflow-hidden rounded-3xl bg-gradient-to-b from-amber-950/90 via-slate-900/95 to-slate-900 border-2 border-amber-400/70 shadow-2xl p-6">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-black uppercase tracking-wider shadow">
+              🎅 Voksen-rekord
+            </span>
+            <span id="adult-status-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-red-500/20 text-red-200 border border-red-400/30">
+              Uslått!
+            </span>
+          </div>
+
+          <h2 class="font-display text-2xl font-bold text-white leading-tight">
+            Kan du slå den voksne?
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">
+            Utfordringen på 7. trinn! Klarer noen elever å klatre forbi denne poengsummen?
+          </p>
+
+          <!-- Selve poengsummen til den voksne -->
+          <div class="mt-5 rounded-2xl bg-slate-950/80 border border-amber-400/40 p-4 text-center shadow-inner">
+            <div class="text-xs uppercase tracking-widest text-amber-300/90 font-bold" id="display-adult-name">
+              Lærer / Voksen
+            </div>
+            <div class="font-display text-3xl sm:text-4xl font-extrabold text-yellow-300 tracking-tight my-1" id="display-adult-score">
+              0 poeng
+            </div>
+            <div class="text-xs text-slate-300 italic mt-1" id="display-adult-note">
+              «Vist og godkjent – hvem tar utfordringen?»
+            </div>
+          </div>
+
+          <!-- Dynamisk statusindikator: Hvor mange elever har slått den voksne? -->
+          <div id="adult-challenge-progress" class="mt-4 rounded-xl bg-slate-800/70 border border-slate-700 p-3 text-xs text-slate-200 flex items-center gap-2.5">
+            <span class="text-lg">🔥</span>
+            <span id="adult-challenge-text">Ingen elever har slått den voksne ennå!</span>
+          </div>
+        </section>
+
+        <!-- Slik deltar du / Sjekkliste -->
+        <section class="rounded-3xl bg-slate-900/80 backdrop-blur-md border border-slate-700/80 p-6 shadow-xl">
+          <h3 class="font-display text-lg font-bold text-white flex items-center gap-2 mb-3">
+            <span>📋</span> Slik kommer du på lista
+          </h3>
+          <ol class="space-y-3 text-sm text-slate-300">
+            <li class="flex items-start gap-3">
+              <span class="flex-shrink-0 w-6 h-6 rounded-full bg-red-600 text-white text-xs font-bold flex items-center justify-center mt-0.5">1</span>
+              <span>Gå inn på <a href="https://cork7.com/" target="_blank" rel="noopener noreferrer" class="text-sky-400 underline font-semibold hover:text-sky-300">cork7.com</a> og sett en knallsterk poengsum.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="flex-shrink-0 w-6 h-6 rounded-full bg-amber-500 text-slate-950 text-xs font-extrabold flex items-center justify-center mt-0.5">2</span>
+              <span><strong class="text-amber-300">Rop på en voksen med én gang!</strong> Skjermen med poengsummen <strong class="text-white">må vises til en voksen</strong> mens den fortsatt står oppe.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="flex-shrink-0 w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center mt-0.5">3</span>
+              <span>Den voksne godkjenner rekorden og legger deg inn på highscore-tavla!</span>
+            </li>
+          </ol>
+
+          <div class="mt-5 pt-4 border-t border-slate-800 flex items-center justify-between gap-2 text-xs text-slate-400">
+            <span>🎄 God jul &amp; god gli!</span>
+            <a href="https://cork7.com/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold transition">
+              Åpne Cork7 ↗
+            </a>
+          </div>
+        </section>
+
+      </aside>
+    </main>
+  </div>
+
+  <!-- Modal for PIN-kode ved åpning av redigeringsmodus -->
+  <div id="pin-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="pin-title">
+    <div class="bg-slate-900 border-2 border-emerald-500/50 rounded-3xl max-w-sm w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-2">
+        <h3 id="pin-title" class="font-display text-xl font-bold text-white">Lås opp redigering</h3>
+        <button id="close-pin-modal" type="button" aria-label="Lukk" class="text-slate-400 hover:text-white text-xl leading-none p-1">&times;</button>
+      </div>
+      <p class="text-xs text-slate-300 mb-4">
+        Bare for voksne: skriv inn PIN-koden for å legge til eller endre poengsummer.
+      </p>
+      <form id="pin-form" class="space-y-4">
+        <input id="pin-input" type="password" inputmode="numeric" maxlength="8" placeholder="PIN-kode" aria-label="PIN-kode" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-center text-xl tracking-widest font-bold text-white focus:outline-none focus:border-emerald-400" required>
+        <div id="pin-error" class="hidden text-xs text-rose-400 font-semibold text-center">Feil PIN-kode. Prøv igjen!</div>
+        <div class="flex gap-2">
+          <button type="button" id="cancel-pin-btn" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition">Avbryt</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold transition">Lås opp</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal for redigering av en eksisterende elev -->
+  <div id="edit-student-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="edit-title">
+    <div class="bg-slate-900 border-2 border-sky-500/50 rounded-3xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="edit-title" class="font-display text-xl font-bold text-white">Rediger oppføring</h3>
+        <button id="close-edit-student-modal" type="button" aria-label="Lukk" class="text-slate-400 hover:text-white text-xl leading-none p-1">&times;</button>
+      </div>
+      <form id="edit-student-form" class="space-y-3">
+        <input type="hidden" id="edit-student-id">
+        <div>
+          <label for="edit-student-name" class="block text-xs font-semibold text-slate-300 mb-1">Navn / kallenavn</label>
+          <input id="edit-student-name" type="text" required maxlength="28" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-sky-400">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="edit-student-class" class="block text-xs font-semibold text-slate-300 mb-1">Klasse</label>
+            <select id="edit-student-class" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-sky-400">
+              <option value="7A">7A</option>
+              <option value="7B">7B</option>
+              <option value="7C">7C</option>
+              <option value="7D">7D</option>
+              <option value="7. trinn">7. trinn</option>
+            </select>
+          </div>
+          <div>
+            <label for="edit-student-score" class="block text-xs font-semibold text-slate-300 mb-1">Poengsum</label>
+            <input id="edit-student-score" type="number" required min="1" max="999999999" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-sky-400">
+          </div>
+        </div>
+        <div>
+          <label for="edit-student-trick" class="block text-xs font-semibold text-slate-300 mb-1">Triks / kommentar</label>
+          <input id="edit-student-trick" type="text" maxlength="40" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:border-sky-400">
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" id="cancel-edit-student-btn" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition">Avbryt</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-bold transition">Lagre endringer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Egendefinert bekreftelsesmodal (erstatter confirm()) -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="bg-slate-900 border-2 border-rose-500/60 rounded-3xl max-w-sm w-full p-6 shadow-2xl">
+      <h3 id="confirm-title" class="font-display text-xl font-bold text-white mb-2">Bekreft handling</h3>
+      <p id="confirm-message" class="text-sm text-slate-300 mb-5">Er du sikker?</p>
+      <div class="flex gap-2">
+        <button type="button" id="confirm-cancel-btn" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition">Avbryt</button>
+        <button type="button" id="confirm-ok-btn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-bold transition">Ja, utfør</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Nøkkel for lagring i nettleserens localStorage
+      const STORAGE_KEY = 'cork7_julekonkurranse_7trinn_v1';
+
+      // Standarddata ved første gangs åpning: tom liste og ingen voksen-rekord ennå.
+      const DEFAULT_STATE = {
+        settings: {
+          title: 'CORK7 JULEKONKURRANSE',
+          mode: 'Slopestyle / Big Air – Valgfri bakke',
+          deadline: 'Fredag før juleavslutning kl. 13:00',
+          pin: '1224'
+        },
+        adultRecord: {
+          name: 'Lærer / Voksen',
+          score: 0,
+          note: ''
+        },
+        students: []
+      };
+
+      // Applikasjonstilstand
+      let state = loadState();
+      let isEditMode = false;
+      let soundEnabled = true;
+      let pendingConfirmAction = null;
+
+      // Den voksne har satt en rekord (0 = ikke satt ennå)
+      function hasAdultRecord() {
+        return Number(state.adultRecord.score) > 0;
+      }
+
+      // Last inn fra localStorage med feilhåndtering
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+          const parsed = JSON.parse(raw);
+          return {
+            settings: Object.assign({}, DEFAULT_STATE.settings, parsed.settings || {}),
+            adultRecord: Object.assign({}, DEFAULT_STATE.adultRecord, parsed.adultRecord || {}),
+            students: Array.isArray(parsed.students) ? parsed.students : []
+          };
+        } catch (err) {
+          console.error('Kunne ikke lese lagrede data:', err);
+          return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+      }
+
+      // Lagre til localStorage
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          showToast('Kunne ikke lagre lokalt i nettleseren.', 'error');
+        }
+      }
+
+      // Formater tall med norsk tusenskilletegn (mellomrom)
+      function formatPoints(num) {
+        return Number(num || 0).toLocaleString('nb-NO') + ' poeng';
+      }
+
+      // Enkel HTML-escaping for sikker visning av brukertekst
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      // Vis toast-melding
+      function showToast(message, type = 'success') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        const colors = type === 'error'
+          ? 'bg-rose-900/95 border-rose-500 text-rose-100'
+          : type === 'warning'
+            ? 'bg-amber-900/95 border-amber-400 text-amber-100'
+            : 'bg-emerald-900/95 border-emerald-400 text-emerald-100';
+
+        toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-sm font-semibold backdrop-blur-md transition-all duration-300 ${colors}`;
+        toast.textContent = message;
+        container.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(-6px)';
+          setTimeout(() => toast.remove(), 300);
+        }, 3200);
+      }
+
+      // Spill en liten julefanfare med nettleserens egen lyd (Web Audio) ved ny rekord
+      let audioCtx = null;
+      function playCelebrationSound(isAdultBeaten) {
+        if (!soundEnabled) return;
+        try {
+          audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const freq = { C5: 523.25, E5: 659.25, G5: 783.99, C6: 1046.5, E6: 1318.5, G6: 1568 };
+          const tone = (notes, start, length) => {
+            for (const n of [].concat(notes)) {
+              const osc = audioCtx.createOscillator();
+              const gain = audioCtx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.value = freq[n];
+              const t = audioCtx.currentTime + start;
+              gain.gain.setValueAtTime(0.0001, t);
+              gain.gain.exponentialRampToValueAtTime(0.18, t + 0.02);
+              gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
+              osc.connect(gain).connect(audioCtx.destination);
+              osc.start(t);
+              osc.stop(t + length + 0.05);
+            }
+          };
+          if (isAdultBeaten) {
+            // Ekstra festlig fanfare når den voksne blir slått!
+            tone('C5', 0, 0.25); tone('E5', 0.12, 0.25); tone('G5', 0.24, 0.25); tone(['C6', 'E6', 'G6'], 0.38, 0.9);
+          } else {
+            // Bjelleklang-inspirert liten fanfare for ny 1. plass
+            tone('E5', 0, 0.22); tone('E5', 0.15, 0.22); tone('E5', 0.3, 0.4); tone(['G5', 'C6'], 0.55, 0.9);
+          }
+        } catch (e) {
+          // Uten lyd hvis nettleseren ikke støtter det
+        }
+      }
+
+      // Utløs konfetti og feiringsbanner
+      function triggerCelebration(kicker, text, isAdultBeaten = false) {
+        const banner = document.getElementById('celebration-banner');
+        document.getElementById('celebration-kicker').textContent = kicker;
+        document.getElementById('celebration-text').textContent = text;
+        banner.classList.remove('hidden');
+
+        playCelebrationSound(isAdultBeaten);
+        launchConfetti();
+
+        setTimeout(() => {
+          banner.classList.add('hidden');
+        }, 4500);
+      }
+
+      // Oppdater hele brukergrensesnittet
+      function render() {
+        // 1. Header-innstillinger
+        document.getElementById('display-title').textContent = state.settings.title;
+        document.getElementById('display-mode').textContent = state.settings.mode;
+        document.getElementById('display-deadline').textContent = state.settings.deadline;
+
+        // 2. Sorter elever etter høyeste poengsum
+        state.students.sort((a, b) => b.score - a.score);
+        const top10 = state.students.slice(0, 10);
+
+        document.getElementById('total-entries-count').textContent = state.students.length;
+
+        // 3. Render Topp 10-listen
+        const listEl = document.getElementById('leaderboard-list');
+        if (top10.length === 0) {
+          listEl.innerHTML = `
+            <div class="text-center py-10 px-4 rounded-2xl bg-slate-950/50 border border-dashed border-slate-700 text-slate-400">
+              <div class="text-3xl mb-2">🎿</div>
+              <p class="font-semibold text-slate-200">Ingen rekorder registrert ennå!</p>
+              <p class="text-xs mt-1">Sett en poengsum på cork7.com og vis den til en voksen for å bli den første på lista.</p>
+            </div>
+          `;
+        } else {
+          listEl.innerHTML = top10.map((student, index) => {
+            const rank = index + 1;
+            const beatsAdult = hasAdultRecord() && student.score > state.adultRecord.score;
+
+            let rowStyle = 'bg-slate-950/60 border-slate-800 hover:border-slate-700';
+            let badgeHtml = `<span class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 font-extrabold text-sm flex items-center justify-center">${rank}.</span>`;
+
+            if (rank === 1) {
+              rowStyle = 'podium-1 shadow-lg';
+              badgeHtml = `<span class="w-9 h-9 rounded-xl bg-yellow-400 text-slate-950 font-black text-base flex items-center justify-center shadow" title="1. plass">🥇</span>`;
+            } else if (rank === 2) {
+              rowStyle = 'podium-2 shadow';
+              badgeHtml = `<span class="w-9 h-9 rounded-xl bg-slate-200 text-slate-900 font-black text-base flex items-center justify-center shadow" title="2. plass">🥈</span>`;
+            } else if (rank === 3) {
+              rowStyle = 'podium-3 shadow';
+              badgeHtml = `<span class="w-9 h-9 rounded-xl bg-amber-600 text-white font-black text-base flex items-center justify-center shadow" title="3. plass">🥉</span>`;
+            }
+
+            const adultBeatBadge = beatsAdult
+              ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300 text-[11px] font-bold">🔥 Slo voksen!</span>`
+              : '';
+
+            const trickHtml = student.trick
+              ? `<span class="text-xs text-slate-400 truncate max-w-[180px] sm:max-w-xs">• ${escapeHtml(student.trick)}</span>`
+              : '';
+
+            const adminControls = isEditMode
+              ? `<div class="flex items-center gap-1.5 ml-2">
+                  <button type="button" data-action="edit" data-id="${escapeHtml(student.id)}" class="p-2 rounded-lg bg-sky-500/20 hover:bg-sky-500/40 text-sky-300 text-xs font-bold transition" title="Rediger" aria-label="Rediger ${escapeHtml(student.name)}">✏️</button>
+                  <button type="button" data-action="delete" data-id="${escapeHtml(student.id)}" class="p-2 rounded-lg bg-rose-500/20 hover:bg-rose-500/40 text-rose-300 text-xs font-bold transition" title="Slett" aria-label="Slett ${escapeHtml(student.name)}">🗑️</button>
+                </div>`
+              : '';
+
+            return `
+              <div class="flex items-center justify-between gap-3 px-3.5 py-3 rounded-2xl border transition ${rowStyle}">
+                <div class="flex items-center gap-3 min-w-0">
+                  ${badgeHtml}
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="font-bold text-white text-sm sm:text-base truncate">${escapeHtml(student.name)}</span>
+                      <span class="px-2 py-0.5 rounded-md bg-slate-800/90 text-slate-300 text-xs font-bold">${escapeHtml(student.className)}</span>
+                      ${adultBeatBadge}
+                    </div>
+                    <div class="flex items-center gap-1.5 mt-0.5">
+                      <span class="text-[11px] text-emerald-400 font-semibold">✓ Godkjent av voksen</span>
+                      ${trickHtml}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex items-center flex-shrink-0">
+                  <div class="text-right">
+                    <div class="font-display font-bold text-base sm:text-lg ${rank === 1 ? 'text-yellow-300' : 'text-white'}">
+                      ${formatPoints(student.score)}
+                    </div>
+                  </div>
+                  ${adminControls}
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // 4. Voksen-rekord seksjon
+        const statusBadge = document.getElementById('adult-status-badge');
+        const challengeText = document.getElementById('adult-challenge-text');
+        document.getElementById('display-adult-name').textContent = state.adultRecord.name;
+
+        if (!hasAdultRecord()) {
+          document.getElementById('display-adult-score').textContent = 'Kommer snart';
+          document.getElementById('display-adult-note').textContent = '«Den voksne har ikke satt rekorden sin ennå …»';
+          statusBadge.textContent = 'Venter';
+          statusBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-slate-500/20 text-slate-200 border border-slate-400/30';
+          challengeText.textContent = 'Når den voksne har satt en rekord, ser du her om noen har slått den.';
+        } else {
+          document.getElementById('display-adult-score').textContent = formatPoints(state.adultRecord.score);
+          document.getElementById('display-adult-note').textContent = state.adultRecord.note || '«Vist og godkjent – hvem tar utfordringen?»';
+
+          const studentsBeatingAdult = state.students.filter(s => s.score > state.adultRecord.score);
+          if (studentsBeatingAdult.length === 0) {
+            statusBadge.textContent = 'Uslått!';
+            statusBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-red-500/20 text-red-200 border border-red-400/30';
+            const diff = top10.length > 0 ? Math.max(0, state.adultRecord.score - top10[0].score + 1) : state.adultRecord.score;
+            challengeText.innerHTML = top10.length > 0
+              ? `Ingen elever har slått den voksne ennå! <strong>${escapeHtml(top10[0].name)}</strong> mangler bare <strong>${diff.toLocaleString('nb-NO')} poeng</strong>.`
+              : 'Ingen elever har slått den voksne ennå!';
+          } else {
+            statusBadge.textContent = `Slått av ${studentsBeatingAdult.length}!`;
+            statusBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/25 text-emerald-200 border border-emerald-400/40';
+            challengeText.innerHTML = `🎉 <strong>${studentsBeatingAdult.length} ${studentsBeatingAdult.length === 1 ? 'elev' : 'elever'}</strong> har slått voksen-rekorden! Lederen er <strong>${escapeHtml(studentsBeatingAdult[0].name)}</strong>.`;
+          }
+        }
+
+        // 5. Fyll ut admin-skjemaer med nåværende verdier
+        document.getElementById('adult-name').value = state.adultRecord.name;
+        document.getElementById('adult-score').value = hasAdultRecord() ? state.adultRecord.score : '';
+        document.getElementById('adult-note').value = state.adultRecord.note;
+
+        document.getElementById('setting-title').value = state.settings.title;
+        document.getElementById('setting-mode').value = state.settings.mode;
+        document.getElementById('setting-deadline').value = state.settings.deadline;
+        document.getElementById('setting-pin').value = '';
+
+        // 6. Redigeringsmodus UI
+        const adminPanel = document.getElementById('admin-panel');
+        const editBtn = document.getElementById('edit-mode-btn');
+        const editIcon = document.getElementById('edit-mode-icon');
+        const editLabel = document.getElementById('edit-mode-label');
+
+        if (isEditMode) {
+          adminPanel.classList.remove('hidden');
+          editBtn.className = 'px-4 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm shadow-lg transition flex items-center gap-2';
+          editIcon.textContent = '🔓';
+          editLabel.textContent = 'Redigerer (Lås)';
+        } else {
+          adminPanel.classList.add('hidden');
+          editBtn.className = 'px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-bold text-sm shadow-lg border border-emerald-400/40 transition flex items-center gap-2';
+          editIcon.textContent = '🔒';
+          editLabel.textContent = 'Redigeringsmodus';
+        }
+      }
+
+      // Egendefinert bekreftelsesdialog
+      function askConfirm(title, message, onConfirm) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        pendingConfirmAction = onConfirm;
+        document.getElementById('confirm-modal').classList.remove('hidden');
+      }
+
+      // Event Listeners
+      document.getElementById('edit-mode-btn').addEventListener('click', () => {
+        if (isEditMode) {
+          isEditMode = false;
+          render();
+          showToast('Redigeringsmodus er låst.');
+        } else {
+          document.getElementById('pin-error').classList.add('hidden');
+          document.getElementById('pin-input').value = '';
+          document.getElementById('pin-modal').classList.remove('hidden');
+          setTimeout(() => document.getElementById('pin-input').focus(), 50);
+        }
+      });
+
+      document.getElementById('lock-admin-btn').addEventListener('click', () => {
+        isEditMode = false;
+        render();
+        showToast('Endringer lagret og låst.');
+      });
+
+      document.getElementById('close-pin-modal').addEventListener('click', () => {
+        document.getElementById('pin-modal').classList.add('hidden');
+      });
+      document.getElementById('cancel-pin-btn').addEventListener('click', () => {
+        document.getElementById('pin-modal').classList.add('hidden');
+      });
+
+      document.getElementById('pin-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const entered = document.getElementById('pin-input').value.trim();
+        if (entered === String(state.settings.pin)) {
+          isEditMode = true;
+          document.getElementById('pin-modal').classList.add('hidden');
+          render();
+          showToast('Redigeringsmodus låst opp!');
+        } else {
+          document.getElementById('pin-error').classList.remove('hidden');
+          document.getElementById('pin-input').select();
+        }
+      });
+
+      // Lyd av/på
+      document.getElementById('sound-toggle-btn').addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+        showToast(soundEnabled ? 'Feiringslyd slått på' : 'Feiringslyd slått av');
+      });
+
+      // Registrer ny elev-score
+      document.getElementById('add-student-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('student-name').value.trim();
+        const className = document.getElementById('student-class').value;
+        const score = parseInt(document.getElementById('student-score').value, 10);
+        const trick = document.getElementById('student-trick').value.trim();
+
+        if (!name || isNaN(score) || score <= 0) return;
+
+        const previousFirstScore = state.students.length > 0
+          ? Math.max(...state.students.map(s => s.score))
+          : 0;
+        const adultWasBeaten = hasAdultRecord() && state.students.some(s => s.score > state.adultRecord.score);
+
+        // Sjekk om eleven allerede finnes (samme navn + klasse) -> oppdater hvis høyere
+        const existingIndex = state.students.findIndex(
+          s => s.name.toLowerCase() === name.toLowerCase() && s.className === className
+        );
+
+        if (existingIndex !== -1) {
+          if (score > state.students[existingIndex].score) {
+            state.students[existingIndex].score = score;
+            if (trick) state.students[existingIndex].trick = trick;
+            showToast(`Ny personlig rekord for ${name}!`);
+          } else {
+            showToast(`${name} har allerede en høyere rekord (${formatPoints(state.students[existingIndex].score)}).`, 'warning');
+            return;
+          }
+        } else {
+          state.students.push({
+            id: 's_' + Date.now(),
+            name,
+            className,
+            score,
+            trick
+          });
+          showToast(`La til ${name} (${formatPoints(score)})!`);
+        }
+
+        saveState();
+        render();
+
+        // Sjekk om eleven slo voksen-rekorden eller tok ny 1. plass!
+        if (hasAdultRecord() && score > state.adultRecord.score && (!adultWasBeaten || score > previousFirstScore)) {
+          triggerCelebration('🔥 VOKSEN-REKORDEN ER SLÅTT! 🔥', `${name} (${className}) knuste den voksne med ${formatPoints(score)}!`, true);
+        } else if (score > previousFirstScore) {
+          triggerCelebration('🥇 NY 1. PLASS PÅ 7. TRINN! 🥇', `${name} (${className}) tar ledelsen med ${formatPoints(score)}!`, false);
+        }
+
+        document.getElementById('student-name').value = '';
+        document.getElementById('student-score').value = '';
+        document.getElementById('student-trick').value = '';
+        document.getElementById('student-approved').checked = false;
+      });
+
+      // Oppdater Voksen-rekord
+      document.getElementById('adult-record-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('adult-name').value.trim();
+        const score = parseInt(document.getElementById('adult-score').value, 10);
+        const note = document.getElementById('adult-note').value.trim();
+
+        if (!name || isNaN(score) || score < 0) return;
+
+        state.adultRecord = { name, score, note };
+        saveState();
+        render();
+        showToast('Voksen-rekorden er oppdatert!');
+      });
+
+      // Oppdater konkurranseinnstillinger
+      document.getElementById('settings-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('setting-title').value.trim() || DEFAULT_STATE.settings.title;
+        const mode = document.getElementById('setting-mode').value.trim() || DEFAULT_STATE.settings.mode;
+        const deadline = document.getElementById('setting-deadline').value.trim() || DEFAULT_STATE.settings.deadline;
+        // Tomt felt = behold dagens PIN
+        const pin = document.getElementById('setting-pin').value.trim() || state.settings.pin;
+
+        state.settings = { title, mode, deadline, pin };
+        saveState();
+        render();
+        showToast('Innstillinger er lagret!');
+      });
+
+      // Rediger eller slett elev fra listen
+      document.getElementById('leaderboard-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+
+        const action = btn.getAttribute('data-action');
+        const id = btn.getAttribute('data-id');
+        const student = state.students.find(s => s.id === id);
+        if (!student) return;
+
+        if (action === 'delete') {
+          askConfirm(
+            'Slett oppføring',
+            `Vil du slette ${student.name} (${formatPoints(student.score)}) fra highscore-listen?`,
+            () => {
+              state.students = state.students.filter(s => s.id !== id);
+              saveState();
+              render();
+              showToast(`Slettet ${student.name} fra listen.`);
+            }
+          );
+        } else if (action === 'edit') {
+          document.getElementById('edit-student-id').value = student.id;
+          document.getElementById('edit-student-name').value = student.name;
+          document.getElementById('edit-student-class').value = student.className;
+          document.getElementById('edit-student-score').value = student.score;
+          document.getElementById('edit-student-trick').value = student.trick || '';
+          document.getElementById('edit-student-modal').classList.remove('hidden');
+        }
+      });
+
+      // Lagre redigert elev
+      document.getElementById('edit-student-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('edit-student-id').value;
+        const name = document.getElementById('edit-student-name').value.trim();
+        const className = document.getElementById('edit-student-class').value;
+        const score = parseInt(document.getElementById('edit-student-score').value, 10);
+        const trick = document.getElementById('edit-student-trick').value.trim();
+
+        const idx = state.students.findIndex(s => s.id === id);
+        if (idx !== -1 && name && !isNaN(score) && score > 0) {
+          state.students[idx] = { id, name, className, score, trick };
+          saveState();
+          render();
+          showToast(`Oppdaterte ${name}!`);
+        }
+        document.getElementById('edit-student-modal').classList.add('hidden');
+      });
+
+      document.getElementById('close-edit-student-modal').addEventListener('click', () => {
+        document.getElementById('edit-student-modal').classList.add('hidden');
+      });
+      document.getElementById('cancel-edit-student-btn').addEventListener('click', () => {
+        document.getElementById('edit-student-modal').classList.add('hidden');
+      });
+
+      // Bekreftelsesmodal-knapper
+      document.getElementById('confirm-cancel-btn').addEventListener('click', () => {
+        pendingConfirmAction = null;
+        document.getElementById('confirm-modal').classList.add('hidden');
+      });
+      document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+        document.getElementById('confirm-modal').classList.add('hidden');
+        if (typeof pendingConfirmAction === 'function') {
+          pendingConfirmAction();
+          pendingConfirmAction = null;
+        }
+      });
+
+      // Esc lukker åpne vinduer
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        ['pin-modal', 'edit-student-modal', 'confirm-modal'].forEach(id => document.getElementById(id).classList.add('hidden'));
+        pendingConfirmAction = null;
+      });
+
+      // Kopier sikkerhetskopi til utklippstavle
+      document.getElementById('export-btn').addEventListener('click', async () => {
+        const lines = [
+          `🎄 ${state.settings.title} (${state.settings.mode}) 🎄`,
+          `Voksen-rekord: ${state.adultRecord.name} – ${hasAdultRecord() ? formatPoints(state.adultRecord.score) : 'ikke satt'}`,
+          '----------------------------------------',
+          ...state.students.slice(0, 10).map((s, i) => `${i + 1}. ${s.name} (${s.className}): ${formatPoints(s.score)}`)
+        ].join('\n');
+
+        try {
+          await navigator.clipboard.writeText(lines);
+          showToast('Highscore-listen er kopiert til utklippstavlen!');
+        } catch (err) {
+          const textarea = document.createElement('textarea');
+          textarea.value = lines;
+          textarea.style.position = 'fixed';
+          textarea.style.opacity = '0';
+          document.body.appendChild(textarea);
+          textarea.select();
+          try {
+            document.execCommand('copy');
+            showToast('Highscore-listen er kopiert til utklippstavlen!');
+          } catch (err2) {
+            showToast('Kunne ikke kopiere teksten.', 'error');
+          }
+          document.body.removeChild(textarea);
+        }
+      });
+
+      // Nullstill liste
+      document.getElementById('reset-demo-btn').addEventListener('click', () => {
+        askConfirm(
+          'Nullstill highscore-listen',
+          'Vil du tømme hele elevlisten slik at dere kan starte konkurransen helt fra null?',
+          () => {
+            state.students = [];
+            saveState();
+            render();
+            showToast('Elevlisten er tømt og klar til start!');
+          }
+        );
+      });
+
+      // Bygg julelys-lenke langs toppen
+      function buildChristmasLights() {
+        const bar = document.getElementById('lights-bar');
+        const count = Math.max(16, Math.floor(window.innerWidth / 48));
+        bar.innerHTML = Array.from({ length: count }, () => '<span class="light-bulb"></span>').join('');
+      }
+
+      // Snøfnugg-animasjon på bakgrunnscanvas
+      const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const snowCanvas = document.getElementById('snow-canvas');
+      const snowCtx = snowCanvas.getContext('2d');
+      let snowflakes = [];
+
+      function resizeSnow() {
+        snowCanvas.width = window.innerWidth;
+        snowCanvas.height = window.innerHeight;
+      }
+
+      function initSnow() {
+        resizeSnow();
+        const count = Math.min(90, Math.floor((window.innerWidth * window.innerHeight) / 16000));
+        snowflakes = Array.from({ length: count }, () => ({
+          x: Math.random() * snowCanvas.width,
+          y: Math.random() * snowCanvas.height,
+          r: Math.random() * 2.6 + 1,
+          speedY: Math.random() * 0.8 + 0.35,
+          speedX: (Math.random() - 0.5) * 0.4,
+          opacity: Math.random() * 0.55 + 0.2
+        }));
+      }
+
+      function animateSnow() {
+        snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+        for (const flake of snowflakes) {
+          if (!reduceMotion) {
+            flake.y += flake.speedY;
+            flake.x += flake.speedX + Math.sin(flake.y * 0.01) * 0.2;
+          }
+
+          if (flake.y > snowCanvas.height) {
+            flake.y = -5;
+            flake.x = Math.random() * snowCanvas.width;
+          }
+          if (flake.x > snowCanvas.width) flake.x = 0;
+          if (flake.x < 0) flake.x = snowCanvas.width;
+
+          snowCtx.beginPath();
+          snowCtx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
+          snowCtx.fillStyle = `rgba(255, 255, 255, ${flake.opacity})`;
+          snowCtx.fill();
+        }
+        if (!reduceMotion) requestAnimationFrame(animateSnow);
+      }
+
+      // Konfetti-animasjon ved ny rekord
+      const confettiCanvas = document.getElementById('confetti-canvas');
+      const confettiCtx = confettiCanvas.getContext('2d');
+      let confettiPieces = [];
+      let confettiActive = false;
+
+      function launchConfetti() {
+        if (reduceMotion) return;
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+        const colors = ['#ef4444', '#22c55e', '#facc15', '#38bdf8', '#ffffff', '#f97316'];
+        confettiPieces = Array.from({ length: 130 }, () => ({
+          x: Math.random() * confettiCanvas.width,
+          y: -20 - Math.random() * 200,
+          w: Math.random() * 10 + 6,
+          h: Math.random() * 6 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vx: (Math.random() - 0.5) * 4,
+          vy: Math.random() * 4 + 2.5,
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 10
+        }));
+
+        if (!confettiActive) {
+          confettiActive = true;
+          animateConfetti();
+        }
+      }
+
+      function animateConfetti() {
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        confettiPieces = confettiPieces.filter(p => p.y < confettiCanvas.height + 30);
+
+        for (const p of confettiPieces) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+
+          confettiCtx.save();
+          confettiCtx.translate(p.x, p.y);
+          confettiCtx.rotate((p.rot * Math.PI) / 180);
+          confettiCtx.fillStyle = p.color;
+          confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          confettiCtx.restore();
+        }
+
+        if (confettiPieces.length > 0) {
+          requestAnimationFrame(animateConfetti);
+        } else {
+          confettiActive = false;
+        }
+      }
+
+      window.addEventListener('resize', () => {
+        resizeSnow();
+        buildChristmasLights();
+      });
+
+      window.onload = function () {
+        buildChristmasLights();
+        initSnow();
+        animateSnow();
+        render();
+      };
+    })();
+  </script>
+</body>
+</html>

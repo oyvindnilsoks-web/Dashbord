@@ -507,5 +507,54 @@
         }
       ]
     }
+  },
+  {
+    "id": "julehighscore",
+    "navn": "Julehighscore Cork7",
+    "kort": "Live highscore-tavle for julekonkurransen i Cork7 på 7. trinn: topp 10, «Kan du slå den voksne?» og plakat som kan lamineres. Rekorden må vises til en voksen.",
+    "fag": [
+      "kroppsøving",
+      "alle fag"
+    ],
+    "trinn": "7",
+    "status": "live",
+    "url": "https://digitavla.netlify.app/highscore/",
+    "laerer": [
+      {
+        "navn": "Plakat til laminering (A4)",
+        "url": "https://digitavla.netlify.app/highscore/plakat.html"
+      }
+    ],
+    "ikon": "/ikoner/julehighscore.webp",
+    "farge": [
+      "#b3122b",
+      "#1f6b3a"
+    ],
+    "repo": "oyvindnilsoks-web/dashbord",
+    "lesMer": {
+      "ingress": "Juleinspirert highscore-tavle for Cork7-konkurransen på 7. trinn, laget for storskjermen i klasserommet. Elevene ser topp 10 og om noen har slått den voksnes rekord. Regelen er tydelig: highscoren må vises på skjermen til en voksen før den føres opp.",
+      "bruk": [
+        "Åpne siden på klasseromsskjermen (gjerne i fullskjerm, F11).",
+        "Trykk «Redigeringsmodus» og skriv PIN-koden (1224 til du endrer den under «Konkurranseinfo & PIN»).",
+        "Legg inn den voksnes rekord, løype/modus og frist.",
+        "Når en elev viser en poengsum på skjermen, kryss av for at du har sett den og registrer den. Ny 1. plass eller slått voksen-rekord gir konfetti og fanfare.",
+        "Skriv ut plakaten (A4) og laminer den hvis dere også vil ha tavla på veggen."
+      ],
+      "tips": [
+        "Listen lagres i nettleseren på den maskinen du bruker. Oppdater den alltid fra samme maskin, så alle ser den samme lista.",
+        "Bytt PIN-koden før elevene ser siden, så bare voksne kan endre den.",
+        "Plakaten kan fylles ut automatisk med dagens liste, eller skrives ut tom for whiteboardtusj."
+      ],
+      "skjermbilder": [
+        {
+          "bilde": "/skjermbilder/julehighscore-1.webp",
+          "tekst": "Highscore-tavla med topp 10 og voksen-rekord"
+        },
+        {
+          "bilde": "/skjermbilder/julehighscore-2.webp",
+          "tekst": "A4-plakaten til laminering"
+        }
+      ]
+    }
   }
 ]
