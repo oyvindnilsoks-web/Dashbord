@@ -1,6 +1,8 @@
 // Tegnehjelpere for animasjonsstudioet som trenger et lerret (canvas): bakgrunnsmaler,
 // spray, former, stempler og innlesing av bilder. Ren logikk ligger i features/animasjon.
 
+import { HODE_RADIUS, SKJELETT, leddPosisjoner, type Strekfigur } from '../../features/animasjon/strekfigur'
+
 export const B = 640
 export const H = 480
 
@@ -233,4 +235,27 @@ export async function bildeTilBakgrunn(fil: File): Promise<string> {
   } finally {
     URL.revokeObjectURL(url)
   }
+}
+
+/** Tegner strekfigurer på et lerret (til GIF). `skala` er lerretets bredde / 640. */
+export function tegnFigurer(ctx: CanvasRenderingContext2D, figurer: Strekfigur[], skala = 1) {
+  ctx.save()
+  ctx.scale(skala, skala)
+  ctx.lineCap = 'round'
+  for (const f of figurer) {
+    const p = leddPosisjoner(f)
+    ctx.strokeStyle = f.farge
+    ctx.fillStyle = f.farge
+    ctx.lineWidth = f.tykkelse * Math.max(0.6, f.storrelse)
+    for (const b of SKJELETT) {
+      ctx.beginPath()
+      ctx.moveTo(p.start[b.id].x, p.start[b.id].y)
+      ctx.lineTo(p.slutt[b.id].x, p.slutt[b.id].y)
+      ctx.stroke()
+    }
+    ctx.beginPath()
+    ctx.arc(p.slutt.hode.x, p.slutt.hode.y, HODE_RADIUS * f.storrelse, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  ctx.restore()
 }

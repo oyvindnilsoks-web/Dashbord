@@ -3,6 +3,7 @@
 import { etikett, glass, knapp } from '../../components/stil'
 import { MAKS_HOLD, type Ramme } from '../../features/animasjon/rammer'
 import { valgStil } from './Verktoylinje'
+import Figurer from './Figurer'
 
 export default function Tidslinje({
   rammer,
@@ -79,6 +80,7 @@ export default function Tidslinje({
             >
               {bakgrunn && <img src={bakgrunn} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />}
               {r.bilde && <img src={r.bilde} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />}
+              <Figurer figurer={r.figurer} />
               {r.hold > 1 && (
                 <span style={{ position: 'absolute', right: 4, bottom: 4, padding: '1px 6px', borderRadius: 999, background: 'rgba(17,21,28,.8)', color: '#fff', fontSize: '.7rem', fontWeight: 700 }}>×{r.hold}</span>
               )}

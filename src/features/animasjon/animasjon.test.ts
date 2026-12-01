@@ -138,7 +138,7 @@ describe('rammer', () => {
       bakgrunn: 'data:image/jpeg;base64,J',
       modus: 'frem-tilbake',
     })
-    expect(ny.rammer).toEqual([{ bilde: 'data:image/png;base64,B', hold: 4 }])
+    expect(ny.rammer).toEqual([{ bilde: 'data:image/png;base64,B', hold: 4, figurer: [] }])
     expect(ny.bakgrunn).toBe('data:image/jpeg;base64,J')
     expect(ny.modus).toBe('frem-tilbake')
     expect(rensProsjekt({ bakgrunn: 'data:text/html,x', modus: 'baklengs' })).toMatchObject({ bakgrunn: '', modus: 'lokke' })
@@ -203,5 +203,76 @@ describe('flomfyll', () => {
     const d = lag()
     expect(flomfyll(d, 6, 5, 9, 9, [255, 0, 0, 255])).toBe(0)
     expect(flomfyll(d, 6, 5, 3, 0, [0, 0, 0, 255])).toBe(0)
+  })
+})
+
+import { SKJELETT, draLedd, leddPosisjoner, nyStrekfigur, nærmesteLedd, rensFigur, skalerFigur, snuFigur } from './strekfigur'
+
+describe('strekfigur', () => {
+  const rundt = (p: { x: number; y: number }) => ({ x: Math.round(p.x), y: Math.round(p.y) })
+  it('står rett opp med hodet over hoften', () => {
+    const f = nyStrekfigur('a', 300, 300)
+    const p = leddPosisjoner(f)
+    expect(rundt(p.slutt.rygg)).toEqual({ x: 300, y: 240 })
+    expect(rundt(p.slutt.hode)).toEqual({ x: 300, y: 218 })
+    expect(p.start.overarmV).toEqual(p.slutt.rygg)
+    expect(p.start.leggV).toEqual(p.slutt.larV)
+  })
+  it('flytter hele figuren fra hoften og roterer bein med fast lengde', () => {
+    let f = nyStrekfigur('a', 300, 300)
+    f = draLedd(f, 'hofte', { x: 100, y: 200 })
+    expect(rundt(leddPosisjoner(f).slutt.rygg)).toEqual({ x: 100, y: 140 })
+    // Strekk venstre overarm rett ut til høyre: albuen ligger 34 px til høyre for nakken.
+    f = draLedd(f, 'overarmV', { x: 400, y: 140 })
+    const p = leddPosisjoner(f)
+    expect(rundt(p.slutt.overarmV)).toEqual({ x: 134, y: 140 })
+    // Underarmen henger fortsatt på albuen, med samme lengde.
+    expect(Math.round(Math.hypot(p.slutt.underarmV.x - p.start.underarmV.x, p.slutt.underarmV.y - p.start.underarmV.y))).toBe(32)
+  })
+  it('lar barna følge med når forelderen roterer', () => {
+    const f = nyStrekfigur('a', 300, 300)
+    const for_ = leddPosisjoner(f)
+    const bøyd = draLedd(f, 'rygg', { x: 360, y: 300 }) // ryggen vippes helt over til høyre
+    const etter = leddPosisjoner(bøyd)
+    expect(rundt(etter.slutt.rygg)).toEqual({ x: 360, y: 300 })
+    // Hodet sitter fortsatt 22 px fra nakken, i samme retning som ryggen.
+    expect(rundt(etter.slutt.hode)).toEqual({ x: 382, y: 300 })
+    expect(for_.slutt.larV).toEqual(etter.slutt.larV) // beina henger på hoften og står stille
+  })
+  it('snur, skalerer og finner ledd', () => {
+    const f = draLedd(nyStrekfigur('a', 300, 300), 'overarmH', { x: 400, y: 240 })
+    const snudd = snuFigur(f)
+    const a = leddPosisjoner(f).slutt.overarmH
+    const b = leddPosisjoner(snudd).slutt.overarmH
+    expect(Math.round(b.x)).toBe(Math.round(600 - a.x))
+    expect(Math.round(b.y)).toBe(Math.round(a.y))
+    expect(skalerFigur(f, 10).storrelse).toBe(3)
+    const p = leddPosisjoner(f)
+    expect(nærmesteLedd([f], { x: p.slutt.hode.x + 3, y: p.slutt.hode.y }, 12)).toEqual({ figur: 'a', ledd: 'hode' })
+    expect(nærmesteLedd([f], { x: 0, y: 0 }, 12)).toBeNull()
+  })
+  it('renser lagrede figurer', () => {
+    expect(rensFigur(null)).toBeNull()
+    const f = rensFigur({ id: 'x', x: 10, y: 20, farge: 'red', storrelse: 9, vinkler: { rygg: 270 } })!
+    expect(f.farge).toBe('#1b1b1b')
+    expect(f.storrelse).toBe(3)
+    expect(f.vinkler.rygg).toBe(-90)
+    expect(Object.keys(f.vinkler)).toHaveLength(SKJELETT.length)
+  })
+})
+
+import { kopierRamme } from './rammer'
+
+describe('rammer med strekfigurer', () => {
+  it('kopierer figurene, så den nye rammen kan stilles om alene', () => {
+    const r = { ...tomRamme(), figurer: [nyStrekfigur('a', 100, 100)] }
+    const k = kopierRamme(r)
+    k.figurer[0].vinkler.rygg = 0
+    expect(r.figurer[0].vinkler.rygg).toBe(-90)
+  })
+  it('renser figurer i lagrede prosjekter', () => {
+    const p = rensProsjekt({ rammer: [{ bilde: '', hold: 1, figurer: [nyStrekfigur('a', 1, 2), { tull: 1 }] }] })
+    expect(p.rammer[0].figurer).toHaveLength(1)
+    expect(p.rammer[0].figurer[0].x).toBe(1)
   })
 })

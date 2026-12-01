@@ -7,12 +7,14 @@ import { etikett, glass, knapp, primar } from '../components/stil'
 import { TEGNEFARGER, hexTilRgb, lagAdaptivPalett, lagGif, tilIndekser } from '../features/animasjon/gif'
 import { flomfyll } from '../features/animasjon/fyll'
 import {
+  MAKS_FIGURER,
   MAKS_FPS,
   MAKS_RAMMER,
   MIN_FPS,
   flytt,
   gifRekke,
   klamHold,
+  kopierRamme,
   leggTil,
   nyttProsjekt,
   rensProsjekt,
@@ -25,7 +27,9 @@ import {
   type Prosjekt,
   type Ramme,
 } from '../features/animasjon/rammer'
-import { B, BAKGRUNNSMALER, H, bildeTilBakgrunn, lastBilde, malTilBilde, spray, stempel, tegnForm, type Form } from './animasjon/tegning'
+import { B, BAKGRUNNSMALER, H, bildeTilBakgrunn, lastBilde, malTilBilde, spray, stempel, tegnFigurer, tegnForm, type Form } from './animasjon/tegning'
+import Figurer, { FigurSvg } from './animasjon/Figurer'
+import { draLedd, nyStrekfigur, nærmesteLedd, skalerFigur, snuFigur, type Ledd, type Strekfigur } from '../features/animasjon/strekfigur'
 import Verktoylinje, { Gruppe, VERKTOY, valgStil, type VerktoyValg } from './animasjon/Verktoylinje'
 import Tidslinje from './animasjon/Tidslinje'
 
@@ -85,6 +89,8 @@ export default function Animasjon() {
   const forrigeVerktoy = useRef(v.verktoy)
   const prosjektFil = useRef<HTMLInputElement>(null)
   const bakgrunnFil = useRef<HTMLInputElement>(null)
+  const [valgtFigur, setValgtFigur] = useState<string | null>(null)
+  const draFigur = useRef<{ figur: string; ledd: Ledd } | null>(null)
   const { rammer, fps, bakgrunn, modus } = prosjekt
   const sett = useCallback((e: Partial<VerktoyValg>) => {
     setV((g) => {
@@ -163,6 +169,52 @@ export default function Animasjon() {
     setGjorOmStabel((s) => s.slice(0, -1))
     gjenopprett(neste)
   }, [gjorOmStabel, rammer, bakgrunn, aktiv])
+
+  // ---- Strekfigurer (ledd som dras, som i Pivot Animator)
+
+  const figurer = rammer[aktiv]?.figurer ?? []
+  const valgt = figurer.find((f) => f.id === valgtFigur) ?? null
+
+  /** Endrer figurene i aktiv ramme. `medAngre` lager et angre-steg. */
+  const endreFigurer = (fn: (f: Strekfigur[]) => Strekfigur[], medAngre = true) => {
+    const nye = rammer.map((r, i) => (i === aktiv ? { ...r, figurer: fn(r.figurer) } : r))
+    if (medAngre) endre({ rammer: nye })
+    else setProsjekt((p) => ({ ...p, rammer: p.rammer.map((r, i) => (i === aktiv ? { ...r, figurer: fn(r.figurer) } : r)) }))
+  }
+  const endreValgt = (fn: (f: Strekfigur) => Strekfigur) => valgt && endreFigurer((fs) => fs.map((f) => (f.id === valgt.id ? fn(f) : f)))
+
+  function svgPunkt(e: { clientX: number; clientY: number }, el: Element) {
+    const r = el.getBoundingClientRect()
+    return { x: ((e.clientX - r.left) / r.width) * B, y: ((e.clientY - r.top) / r.height) * H }
+  }
+
+  function figurNed(e: React.PointerEvent<SVGSVGElement>) {
+    if (e.button > 0) return
+    const p = svgPunkt(e, e.currentTarget)
+    const treff = nærmesteLedd(figurer, p, e.pointerType === 'mouse' ? 12 : 20)
+    if (treff) {
+      // Angre-steg tas ved starten av dra, så hele bevegelsen kan angres på én gang.
+      setAngreStabel((s) => [...s.slice(-39), { rammer, bakgrunn, aktiv }])
+      setGjorOmStabel([])
+      setValgtFigur(treff.figur)
+      draFigur.current = treff
+      e.currentTarget.setPointerCapture(e.pointerId)
+      return
+    }
+    if (figurer.length >= MAKS_FIGURER) return setMelding(`Du kan ha opptil ${MAKS_FIGURER} strekfigurer i en ramme.`)
+    let n = 1
+    while (rammer.some((r) => r.figurer.some((f) => f.id === `figur-${n}`))) n++
+    const ny = nyStrekfigur(`figur-${n}`, p.x, p.y, v.farge === '#ffffff' ? '#1b1b1b' : v.farge, Math.max(3, Math.min(14, v.tykkelse)))
+    endreFigurer((fs) => [...fs, ny])
+    setValgtFigur(ny.id)
+  }
+
+  function figurFlytt(e: React.PointerEvent<SVGSVGElement>) {
+    const d = draFigur.current
+    if (!d) return
+    const p = svgPunkt(e, e.currentTarget)
+    endreFigurer((fs) => fs.map((f) => (f.id === d.figur ? draLedd(f, d.ledd, p) : f)), false)
+  }
 
   /** Lagrer hovedlerretet i laget vi tegner på. */
   function lagreLerret() {
@@ -316,7 +368,7 @@ export default function Animasjon() {
   }
   const nyRamme = (kopi: boolean) => {
     if (rammer.length >= MAKS_RAMMER) return setMelding(`Du kan ha opptil ${MAKS_RAMMER} rammer.`)
-    rammeHandling(leggTil(rammer, aktiv, kopi ? { ...rammer[aktiv] } : tomRamme()))
+    rammeHandling(leggTil(rammer, aktiv, kopi ? kopierRamme(rammer[aktiv]) : tomRamme()))
     sett({ lag: 'ramme' })
   }
 
@@ -364,6 +416,7 @@ export default function Animasjon() {
         if (bg) ctx.drawImage(bg, 0, 0, bb, hh)
         const img = await lastBilde(r.bilde)
         if (img) ctx.drawImage(img, 0, 0, bb, hh)
+        tegnFigurer(ctx, r.figurer, bb / B)
         piksler.push(ctx.getImageData(0, 0, bb, hh).data)
         await new Promise((ok) => setTimeout(ok)) // la siden puste
       }
@@ -425,7 +478,11 @@ export default function Animasjon() {
         e.preventDefault()
         gjorOm()
       } else if (mod) return
-      else if (e.key === 'ArrowLeft') setAktiv((a) => Math.max(0, a - 1))
+      else if ((e.key === 'Delete' || e.key === 'Backspace') && v.verktoy === 'strekfigur' && valgtFigur) {
+        e.preventDefault()
+        endreFigurer((fs) => fs.filter((f) => f.id !== valgtFigur))
+        setValgtFigur(null)
+      } else if (e.key === 'ArrowLeft') setAktiv((a) => Math.max(0, a - 1))
       else if (e.key === 'ArrowRight') setAktiv((a) => Math.min(rammer.length - 1, a + 1))
       else if (e.key === ' ' && (e.target === document.body || e.target instanceof HTMLCanvasElement)) {
         e.preventDefault()
@@ -437,19 +494,20 @@ export default function Animasjon() {
     }
     document.addEventListener('keydown', tast)
     return () => document.removeEventListener('keydown', tast)
-  }, [angre, gjorOm, rammer.length, kino, sett])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [angre, gjorOm, rammer.length, kino, sett, v.verktoy, valgtFigur, rammer, aktiv])
 
   // ---- Visning
 
   const tegnerFigur = v.lag === 'ramme'
-  const lok: { src: string; filter: string; opacity: number }[] = []
+  const lok: { ramme: Ramme; filter: string; opacity: number }[] = []
   if (tegnerFigur && !spiller) {
     for (let n = v.lokFor; n >= 1; n--) {
       const r = rammer[aktiv - n]
-      if (r?.bilde) lok.push({ src: r.bilde, filter: 'sepia(1) saturate(6) hue-rotate(-50deg)', opacity: 0.38 / n })
+      if (r && (r.bilde || r.figurer.length)) lok.push({ ramme: r, filter: 'sepia(1) saturate(6) hue-rotate(-50deg)', opacity: 0.38 / n })
     }
     const neste = rammer[aktiv + 1]
-    if (v.lokEtter && neste?.bilde) lok.push({ src: neste.bilde, filter: 'sepia(1) saturate(6) hue-rotate(70deg)', opacity: 0.3 })
+    if (v.lokEtter && neste && (neste.bilde || neste.figurer.length)) lok.push({ ramme: neste, filter: 'sepia(1) saturate(6) hue-rotate(70deg)', opacity: 0.3 })
   }
   const malBilder = useMemo(() => (v.lag === 'bakgrunn' ? BAKGRUNNSMALER.map((m) => ({ ...m, bilde: malTilBilde(m) })) : []), [v.lag])
   const markor = v.verktoy === 'fyll' ? 'cell' : v.verktoy === 'flytt' ? 'move' : v.verktoy === 'pipette' ? 'copy' : 'crosshair'
@@ -458,6 +516,7 @@ export default function Animasjon() {
     <>
       {bakgrunn && <img src={bakgrunn} alt="" style={lagFull} />}
       {indeks !== null && rammer[indeks]?.bilde && <img src={rammer[indeks].bilde} alt="" style={lagFull} />}
+      {indeks !== null && <Figurer figurer={rammer[indeks]?.figurer ?? []} />}
     </>
   )
 
@@ -493,7 +552,10 @@ export default function Animasjon() {
               <>
                 {tegnerFigur && bakgrunn && <img src={bakgrunn} alt="" style={lagFull} />}
                 {lok.map((l, i) => (
-                  <img key={i} src={l.src} alt="" style={{ ...lagFull, opacity: l.opacity, filter: l.filter, pointerEvents: 'none' }} />
+                  <div key={i} style={{ ...lagFull, opacity: l.opacity, filter: l.filter, pointerEvents: 'none' }}>
+                    {l.ramme.bilde && <img src={l.ramme.bilde} alt="" style={lagFull} />}
+                    <Figurer figurer={l.ramme.figurer} />
+                  </div>
                 ))}
               </>
             )}
@@ -510,6 +572,24 @@ export default function Animasjon() {
               onPointerCancel={opp}
               style={{ ...lagFull, opacity: v.dekkevne, touchAction: 'none', cursor: markor, visibility: spiller ? 'hidden' : 'visible' }}
             />
+            {!spiller && (tegnerFigur && v.verktoy === 'strekfigur' ? (
+              <svg
+                viewBox={`0 0 ${B} ${H}`}
+                preserveAspectRatio="none"
+                aria-label={`Strekfigurer i ramme ${aktiv + 1}. Trykk for ny figur, dra i leddene for å stille den.`}
+                onPointerDown={figurNed}
+                onPointerMove={figurFlytt}
+                onPointerUp={() => (draFigur.current = null)}
+                onPointerCancel={() => (draFigur.current = null)}
+                style={{ ...lagFull, touchAction: 'none', cursor: 'pointer' }}
+              >
+                {figurer.map((f) => (
+                  <FigurSvg key={f.id} f={f} ledd valgt={f.id === valgtFigur} />
+                ))}
+              </svg>
+            ) : (
+              <Figurer figurer={figurer} stil={tegnerFigur ? undefined : { opacity: 0.35 }} />
+            ))}
             {v.symmetri && !spiller && <span aria-hidden style={{ position: 'absolute', top: 0, bottom: 0, left: '50%', borderLeft: '2px dashed rgba(124,196,255,.8)', pointerEvents: 'none' }} />}
             <span style={{ position: 'absolute', top: 10, left: 12, ...etikett, color: '#556', background: 'rgba(255,255,255,.75)', padding: '4px 8px', borderRadius: 6, pointerEvents: 'none' }}>
               {spiller ? `Ramme ${(spillIndeks ?? 0) + 1} / ${rammer.length}` : tegnerFigur ? `Figur · ramme ${aktiv + 1}` : 'Bakgrunn (felles for alle rammer)'}
@@ -536,6 +616,36 @@ export default function Animasjon() {
               <span style={{ fontVariantNumeric: 'tabular-nums', minWidth: 92 }}>{fps} bilder/sek</span>
             </label>
           </div>
+
+          {tegnerFigur && v.verktoy === 'strekfigur' && (
+            <div style={{ ...glass, borderRadius: 16, padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <span style={{ fontSize: '.92rem' }}>
+                <strong>Strekfigur:</strong> trykk på lerretet for en ny figur. Dra i de gule leddene for å stille armer, bein og hode, og i det røde hofte-leddet for å flytte hele figuren. Trykk «Kopier ramme» og still figuren litt
+                om for hver ramme.
+              </span>
+              {valgt ? (
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <button style={knapp} onClick={() => endreValgt(snuFigur)}>
+                    ⇆ Snu figuren
+                  </button>
+                  <button style={knapp} onClick={() => endreValgt((f) => skalerFigur(f, 1.15))}>
+                    ＋ Større
+                  </button>
+                  <button style={knapp} onClick={() => endreValgt((f) => skalerFigur(f, 1 / 1.15))}>
+                    − Mindre
+                  </button>
+                  <button style={knapp} onClick={() => endreValgt((f) => ({ ...f, farge: v.farge, tykkelse: Math.max(3, Math.min(14, v.tykkelse)) }))} title="Bruk fargen og tykkelsen som er valgt i verktøylinjen">
+                    🎨 Bruk valgt farge
+                  </button>
+                  <button style={{ ...knapp, color: '#ffb4a8' }} onClick={() => { endreFigurer((fs) => fs.filter((f) => f.id !== valgt.id)); setValgtFigur(null) }}>
+                    Slett figuren
+                  </button>
+                </div>
+              ) : (
+                <span style={{ fontSize: '.85rem', color: 'var(--color-dempet)' }}>Velg en figur ved å dra i et av leddene.</span>
+              )}
+            </div>
+          )}
 
           {v.lag === 'bakgrunn' && (
             <div style={{ ...glass, borderRadius: 16, padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -587,7 +697,7 @@ export default function Animasjon() {
         onSnu={() => endre({ rammer: snu(rammer) }, rammer.length - 1 - aktiv)}
       />
       <p style={{ margin: 0, fontSize: '.82rem', color: 'var(--color-svak)' }}>
-        Tips: tegn bakgrunnen én gang, og figuren i rammene. Trykk «Kopier ramme» og flytt figuren litt, gjenta, og trykk «Spill av». Tastatur: B pensel, E viskelær, S spray, G fyll, L linje,
+        Tips: tegn bakgrunnen én gang, og figuren i rammene. Trykk «Kopier ramme» og flytt figuren litt, gjenta, og trykk «Spill av». Tastatur: F strekfigur, B pensel, E viskelær, S spray, G fyll, L linje,
         R rektangel, O ellipse, T stempel, I pipette, V flytt, ←/→ bytter ramme, mellomrom spiller av. Animasjonen lagres bare på denne enheten.
       </p>
 

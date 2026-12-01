@@ -5,10 +5,11 @@ import { etikett, glass, knapp } from '../../components/stil'
 import { TEGNEFARGER } from '../../features/animasjon/gif'
 import { STEMPLER } from './tegning'
 
-export type Verktoy = 'blyant' | 'spray' | 'viskelaer' | 'fyll' | 'linje' | 'rektangel' | 'ellipse' | 'stempel' | 'pipette' | 'flytt'
+export type Verktoy = 'blyant' | 'spray' | 'viskelaer' | 'fyll' | 'linje' | 'rektangel' | 'ellipse' | 'stempel' | 'pipette' | 'flytt' | 'strekfigur'
 export type Lag = 'ramme' | 'bakgrunn'
 
 export const VERKTOY: { id: Verktoy; navn: string; tast: string; ikon: ReactNode }[] = [
+  { id: 'strekfigur', navn: 'Strekfigur med ledd', tast: 'F', ikon: <path d="M12 3.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4M12 8v6M7 10l5-1.5 5 1.5M8.5 21l3.5-7 3.5 7" /> },
   { id: 'blyant', navn: 'Pensel', tast: 'B', ikon: <path d="M4 20h4L19 9l-4-4L4 16z" /> },
   { id: 'spray', navn: 'Spray', tast: 'S', ikon: <path d="M8 10h6v11H8zM10 10V6h2v4M17 5h.01M20 7h.01M19 3h.01M21 10h.01M17 9h.01" /> },
   { id: 'viskelaer', navn: 'Viskelær', tast: 'E', ikon: <path d="m7 21-4-4 10-10 7 7-7 7zM10 21h11" /> },
@@ -82,7 +83,7 @@ export default function Verktoylinje({
       </Gruppe>
 
       <Gruppe tittel="Verktøy">
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 6 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6 }}>
           {VERKTOY.map((t) => (
             <button key={t.id} aria-pressed={v.verktoy === t.id} aria-label={t.navn} title={`${t.navn} (${t.tast})`} onClick={() => sett({ verktoy: t.id })} style={valgStil(v.verktoy === t.id)}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>

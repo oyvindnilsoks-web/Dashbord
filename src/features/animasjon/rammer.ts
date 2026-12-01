@@ -1,10 +1,12 @@
 // Ren logikk for prosjektet i animasjonsstudioet: rammer med timing, felles bakgrunn,
 // avspillingsmodus, og rekkefølgen rammene spilles i. Bildene er data-URL-er.
+import { rensFigur, type Strekfigur } from './strekfigur'
 
 export const MAKS_RAMMER = 60
 export const MIN_FPS = 1
 export const MAKS_FPS = 24
 export const MAKS_HOLD = 4
+export const MAKS_FIGURER = 10
 
 export type Modus = 'lokke' | 'frem-tilbake'
 
@@ -13,6 +15,8 @@ export interface Ramme {
   bilde: string
   /** Hvor mange «tikk» rammen vises (1–4). Lenger hold = rammen står lenger. */
   hold: number
+  /** Strekfigurer med ledd, tegnet oppå bildet. */
+  figurer: Strekfigur[]
 }
 
 export interface Prosjekt {
@@ -25,7 +29,12 @@ export interface Prosjekt {
 }
 
 export function tomRamme(bilde = ''): Ramme {
-  return { bilde, hold: 1 }
+  return { bilde, hold: 1, figurer: [] }
+}
+
+/** Kopi av en ramme (figurene kopieres, så de kan stilles om uten å endre originalen). */
+export function kopierRamme(r: Ramme): Ramme {
+  return { ...r, figurer: r.figurer.map((f) => ({ ...f, vinkler: { ...f.vinkler } })) }
 }
 
 export function nyttProsjekt(): Prosjekt {
@@ -53,7 +62,10 @@ export function rensProsjekt(d: unknown): Prosjekt {
   for (const r of Array.isArray(p.rammer) ? p.rammer : []) {
     if (rammer.length >= MAKS_RAMMER) break
     if (erBilde(r)) rammer.push(tomRamme(r))
-    else if (typeof r === 'object' && r !== null && erBilde((r as Ramme).bilde)) rammer.push({ bilde: (r as Ramme).bilde, hold: klamHold((r as Ramme).hold) })
+    else if (typeof r === 'object' && r !== null && erBilde((r as Ramme).bilde)) {
+      const figurer = Array.isArray((r as Ramme).figurer) ? (r as Ramme).figurer.map(rensFigur).filter((f): f is Strekfigur => !!f).slice(0, MAKS_FIGURER) : []
+      rammer.push({ bilde: (r as Ramme).bilde, hold: klamHold((r as Ramme).hold), figurer })
+    }
   }
   return {
     versjon: 2,

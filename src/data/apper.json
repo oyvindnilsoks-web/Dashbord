@@ -460,7 +460,7 @@
   {
     "id": "animasjon",
     "navn": "Animasjonsstudio",
-    "kort": "Lag din egen tegnefilm: tegn ramme for ramme på en felles bakgrunn med pensel, spray, former, stempler og speiltegning. Spill av, vis på kino og last ned som GIF.",
+    "kort": "Lag din egen tegnefilm: strekfigurer med ledd, pensel, spray, former, stempler og speiltegning på en felles bakgrunn. Spill av, vis på kino og last ned som GIF.",
     "fag": [
       "kunst og håndverk",
       "alle fag"
@@ -480,12 +480,14 @@
       "bruk": [
         "Velg «Bakgrunn» og start med en ferdig bakgrunn (eng, natt, hav, rom, verdensrom eller ruteark), et eget bilde, eller tegn selv.",
         "Bytt til «Figur (ramme)» og tegn med pensel, spray, linje, rektangel, ellipse eller stempler. Speiltegning, dekkevne og egen farge gir mange muligheter.",
+        "Vil du animere en strekfigur? Velg strekfigur-verktøyet (F), trykk på lerretet, og dra i leddene for å stille armer, bein og hode. Det røde leddet i hoften flytter hele figuren.",
         "Trykk «Kopier ramme» og flytt figuren litt (gjerne med «Flytt»). Løk viser rammene før i rødt og neste i grønt.",
         "Gi rammer lengre tid (1×–4×) for pauser, velg løkke eller frem og tilbake, og trykk «Spill av» eller «Kino».",
         "Last ned som GIF, eller «Lagre fil» for å jobbe videre senere eller på en annen maskin."
       ],
       "tips": [
         "Start med en sprettball: 6–10 rammer, og gi rammen der ballen treffer bakken 2× tid.",
+        "Strekfigur: kopier rammen og flytt bare ett eller to ledd hver gang. Da blir gange, hopp og vinking myke. «Snu figuren» lar den gå andre veien.",
         "Tastatur: B pensel, E viskelær, S spray, G fyll, L linje, R rektangel, O ellipse, T stempel, I pipette, V flytt. Ctrl+Z angrer.",
         "Med penn på nettbrett blir streken tykkere jo hardere eleven trykker.",
         "Animasjonen ligger bare i nettleseren på den maskinen. Lagre fil eller last ned GIF før dere bytter maskin."
@@ -494,6 +496,10 @@
         {
           "bilde": "/skjermbilder/animasjon-1.webp",
           "tekst": "Studioet med felles bakgrunn, løk og rammer med timing"
+        },
+        {
+          "bilde": "/skjermbilder/animasjon-3.webp",
+          "tekst": "Strekfigur med ledd som dras, i et rom"
         },
         {
           "bilde": "/skjermbilder/animasjon-2.webp",
