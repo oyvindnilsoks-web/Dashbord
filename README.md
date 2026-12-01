@@ -34,6 +34,15 @@ hefte-generatoren med `scripts/eksporter-aktivitetshefte.py`, så de er like som
 Et verktøy som vokser seg stort kan flyttes ut i egen repo; oppføringen i registeret byttes da
 fra `"intern": true` til en `url`.
 
+## Hjemskjermen
+
+Hjemskjermen fungerer som et lite operativsystem, og alt lagres bare på enheten:
+
+- **Rediger:** hold inne et ikon (eller trykk ✎ i dokken). Dra apper for å flytte dem; slipp en app oppå en annen for å lage en mappe. Piltastene flytter med tastatur.
+- **Mapper:** får navn etter felles fag (kan endres), apper dras ut av mappevinduet, og «Løs opp mappen» legger dem tilbake.
+- **Dokk:** inntil seks favoritter («Fest i dokken» i appvinduet).
+- **Innstillinger (⚙):** åtte bakgrunner eller eget bilde, ikonstørrelse, widgets (notatlapp), skjulte apper, og «Last ned / Hent oppsett» for å flytte oppsettet til en annen maskin.
+
 ## Besøkstelling
 
 GoatCounter (uten informasjonskapsler, EU) teller sidevisninger per app og «Åpne app»-klikk på
