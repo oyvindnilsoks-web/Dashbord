@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Highscore-plakat – Cork7 julekonkurranse</title>
+  <link rel="icon" href="/ikoner/julehighscore.webp" type="image/webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    /* A4-plakat til laminering. Hvite skrivefelt med god høyde (12,6 mm) for whiteboardtusj eller post-it. */
+    :root {
+      --rod: #b3122b;
+      --rod-mork: #7d0b1d;
+      --gronn: #1f6b3a;
+      --gull: #e2b33c;
+      --solv: #b9c2cc;
+      --bronse: #c47a3c;
+      --blekk: #1d2430;
+    }
+    * { box-sizing: border-box; }
+    html { color-scheme: light; }
+    body {
+      margin: 0;
+      background: #e9edf2;
+      color: var(--blekk);
+      font: 16px/1.4 'Inter', system-ui, sans-serif;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .verktoy {
+      max-width: 210mm;
+      margin: 16px auto;
+      padding: 0 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .verktoy button, .verktoy a {
+      font: 600 15px/1 'Inter', sans-serif;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid #c3cad4;
+      background: #fff;
+      color: var(--blekk);
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .verktoy button.hoved { background: var(--rod); color: #fff; border-color: var(--rod); }
+    .verktoy label { display: flex; gap: 8px; align-items: center; font-size: 15px; }
+    .verktoy p { width: 100%; margin: 4px 0 0; font-size: 14px; color: #4a5563; }
+
+    .ark {
+      width: 210mm;
+      height: 297mm;
+      margin: 0 auto 24px;
+      background: #fff;
+      padding: 9mm;
+      box-shadow: 0 20px 50px -20px rgba(0,0,0,.35);
+      position: relative;
+      overflow: hidden;
+    }
+    .ramme {
+      border: 3mm solid var(--rod);
+      outline: 1.2mm solid var(--gronn);
+      outline-offset: -5mm;
+      border-radius: 6mm;
+      height: calc(297mm - 18mm);
+      padding: 8mm 8mm 6mm;
+      display: flex;
+      flex-direction: column;
+      gap: 3.6mm;
+      position: relative;
+      background:
+        radial-gradient(circle at 8% 4%, rgba(31,107,58,.08) 0 18mm, transparent 18.5mm),
+        radial-gradient(circle at 95% 3%, rgba(179,18,43,.07) 0 22mm, transparent 22.5mm),
+        #fff;
+    }
+    .lysrekke {
+      position: absolute;
+      left: 8mm; right: 8mm; top: -1.8mm;
+      display: flex;
+      justify-content: space-between;
+    }
+    .lysrekke span {
+      width: 4mm; height: 6mm;
+      border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%;
+    }
+    .lysrekke span:nth-child(4n+1) { background: #e53935; }
+    .lysrekke span:nth-child(4n+2) { background: #2e9d4f; }
+    .lysrekke span:nth-child(4n+3) { background: #f4c20d; }
+    .lysrekke span:nth-child(4n+4) { background: #2f8fe0; }
+
+    header { text-align: center; }
+    .merke {
+      display: inline-block;
+      padding: 1.5mm 5mm;
+      border-radius: 99px;
+      background: var(--gronn);
+      color: #fff;
+      font: 800 11pt/1.2 'Inter', sans-serif;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 2.5mm 0 1mm;
+      font: 700 30pt/1 'Fredoka', 'Inter', sans-serif;
+      color: var(--rod);
+      letter-spacing: .01em;
+    }
+    .under { margin: 0; font-size: 12pt; color: #3c4655; }
+    .under b { color: var(--gronn); }
+
+    .felt {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4mm;
+    }
+    .linje {
+      border: 0.6mm solid #cdd5df;
+      border-radius: 3mm;
+      padding: 2mm 3mm 0;
+      min-height: 13mm;
+      display: flex;
+      flex-direction: column;
+    }
+    .linje small {
+      font: 800 8.5pt/1 'Inter', sans-serif;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--gronn);
+    }
+    .linje .verdi { flex: 1; display: flex; align-items: center; font: 600 13pt/1.2 'Inter', sans-serif; }
+
+    .regel {
+      display: flex;
+      gap: 4mm;
+      align-items: center;
+      background: #fff6d8;
+      border: 0.8mm solid var(--gull);
+      border-radius: 4mm;
+      padding: 2.5mm 4mm;
+      font-size: 11.5pt;
+    }
+    .regel .ikon { font-size: 22pt; }
+    .regel strong { color: var(--rod-mork); }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 1.3mm;
+    }
+    thead th {
+      font: 800 9pt/1 'Inter', sans-serif;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: #fff;
+      background: var(--gronn);
+      padding: 2.4mm 3mm;
+      text-align: left;
+    }
+    thead th:first-child { border-radius: 2.5mm 0 0 2.5mm; text-align: center; }
+    thead th:last-child { border-radius: 0 2.5mm 2.5mm 0; }
+    tbody td {
+      height: 12.6mm;
+      border-top: 0.5mm solid #cdd5df;
+      border-bottom: 0.5mm solid #cdd5df;
+      padding: 0 3mm;
+      font: 600 14pt/1.1 'Inter', sans-serif;
+      background: #fff;
+    }
+    tbody td:first-child {
+      width: 15mm;
+      text-align: center;
+      border-left: 0.5mm solid #cdd5df;
+      border-radius: 2.5mm 0 0 2.5mm;
+      font: 700 16pt/1 'Fredoka', 'Inter', sans-serif;
+      color: #fff;
+      background: #6b7683;
+    }
+    tbody td:last-child { border-right: 0.5mm solid #cdd5df; border-radius: 0 2.5mm 2.5mm 0; width: 34mm; }
+    tbody tr:nth-child(1) td:first-child { background: var(--gull); color: #4a3500; }
+    tbody tr:nth-child(2) td:first-child { background: var(--solv); color: #2c333b; }
+    tbody tr:nth-child(3) td:first-child { background: var(--bronse); color: #fff; }
+    tbody tr:nth-child(1) td { border-color: var(--gull); }
+    tbody tr:nth-child(2) td { border-color: var(--solv); }
+    tbody tr:nth-child(3) td { border-color: var(--bronse); }
+    .kol-klasse { width: 22mm; }
+    .kol-poeng { width: 36mm; }
+
+    .voksen {
+      display: grid;
+      grid-template-columns: auto 1fr 1fr;
+      gap: 3mm;
+      align-items: stretch;
+      background: linear-gradient(135deg, #fff3d1, #ffe9b0);
+      border: 0.9mm solid var(--gull);
+      border-radius: 4mm;
+      padding: 3mm;
+    }
+    .voksen .tittel {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0 2mm;
+    }
+    .voksen .tittel b { font: 700 15pt/1.1 'Fredoka', 'Inter', sans-serif; color: var(--rod); }
+    .voksen .tittel span { font-size: 9.5pt; color: #5c4a1c; }
+    .voksen .linje { background: #fff; border-color: #e7c977; }
+
+    footer {
+      margin-top: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      font-size: 10pt;
+      color: #4a5563;
+      gap: 4mm;
+    }
+    footer .jul { font-size: 18pt; letter-spacing: 2mm; }
+
+    @page { size: A4; margin: 0; }
+    @media print {
+      body { background: #fff; }
+      .verktoy { display: none; }
+      .ark { margin: 0; box-shadow: none; }
+    }
+    @media screen and (max-width: 840px) {
+      .ark { transform-origin: top left; }
+    }
+  </style>
+</head>
+<body>
+  <div class="verktoy">
+    <button class="hoved" type="button" onclick="window.print()">🖨️ Skriv ut</button>
+    <label><input id="fyll" type="checkbox"> Fyll inn dagens liste fra highscore-siden</label>
+    <a href="./">← Til highscore-siden</a>
+    <p>Skriv ut i A4 stående (uten marger/«Tilpass til side» hvis skriveren vil det), og laminer. Skriv med whiteboardtusj eller fest post-it-lapper i radene.</p>
+  </div>
+
+  <main class="ark">
+    <div class="ramme">
+      <div class="lysrekke" aria-hidden="true"></div>
+
+      <header>
+        <span class="merke">❄️ 7. trinn · Julekonkurranse 🎄</span>
+        <h1 id="tittel">CORK7 HIGHSCORE</h1>
+        <p class="under">Spill på <b>cork7.com</b> – de 10 beste poengsummene kommer på tavla!</p>
+      </header>
+
+      <div class="felt">
+        <div class="linje"><small>Løype / modus</small><span class="verdi" id="modus"></span></div>
+        <div class="linje"><small>Konkurransen slutter</small><span class="verdi" id="frist"></span></div>
+      </div>
+
+      <div class="regel">
+        <span class="ikon" aria-hidden="true">👀</span>
+        <span><strong>VIKTIG REGEL:</strong> Highscoren <strong>MÅ vises på skjermen til en voksen</strong> før den skrives opp. Skjermbilder uten voksent vitne godkjennes ikke.</span>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Navn</th>
+            <th class="kol-klasse">Klasse</th>
+            <th class="kol-poeng">Poeng</th>
+            <th>Godkjent av (voksen)</th>
+          </tr>
+        </thead>
+        <tbody id="rader"></tbody>
+      </table>
+
+      <div class="voksen">
+        <div class="tittel"><b>🎅 Voksen-rekord</b><span>Kan du slå den voksne?</span></div>
+        <div class="linje"><small>Voksen</small><span class="verdi" id="voksen-navn"></span></div>
+        <div class="linje"><small>Poeng</small><span class="verdi" id="voksen-poeng"></span></div>
+      </div>
+
+      <footer>
+        <span>1 · Spill &nbsp; 2 · Rop på en voksen &nbsp; 3 · Voksen skriver deg opp</span>
+        <span class="jul" aria-hidden="true">🎄⭐🎁</span>
+      </footer>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+      // Samme lagring som highscore-siden (index.html). Plakaten leser bare, den endrer ingenting.
+      var NOKKEL = 'cork7_julekonkurranse_7trinn_v1';
+      var lys = document.querySelector('.lysrekke');
+      for (var i = 0; i < 22; i++) lys.appendChild(document.createElement('span'));
+
+      function les() {
+        try { return JSON.parse(localStorage.getItem(NOKKEL) || 'null'); } catch (e) { return null; }
+      }
+      function poeng(n) { return Number(n || 0).toLocaleString('nb-NO'); }
+      function sett(id, tekst) { document.getElementById(id).textContent = tekst || ''; }
+
+      function tegn() {
+        var fyll = document.getElementById('fyll').checked;
+        var d = fyll ? les() : null;
+        var elever = d && Array.isArray(d.students) ? d.students.slice().sort(function (a, b) { return b.score - a.score; }) : [];
+        var tbody = document.getElementById('rader');
+        tbody.innerHTML = '';
+        for (var i = 0; i < 10; i++) {
+          var e = elever[i];
+          var tr = document.createElement('tr');
+          [String(i + 1), e ? e.name : '', e ? e.className : '', e ? poeng(e.score) : '', e ? '✓' : ''].forEach(function (t) {
+            var td = document.createElement('td');
+            td.textContent = t;
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        }
+        sett('modus', d && d.settings ? d.settings.mode : '');
+        sett('frist', d && d.settings ? d.settings.deadline : '');
+        var v = d && d.adultRecord && Number(d.adultRecord.score) > 0 ? d.adultRecord : null;
+        sett('voksen-navn', v ? v.name : '');
+        sett('voksen-poeng', v ? poeng(v.score) : '');
+      }
+
+      document.getElementById('fyll').addEventListener('change', tegn);
+      tegn();
+    })();
+  </script>
+</body>
+</html>

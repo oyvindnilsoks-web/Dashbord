@@ -44,6 +44,15 @@ Hjemskjermen fungerer som et lite operativsystem, og alt lagres bare på enheten
 - **Dokk:** inntil seks favoritter («Fest i dokken» i appvinduet).
 - **Innstillinger (⚙):** åtte bakgrunner eller eget bilde, ikonstørrelse, widgets (notatlapp), skjulte apper, og «Last ned / Hent oppsett» for å flytte oppsettet til en annen maskin.
 
+## Julehighscore (Cork7)
+
+`public/highscore/` er en frittstående side (ikke React) for julekonkurransen i Cork7 på 7. trinn:
+`index.html` er highscore-tavla (PIN-lås for voksne, voksen-rekord, konfetti) og `plakat.html` er A4-plakaten
+til laminering. Listen lagres i localStorage på maskinen den oppdateres fra. Stilene er Tailwind bygget til
+`highscore.css`; etter endringer i klassene i `index.html`, bygg på nytt med
+`npx tailwindcss@3 -i inn.css -o public/highscore/highscore.css --content public/highscore/index.html --minify`
+(der `inn.css` har de tre `@tailwind`-linjene).
+
 ## Besøkstelling
 
 GoatCounter (uten informasjonskapsler, EU) teller sidevisninger per app og «Åpne app»-klikk på
