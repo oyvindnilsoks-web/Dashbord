@@ -456,5 +456,44 @@
         }
       ]
     }
+  },
+  {
+    "id": "animasjon",
+    "navn": "Animasjonsstudio",
+    "kort": "Tegn ramme for ramme og lag din egen tegnefilm. Spill av, juster farten og last ned som GIF. Alt lagres bare på enheten.",
+    "fag": [
+      "kunst og håndverk",
+      "alle fag"
+    ],
+    "trinn": "1–10",
+    "status": "live",
+    "laerer": [],
+    "ikon": "/ikoner/animasjon.webp",
+    "farge": [
+      "#ec407a",
+      "#7b3fd1"
+    ],
+    "intern": true,
+    "repo": "oyvindnilsoks-web/dashbord",
+    "lesMer": {
+      "ingress": "Et enkelt animasjonsstudio der elevene tegner en tegnefilm ramme for ramme, ser den spilles av og laster den ned som GIF. Ingen innlogging, og alt lagres bare på enheten.",
+      "bruk": [
+        "Tegn det første bildet med blyant, viskelær og fyll. Velg farge og tykkelse til venstre.",
+        "Trykk «Kopier ramme» og flytt figuren litt. Forrige ramme vises svakt bak (løk), så det er lett å treffe.",
+        "Trykk «Spill av» og juster farten (1–12 bilder i sekundet).",
+        "Trykk «Last ned GIF» for å dele animasjonen eller legge den i en presentasjon."
+      ],
+      "tips": [
+        "Start med en ball som spretter: 8–12 rammer holder.",
+        "Angre og gjør om med Ctrl+Z og Ctrl+Y. Piltastene bytter ramme, mellomrom spiller av.",
+        "Animasjonen ligger bare i nettleseren på den maskinen. Last ned GIF-en før du bytter maskin."
+      ],
+      "skjermbilder": [
+        {
+          "bilde": "/skjermbilder/animasjon-1.webp",
+          "tekst": "Animasjonsstudioet med verktøy, lerret og rammer"
+        }
+      ]
+    }
   }
 ]
