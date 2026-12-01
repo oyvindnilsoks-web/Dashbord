@@ -511,7 +511,7 @@
   {
     "id": "julehighscore",
     "navn": "Julehighscore Cork7",
-    "kort": "Live highscore-tavle for julekonkurransen i Cork7 på 7. trinn: topp 10, «Kan du slå den voksne?» og plakat som kan lamineres. Rekorden må vises til en voksen.",
+    "kort": "Felles live highscore-tavle for julekonkurransen i Cork7 på 7. trinn: topp 10, «Kan du slå den voksne?» og plakat som kan lamineres. Rekorden må vises til en voksen.",
     "fag": [
       "kroppsøving",
       "alle fag"
@@ -532,17 +532,17 @@
     ],
     "repo": "oyvindnilsoks-web/dashbord",
     "lesMer": {
-      "ingress": "Juleinspirert highscore-tavle for Cork7-konkurransen på 7. trinn, laget for storskjermen i klasserommet. Elevene ser topp 10 og om noen har slått den voksnes rekord. Regelen er tydelig: highscoren må vises på skjermen til en voksen før den føres opp.",
+      "ingress": "Juleinspirert highscore-tavle for Cork7-konkurransen på 7. trinn. Lista er felles: det en voksen registrerer (også fra mobilen), vises på alle skjermer i løpet av noen sekunder. Regelen er tydelig: highscoren må vises på skjermen til en voksen før den føres opp.",
       "bruk": [
-        "Åpne siden på klasseromsskjermen (gjerne i fullskjerm, F11).",
-        "Trykk «Redigeringsmodus» og skriv PIN-koden (1224 til du endrer den under «Konkurranseinfo & PIN»).",
+        "Åpne siden på klasseromsskjermen (gjerne i fullskjerm, F11). Den oppdaterer seg selv.",
+        "En voksen trykker «Redigeringsmodus» og skriver PIN-koden (1224 til du bytter den under «Konkurranseinfo & PIN»). Det går fint fra mobilen.",
         "Legg inn den voksnes rekord, løype/modus og frist.",
-        "Når en elev viser en poengsum på skjermen, kryss av for at du har sett den og registrer den. Ny 1. plass eller slått voksen-rekord gir konfetti og fanfare.",
+        "Når en elev viser en poengsum på skjermen, kryss av for at du har sett den og registrer den. Ny 1. plass eller slått voksen-rekord gir konfetti og fanfare på alle skjermer.",
         "Skriv ut plakaten (A4) og laminer den hvis dere også vil ha tavla på veggen."
       ],
       "tips": [
-        "Listen lagres i nettleseren på den maskinen du bruker. Oppdater den alltid fra samme maskin, så alle ser den samme lista.",
-        "Bytt PIN-koden før elevene ser siden, så bare voksne kan endre den.",
+        "Bruk fornavn + initial eller kallenavn, ikke fullt navn: lista lagres på en server (Supabase i EU).",
+        "Bytt PIN-koden før konkurransen starter, så bare voksne kan endre lista. Etter fem feil forsøk låses den i ti minutter.",
         "Plakaten kan fylles ut automatisk med dagens liste, eller skrives ut tom for whiteboardtusj."
       ],
       "skjermbilder": [

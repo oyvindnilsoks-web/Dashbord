@@ -218,7 +218,7 @@
             </h3>
             <div class="space-y-3">
               <div>
-                <label for="student-name" class="block text-xs font-semibold text-slate-300 mb-1">Navn / kallenavn *</label>
+                <label for="student-name" class="block text-xs font-semibold text-slate-300 mb-1">Fornavn + initial eller kallenavn *</label>
                 <input id="student-name" type="text" required maxlength="28" placeholder="F.eks. Maja S." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-400">
               </div>
               <div class="grid grid-cols-2 gap-3">
@@ -311,7 +311,7 @@
         </form>
       </div>
       <p class="mt-5 text-xs text-slate-400">
-        Listen lagres i nettleseren på denne maskinen (f.eks. klasseromsskjermen). Oppdater den fra samme maskin, så alle ser den samme lista.
+        Lista er felles: alt du lagrer her, vises på alle skjermer i løpet av noen sekunder. Bruk fornavn + initial eller kallenavn – ikke fullt navn.
       </p>
     </section>
 
@@ -331,6 +331,7 @@
           <div class="text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-950/40 text-emerald-100 border border-emerald-400/20">
             Totalt <span id="total-entries-count" class="font-bold text-white">0</span> registrerte
           </div>
+          <div id="sync-status" class="w-full text-[11px] text-emerald-100/80 flex items-center" aria-live="polite"></div>
         </div>
 
         <!-- Tabell / Liste -->
@@ -492,16 +493,21 @@
     (function () {
       'use strict';
 
-      // Nøkkel for lagring i nettleserens localStorage
-      const STORAGE_KEY = 'cork7_julekonkurranse_7trinn_v1';
+      // Felles lagring i Supabase (EU). Alle ser samme tavle, og den oppdateres av seg selv.
+      // Lesing er åpen; endringer krever PIN, som sjekkes på serveren (se supabase/julehighscore.sql).
+      const SUPABASE_URL = 'https://ifsjiuyfblsfozmvdett.supabase.co';
+      const SUPABASE_KEY = 'sb_publishable_9Eos2KhmOqSL8-LJs8Yxgw_MCPRHTU-'; // offentlig nøkkel (med vilje)
+      const TAVLE = 'cork7-7trinn';
+      const CACHE_KEY = 'cork7_tavle_cache_v2';          // siste kopi, vises hvis nettet er nede
+      const GAMMEL_KEY = 'cork7_julekonkurranse_7trinn_v1'; // lista fra før den ble felles
+      const OPPDATER_HVERT_MS = 15000;
 
-      // Standarddata ved første gangs åpning: tom liste og ingen voksen-rekord ennå.
+      // Standarddata: tom liste og ingen voksen-rekord ennå.
       const DEFAULT_STATE = {
         settings: {
           title: 'CORK7 JULEKONKURRANSE',
           mode: 'Slopestyle / Big Air – Valgfri bakke',
-          deadline: 'Fredag før juleavslutning kl. 13:00',
-          pin: '1224'
+          deadline: 'Fredag før juleavslutning kl. 13:00'
         },
         adultRecord: {
           name: 'Lærer / Voksen',
@@ -512,40 +518,134 @@
       };
 
       // Applikasjonstilstand
-      let state = loadState();
+      let state = normaliser(lesJson(CACHE_KEY));
+      let versjon = 0;          // serverens versjon av tavla
+      let pin = null;           // PIN i minnet mens redigering er låst opp (lagres aldri)
       let isEditMode = false;
       let soundEnabled = true;
       let pendingConfirmAction = null;
+      let lagrer = false;
+      let tilkoblet = false;
+      let sistOppdatert = null;
 
       // Den voksne har satt en rekord (0 = ikke satt ennå)
       function hasAdultRecord() {
         return Number(state.adultRecord.score) > 0;
       }
 
-      // Last inn fra localStorage med feilhåndtering
-      function loadState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
-          const parsed = JSON.parse(raw);
-          return {
-            settings: Object.assign({}, DEFAULT_STATE.settings, parsed.settings || {}),
-            adultRecord: Object.assign({}, DEFAULT_STATE.adultRecord, parsed.adultRecord || {}),
-            students: Array.isArray(parsed.students) ? parsed.students : []
-          };
-        } catch (err) {
-          console.error('Kunne ikke lese lagrede data:', err);
-          return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      function lesJson(nokkel) {
+        try { return JSON.parse(localStorage.getItem(nokkel) || 'null'); } catch (e) { return null; }
+      }
+
+      function normaliser(d) {
+        d = d && typeof d === 'object' ? d : {};
+        const settings = Object.assign({}, DEFAULT_STATE.settings, d.settings || {});
+        delete settings.pin;
+        return {
+          settings,
+          adultRecord: Object.assign({}, DEFAULT_STATE.adultRecord, d.adultRecord || {}),
+          students: Array.isArray(d.students) ? d.students.filter(x => x && typeof x.name === 'string' && Number(x.score) > 0) : []
+        };
+      }
+
+      function lagreCache() {
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify(state)); } catch (e) { /* uten kopi */ }
+      }
+
+      async function rpc(navn, args) {
+        const svar = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${navn}`, {
+          method: 'POST',
+          headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify(args)
+        });
+        if (!svar.ok) throw new Error(`Serverfeil ${svar.status}`);
+        return svar.json();
+      }
+
+      function visTilkobling() {
+        const el = document.getElementById('sync-status');
+        if (!el) return;
+        if (tilkoblet) {
+          const kl = sistOppdatert ? sistOppdatert.toLocaleTimeString('nb-NO', { hour: '2-digit', minute: '2-digit' }) : '';
+          el.innerHTML = `<span class="inline-block w-2 h-2 rounded-full bg-emerald-400 mr-1.5"></span>Live · felles for alle skjermer${kl ? ' · oppdatert ' + kl : ''}`;
+        } else {
+          el.innerHTML = '<span class="inline-block w-2 h-2 rounded-full bg-amber-400 mr-1.5"></span>Ikke kontakt med serveren – viser siste kopi';
         }
       }
 
-      // Lagre til localStorage
-      function saveState() {
+      // Henter tavla fra serveren. Andre skjermer feirer også når noen tar ledelsen.
+      async function hentFraServer(stille) {
         try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (err) {
-          showToast('Kunne ikke lagre lokalt i nettleseren.', 'error');
+          const svar = await rpc('tavla_highscore_hent', { p_tavle: TAVLE });
+          if (!svar) throw new Error('Fant ikke tavla');
+          tilkoblet = true;
+          sistOppdatert = new Date();
+          if (svar.versjon !== versjon) {
+            const gammel = state;
+            const forste = versjon === 0;
+            versjon = svar.versjon;
+            state = normaliser(svar.data);
+            lagreCache();
+            render();
+            if (!forste && !lagrer) feirEndring(gammel, state);
+          }
+        } catch (e) {
+          tilkoblet = false;
+          if (!stille) showToast('Fikk ikke kontakt med highscore-serveren. Viser siste kopi.', 'warning');
         }
+        visTilkobling();
+      }
+
+      // Feiring på skjermer som bare viser tavla (den som registrerte, har allerede feiret).
+      function feirEndring(gammel, ny) {
+        const toppGammel = Math.max(0, ...gammel.students.map(s => s.score));
+        const leder = ny.students.slice().sort((a, b) => b.score - a.score)[0];
+        if (!leder || leder.score <= toppGammel) return;
+        const voksen = Number(ny.adultRecord.score);
+        if (voksen > 0 && leder.score > voksen && toppGammel <= voksen) {
+          triggerCelebration('🔥 VOKSEN-REKORDEN ER SLÅTT! 🔥', `${leder.name} (${leder.className}) knuste den voksne med ${formatPoints(leder.score)}!`, true);
+        } else {
+          triggerCelebration('🥇 NY 1. PLASS PÅ 7. TRINN! 🥇', `${leder.name} (${leder.className}) tar ledelsen med ${formatPoints(leder.score)}!`, false);
+        }
+      }
+
+      // Lagrer en endring. `endring` får en kopi av tavla og endrer den (returner false for å avbryte).
+      async function endre(endring, nyPin) {
+        if (!isEditMode || !pin) { showToast('Lås opp redigering først.', 'warning'); return false; }
+        const kopi = JSON.parse(JSON.stringify(state));
+        if (endring(kopi) === false) return false;
+        lagrer = true;
+        try {
+          const svar = await rpc('tavla_highscore_lagre', { p_tavle: TAVLE, p_pin: pin, p_data: kopi, p_versjon: versjon, p_ny_pin: nyPin || null });
+          if (svar && svar.ok) {
+            versjon = svar.versjon;
+            state = normaliser(kopi);
+            if (nyPin) pin = nyPin;
+            tilkoblet = true;
+            sistOppdatert = new Date();
+            lagreCache();
+            render();
+            visTilkobling();
+            return true;
+          }
+          const feil = svar && svar.feil;
+          if (feil === 'konflikt') {
+            showToast('Lista ble nettopp endret fra en annen skjerm. Den er hentet på nytt – prøv igjen.', 'warning');
+            await hentFraServer(true);
+          } else if (feil === 'feil' || feil === 'laast') {
+            showToast(feil === 'laast' ? 'For mange feil PIN-forsøk. Vent 10 minutter.' : 'PIN-koden er endret. Lås opp på nytt.', 'error');
+            isEditMode = false; pin = null; render();
+          } else if (feil === 'ugyldig_pin') {
+            showToast('PIN-koden må være 4–8 sifre.', 'error');
+          } else {
+            showToast('Kunne ikke lagre. Prøv igjen.', 'error');
+          }
+        } catch (e) {
+          showToast('Fikk ikke lagret – sjekk nettet og prøv igjen.', 'error');
+        } finally {
+          lagrer = false;
+        }
+        return false;
       }
 
       // Formater tall med norsk tusenskilletegn (mellomrom)
@@ -792,6 +892,7 @@
       document.getElementById('edit-mode-btn').addEventListener('click', () => {
         if (isEditMode) {
           isEditMode = false;
+          pin = null;
           render();
           showToast('Redigeringsmodus er låst.');
         } else {
@@ -804,8 +905,9 @@
 
       document.getElementById('lock-admin-btn').addEventListener('click', () => {
         isEditMode = false;
+        pin = null;
         render();
-        showToast('Endringer lagret og låst.');
+        showToast('Endringene er lagret for alle, og redigering er låst.');
       });
 
       document.getElementById('close-pin-modal').addEventListener('click', () => {
@@ -815,19 +917,52 @@
         document.getElementById('pin-modal').classList.add('hidden');
       });
 
-      document.getElementById('pin-form').addEventListener('submit', (e) => {
+      document.getElementById('pin-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const entered = document.getElementById('pin-input').value.trim();
-        if (entered === String(state.settings.pin)) {
+        const feilEl = document.getElementById('pin-error');
+        let status;
+        try {
+          status = await rpc('tavla_highscore_sjekk_pin', { p_tavle: TAVLE, p_pin: entered });
+        } catch (err) {
+          feilEl.textContent = 'Fikk ikke kontakt med serveren. Sjekk nettet.';
+          feilEl.classList.remove('hidden');
+          return;
+        }
+        if (status === 'ok') {
           isEditMode = true;
+          pin = entered;
           document.getElementById('pin-modal').classList.add('hidden');
+          await hentFraServer(true);
           render();
           showToast('Redigeringsmodus låst opp!');
+          tilbyFlytting();
         } else {
-          document.getElementById('pin-error').classList.remove('hidden');
+          feilEl.textContent = status === 'laast' ? 'For mange feil forsøk. Vent 10 minutter.' : 'Feil PIN-kode. Prøv igjen!';
+          feilEl.classList.remove('hidden');
           document.getElementById('pin-input').select();
         }
       });
+
+      // Lista fra før tavla ble felles (lagret bare på denne maskinen) kan flyttes over én gang.
+      function tilbyFlytting() {
+        const gammel = normaliser(lesJson(GAMMEL_KEY));
+        if (!gammel.students.length || state.students.length) return;
+        askConfirm(
+          'Flytt lista til fellestavla?',
+          `Denne maskinen har ${gammel.students.length} rekorder fra før tavla ble felles. Vil du legge dem inn på fellestavla, så alle ser dem?`,
+          async () => {
+            const ok = await endre(k => {
+              k.students = gammel.students;
+              if (!(Number(k.adultRecord.score) > 0) && Number(gammel.adultRecord.score) > 0) k.adultRecord = gammel.adultRecord;
+            });
+            if (ok) {
+              try { localStorage.removeItem(GAMMEL_KEY); } catch (e) { /* ok */ }
+              showToast('Lista er flyttet til fellestavla!');
+            }
+          }
+        );
+      }
 
       // Lyd av/på
       document.getElementById('sound-toggle-btn').addEventListener('click', () => {
@@ -837,7 +972,7 @@
       });
 
       // Registrer ny elev-score
-      document.getElementById('add-student-form').addEventListener('submit', (e) => {
+      document.getElementById('add-student-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const name = document.getElementById('student-name').value.trim();
         const className = document.getElementById('student-class').value;
@@ -846,40 +981,30 @@
 
         if (!name || isNaN(score) || score <= 0) return;
 
-        const previousFirstScore = state.students.length > 0
-          ? Math.max(...state.students.map(s => s.score))
-          : 0;
+        const previousFirstScore = state.students.length > 0 ? Math.max(...state.students.map(s => s.score)) : 0;
         const adultWasBeaten = hasAdultRecord() && state.students.some(s => s.score > state.adultRecord.score);
+        let melding = '';
 
-        // Sjekk om eleven allerede finnes (samme navn + klasse) -> oppdater hvis høyere
-        const existingIndex = state.students.findIndex(
-          s => s.name.toLowerCase() === name.toLowerCase() && s.className === className
-        );
-
-        if (existingIndex !== -1) {
-          if (score > state.students[existingIndex].score) {
-            state.students[existingIndex].score = score;
-            if (trick) state.students[existingIndex].trick = trick;
-            showToast(`Ny personlig rekord for ${name}!`);
+        const ok = await endre(k => {
+          // Finnes eleven (samme navn + klasse), oppdateres rekorden bare hvis den er høyere
+          const i = k.students.findIndex(s => s.name.toLowerCase() === name.toLowerCase() && s.className === className);
+          if (i !== -1) {
+            if (score <= k.students[i].score) {
+              showToast(`${name} har allerede en høyere rekord (${formatPoints(k.students[i].score)}).`, 'warning');
+              return false;
+            }
+            k.students[i].score = score;
+            if (trick) k.students[i].trick = trick;
+            melding = `Ny personlig rekord for ${name}!`;
           } else {
-            showToast(`${name} har allerede en høyere rekord (${formatPoints(state.students[existingIndex].score)}).`, 'warning');
-            return;
+            k.students.push({ id: 's_' + Date.now(), name, className, score, trick });
+            melding = `La til ${name} (${formatPoints(score)})!`;
           }
-        } else {
-          state.students.push({
-            id: 's_' + Date.now(),
-            name,
-            className,
-            score,
-            trick
-          });
-          showToast(`La til ${name} (${formatPoints(score)})!`);
-        }
+        });
+        if (!ok) return;
+        showToast(melding);
 
-        saveState();
-        render();
-
-        // Sjekk om eleven slo voksen-rekorden eller tok ny 1. plass!
+        // Slo eleven voksen-rekorden eller tok ny 1. plass?
         if (hasAdultRecord() && score > state.adultRecord.score && (!adultWasBeaten || score > previousFirstScore)) {
           triggerCelebration('🔥 VOKSEN-REKORDEN ER SLÅTT! 🔥', `${name} (${className}) knuste den voksne med ${formatPoints(score)}!`, true);
         } else if (score > previousFirstScore) {
@@ -893,40 +1018,32 @@
       });
 
       // Oppdater Voksen-rekord
-      document.getElementById('adult-record-form').addEventListener('submit', (e) => {
+      document.getElementById('adult-record-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const name = document.getElementById('adult-name').value.trim();
         const score = parseInt(document.getElementById('adult-score').value, 10);
         const note = document.getElementById('adult-note').value.trim();
-
         if (!name || isNaN(score) || score < 0) return;
-
-        state.adultRecord = { name, score, note };
-        saveState();
-        render();
-        showToast('Voksen-rekorden er oppdatert!');
+        if (await endre(k => { k.adultRecord = { name, score, note }; })) showToast('Voksen-rekorden er oppdatert!');
       });
 
-      // Oppdater konkurranseinnstillinger
-      document.getElementById('settings-form').addEventListener('submit', (e) => {
+      // Oppdater konkurranseinnstillinger (og eventuelt ny PIN)
+      document.getElementById('settings-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const title = document.getElementById('setting-title').value.trim() || DEFAULT_STATE.settings.title;
         const mode = document.getElementById('setting-mode').value.trim() || DEFAULT_STATE.settings.mode;
         const deadline = document.getElementById('setting-deadline').value.trim() || DEFAULT_STATE.settings.deadline;
-        // Tomt felt = behold dagens PIN
-        const pin = document.getElementById('setting-pin').value.trim() || state.settings.pin;
-
-        state.settings = { title, mode, deadline, pin };
-        saveState();
-        render();
-        showToast('Innstillinger er lagret!');
+        const nyPin = document.getElementById('setting-pin').value.trim();
+        if (nyPin && !/^[0-9]{4,8}$/.test(nyPin)) { showToast('PIN-koden må være 4–8 sifre.', 'error'); return; }
+        if (await endre(k => { k.settings = { title, mode, deadline }; }, nyPin || null)) {
+          showToast(nyPin ? 'Innstillinger og ny PIN er lagret!' : 'Innstillinger er lagret!');
+        }
       });
 
       // Rediger eller slett elev fra listen
       document.getElementById('leaderboard-list').addEventListener('click', (e) => {
         const btn = e.target.closest('button[data-action]');
         if (!btn) return;
-
         const action = btn.getAttribute('data-action');
         const id = btn.getAttribute('data-id');
         const student = state.students.find(s => s.id === id);
@@ -936,11 +1053,8 @@
           askConfirm(
             'Slett oppføring',
             `Vil du slette ${student.name} (${formatPoints(student.score)}) fra highscore-listen?`,
-            () => {
-              state.students = state.students.filter(s => s.id !== id);
-              saveState();
-              render();
-              showToast(`Slettet ${student.name} fra listen.`);
+            async () => {
+              if (await endre(k => { k.students = k.students.filter(s => s.id !== id); })) showToast(`Slettet ${student.name} fra listen.`);
             }
           );
         } else if (action === 'edit') {
@@ -954,22 +1068,21 @@
       });
 
       // Lagre redigert elev
-      document.getElementById('edit-student-form').addEventListener('submit', (e) => {
+      document.getElementById('edit-student-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const id = document.getElementById('edit-student-id').value;
         const name = document.getElementById('edit-student-name').value.trim();
         const className = document.getElementById('edit-student-class').value;
         const score = parseInt(document.getElementById('edit-student-score').value, 10);
         const trick = document.getElementById('edit-student-trick').value.trim();
-
-        const idx = state.students.findIndex(s => s.id === id);
-        if (idx !== -1 && name && !isNaN(score) && score > 0) {
-          state.students[idx] = { id, name, className, score, trick };
-          saveState();
-          render();
-          showToast(`Oppdaterte ${name}!`);
-        }
         document.getElementById('edit-student-modal').classList.add('hidden');
+        if (!name || isNaN(score) || score <= 0) return;
+        const ok = await endre(k => {
+          const i = k.students.findIndex(s => s.id === id);
+          if (i === -1) return false;
+          k.students[i] = { id, name, className, score, trick };
+        });
+        if (ok) showToast(`Oppdaterte ${name}!`);
       });
 
       document.getElementById('close-edit-student-modal').addEventListener('click', () => {
@@ -987,8 +1100,9 @@
       document.getElementById('confirm-ok-btn').addEventListener('click', () => {
         document.getElementById('confirm-modal').classList.add('hidden');
         if (typeof pendingConfirmAction === 'function') {
-          pendingConfirmAction();
+          const handling = pendingConfirmAction;
           pendingConfirmAction = null;
+          handling();
         }
       });
 
@@ -999,7 +1113,7 @@
         pendingConfirmAction = null;
       });
 
-      // Kopier sikkerhetskopi til utklippstavle
+      // Kopier highscore-listen som tekst
       document.getElementById('export-btn').addEventListener('click', async () => {
         const lines = [
           `🎄 ${state.settings.title} (${state.settings.mode}) 🎄`,
@@ -1007,24 +1121,11 @@
           '----------------------------------------',
           ...state.students.slice(0, 10).map((s, i) => `${i + 1}. ${s.name} (${s.className}): ${formatPoints(s.score)}`)
         ].join('\n');
-
         try {
           await navigator.clipboard.writeText(lines);
           showToast('Highscore-listen er kopiert til utklippstavlen!');
         } catch (err) {
-          const textarea = document.createElement('textarea');
-          textarea.value = lines;
-          textarea.style.position = 'fixed';
-          textarea.style.opacity = '0';
-          document.body.appendChild(textarea);
-          textarea.select();
-          try {
-            document.execCommand('copy');
-            showToast('Highscore-listen er kopiert til utklippstavlen!');
-          } catch (err2) {
-            showToast('Kunne ikke kopiere teksten.', 'error');
-          }
-          document.body.removeChild(textarea);
+          showToast('Kunne ikke kopiere teksten.', 'error');
         }
       });
 
@@ -1032,12 +1133,9 @@
       document.getElementById('reset-demo-btn').addEventListener('click', () => {
         askConfirm(
           'Nullstill highscore-listen',
-          'Vil du tømme hele elevlisten slik at dere kan starte konkurransen helt fra null?',
-          () => {
-            state.students = [];
-            saveState();
-            render();
-            showToast('Elevlisten er tømt og klar til start!');
+          'Vil du tømme hele elevlisten for alle skjermer, slik at dere kan starte konkurransen helt fra null?',
+          async () => {
+            if (await endre(k => { k.students = []; })) showToast('Elevlisten er tømt og klar til start!');
           }
         );
       });
@@ -1159,6 +1257,11 @@
         initSnow();
         animateSnow();
         render();
+        visTilkobling();
+        hentFraServer(false);
+        // Hold tavla oppdatert på alle skjermer (pause når fanen er skjult)
+        setInterval(() => { if (!document.hidden) hentFraServer(true); }, OPPDATER_HVERT_MS);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) hentFraServer(true); });
       };
     })();
   </script>
