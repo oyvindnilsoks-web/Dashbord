@@ -99,6 +99,22 @@
       border-color: rgba(251, 146, 60, 0.55);
     }
 
+
+    /* Utskrift (Ctrl+P): svart på hvitt, bare topp 10 og voksen-rekorden. Skrivere dropper mørke bakgrunner. */
+    @media print {
+      @page { size: A4; margin: 14mm; }
+      html, body { background: #fff !important; color: #000 !important; }
+      #snow-canvas, #confetti-canvas, #lights-bar, #toast-container, #celebration-banner, #admin-panel,
+      #pin-modal, #edit-student-modal, #confirm-modal, header a, header button, aside > section:last-child,
+      #sync-status, #leaderboard-list button, header > div[aria-hidden] { display: none !important; }
+      * { color: #000 !important; background: transparent !important; box-shadow: none !important; text-shadow: none !important; backdrop-filter: none !important; border-color: #999 !important; }
+      header, main section, aside section { border: 1px solid #999 !important; break-inside: avoid; }
+      main { display: block !important; }
+      main > section, aside { width: 100% !important; margin-bottom: 6mm; }
+      #leaderboard-list > div { border: 1px solid #bbb !important; break-inside: avoid; }
+      .podium-1 { border: 2px solid #000 !important; }
+    }
+
     /* Tilpasset scrollbar */
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: #0f172a; }
@@ -162,6 +178,10 @@
           </div>
 
           <div class="flex items-center gap-2 justify-end">
+            <a href="plakat.html?fyll=1&amp;skrivut=1" target="_blank" rel="noopener" title="Skriv ut topp 10 som A4-plakat" class="p-3 rounded-xl bg-slate-950/50 hover:bg-slate-900/80 border border-white/15 text-slate-200 transition flex items-center gap-1.5 text-xs font-semibold">
+              <span aria-hidden="true">🖨️</span>
+              <span>Skriv ut lista</span>
+            </a>
             <button id="sound-toggle-btn" type="button" title="Slå av/på feiringslyd" class="p-3 rounded-xl bg-slate-950/50 hover:bg-slate-900/80 border border-white/15 text-slate-200 transition flex items-center gap-1.5 text-xs font-semibold">
               <span id="sound-icon">🔊</span>
               <span class="hidden sm:inline">Lyd</span>

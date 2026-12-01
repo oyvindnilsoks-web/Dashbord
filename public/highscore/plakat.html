@@ -236,7 +236,7 @@
 <body>
   <div class="verktoy">
     <button class="hoved" type="button" onclick="window.print()">🖨️ Skriv ut</button>
-    <label><input id="fyll" type="checkbox"> Fyll inn dagens liste fra highscore-siden</label>
+    <label><input id="fyll" type="checkbox"> Fyll inn dagens topp 10 (voksen-rekorden fylles alltid inn)</label>
     <a href="./">← Til highscore-siden</a>
     <p>Skriv ut i A4 stående (uten marger/«Tilpass til side» hvis skriveren vil det), og laminer. Skriv med whiteboardtusj eller fest post-it-lapper i radene.</p>
   </div>
@@ -314,9 +314,10 @@
       function sett(id, tekst) { document.getElementById(id).textContent = tekst || ''; }
 
       function tegn() {
+        // Voksen-rekord, løype og frist fylles alltid inn; avkrysningen gjelder elevradene.
         var fyll = document.getElementById('fyll').checked;
-        var d = fyll ? tavle : null;
-        var elever = d && Array.isArray(d.students) ? d.students.slice().sort(function (a, b) { return b.score - a.score; }) : [];
+        var d = tavle;
+        var elever = fyll && d && Array.isArray(d.students) ? d.students.slice().sort(function (a, b) { return b.score - a.score; }) : [];
         var tbody = document.getElementById('rader');
         tbody.innerHTML = '';
         for (var i = 0; i < 10; i++) {
@@ -339,7 +340,14 @@
       document.getElementById('fyll').addEventListener('change', function () {
         if (this.checked && !tavle) hent(); else tegn();
       });
+
+      // Fra «Skriv ut lista» på highscore-siden: fyll inn dagens liste og åpne utskrift.
+      var param = new URLSearchParams(location.search);
+      if (param.get('fyll') === '1') document.getElementById('fyll').checked = true;
       tegn();
+      hent().then(function () {
+        if (param.get('skrivut') === '1') setTimeout(function () { window.print(); }, 400);
+      });
     })();
   </script>
 </body>
