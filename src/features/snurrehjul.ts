@@ -35,10 +35,47 @@ export function parseSporsmal(tekst: string): string[] {
 }
 
 /** Leser lagret liste; faller tilbake til standardlista hvis den er ugyldig eller for kort. */
-export function lesSporsmal(data: unknown): string[] {
-  if (!Array.isArray(data)) return [...STANDARD_SPORSMAL]
+export function lesSporsmal(data: unknown, standard: readonly string[] = STANDARD_SPORSMAL): string[] {
+  if (!Array.isArray(data)) return [...standard]
   const liste = parseSporsmal(data.filter((x): x is string => typeof x === 'string').join('\n'))
-  return liste.length >= MIN_SPORSMAL ? liste : [...STANDARD_SPORSMAL]
+  return liste.length >= MIN_SPORSMAL ? liste : [...standard]
+}
+
+/** Standardlista for «Would You Rather»-hjulet. */
+export const STANDARD_WOULD_YOU_RATHER: readonly string[] = [
+  'Would you rather be able to fly or be invisible?',
+  'Would you rather live in a castle or on a spaceship?',
+  'Would you rather have a pet dragon or a pet unicorn?',
+  'Would you rather eat only pizza or only ice cream for a week?',
+  'Would you rather be the teacher or the headteacher for a day?',
+  'Would you rather live where it is always summer or always winter?',
+  'Would you rather talk to animals or speak every language?',
+  'Would you rather go to the beach or to the mountains?',
+  'Would you rather be a famous footballer or a famous singer?',
+  'Would you rather have no homework or no tests?',
+  'Would you rather travel to the past or to the future?',
+  'Would you rather read the book or watch the film?',
+]
+
+const WYR = /^\s*would you rather\s*/i
+
+/**
+ * Deler et «Would you rather …»-spørsmål i de to valgene. Godtar både hele spørsmålet og
+ * bare «fly or be invisible». Deler på siste « or »; uten « or » finnes ingen valg.
+ */
+export function delValg(s: string): [string, string] | null {
+  const kjerne = s.replace(WYR, '').replace(/[?.!\s]+$/, '')
+  const i = kjerne.toLowerCase().lastIndexOf(' or ')
+  if (i <= 0) return null
+  const a = kjerne.slice(0, i).replace(/,\s*$/, '').trim()
+  const b = kjerne.slice(i + 4).trim()
+  return a && b ? [a, b] : null
+}
+
+/** Teksten på hjulet: «Would you rather» tar plass uten å si noe, så den fjernes. */
+export function hjulTekst(s: string): string {
+  const uten = s.replace(WYR, '').replace(/\?\s*$/, '')
+  return uten ? uten.charAt(0).toUpperCase() + uten.slice(1) : s
 }
 
 /** Velger neste segment. Alle spørsmål kommer én gang før noen kommer igjen. */

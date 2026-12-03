@@ -5,7 +5,7 @@ All UI-tekst og alle identifikatorer er på norsk bokmål.
 
 - `src/data/apper.json` — appregisteret. Ny app = ny oppføring + ikon i `public/ikoner/`.
 - `src/features/` — ren logikk med `.test.ts` ved siden av. Ingen DOM- eller nettverksavhengighet der.
-- `src/verktoy/` — innebygde verktøy (timer, elevvelger, gruppedeler, ordbingo, aktivitetshefte, sjakk, animasjonsstudio, Speaking Wheel) og «Les mer»-sidene (`#om/<id>`), rutet med hash i `App.tsx`.
+- `src/verktoy/` — innebygde verktøy (timer, elevvelger, gruppedeler, ordbingo, aktivitetshefte, sjakk, animasjonsstudio, Speaking Wheel, Would You Rather) og «Les mer»-sidene (`#om/<id>`), rutet med hash i `App.tsx`.
 - Ny app skal ha `lesMer` i `apper.json` med skjermbilder i `public/skjermbilder/` (testen sjekker at bildene finnes).
 - Besøkstelling: GoatCounter via `src/lib/teller.ts`. Send aldri mer enn appnavnet (se `features/besok.ts`).
 - Hjemskjermen er et lite «OS» (`src/components/Skrivebord.tsx`): rekkefølge, mapper, dokk, skjulte apper, bakgrunn og notat lagres i localStorage (`tavla.skrivebord`, eget bilde i `tavla.bakgrunnsbilde`). Logikken ligger i `features/skrivebord.ts`; `rensOppsett` tilpasser lagret oppsett når apper legges til eller fjernes.
