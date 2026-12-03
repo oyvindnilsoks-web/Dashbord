@@ -560,5 +560,47 @@
         }
       ]
     }
+  },
+  {
+    "id": "speakingwheel",
+    "navn": "Speaking Wheel",
+    "kort": "Aktivitetshjul for muntlig engelsk på 5.–7. trinn: snurr hjulet, og elevene svarer i par eller i plenum. Spørsmålene kan du endre selv.",
+    "fag": [
+      "engelsk",
+      "språk"
+    ],
+    "trinn": "5–7",
+    "status": "dev",
+    "laerer": [],
+    "ikon": "/ikoner/speakingwheel.webp",
+    "farge": [
+      "#00a5cf",
+      "#0b4f8a"
+    ],
+    "intern": true,
+    "repo": "oyvindnilsoks-web/dashbord",
+    "lesMer": {
+      "ingress": "Snurr hjulet og svar muntlig på engelsk. Læreren styrer, elevene svarer i par eller i plenum. Laget for 5., 6. og 7. trinn i Steinkjer kommune.",
+      "bruk": [
+        "Vis hjulet på tavla og trykk «Snurr» (eller mellomrom).",
+        "Velg «I par» eller «I plenum», så står det under spørsmålet hvordan elevene skal svare.",
+        "Alle spørsmålene kommer én gang før noen kommer igjen. «Start på nytt» nullstiller.",
+        "«Endre spørsmålene» lar deg skrive din egen liste, ett spørsmål per linje (2–24)."
+      ],
+      "tips": [
+        "Lim inn en liste fra et dokument, punkttegn og nummerering fjernes automatisk.",
+        "Spørsmålene lagres bare i nettleseren på maskinen du bruker. Ingenting sendes noe sted."
+      ],
+      "skjermbilder": [
+        {
+          "bilde": "/skjermbilder/speakingwheel-1.webp",
+          "tekst": "Hjulet har stoppet på et spørsmål"
+        },
+        {
+          "bilde": "/skjermbilder/speakingwheel-2.webp",
+          "tekst": "Egne spørsmål, ett per linje"
+        }
+      ]
+    }
   }
 ]
