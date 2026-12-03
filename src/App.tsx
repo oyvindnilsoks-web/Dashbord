@@ -5,6 +5,7 @@ import Timer from './verktoy/Timer'
 import Elevvelger from './verktoy/Elevvelger'
 import Gruppedeler from './verktoy/Gruppedeler'
 import Ordbingo from './verktoy/Ordbingo'
+import SpeakingWheel from './verktoy/SpeakingWheel'
 
 // Stort verktøy: lastes først når det åpnes, så hjemskjermen holder seg rask.
 import { tellSide } from './lib/teller'
@@ -41,6 +42,8 @@ export default function App() {
     case 'ordbingo':
     case 'verbbingo': // gammel adresse
       return <Ordbingo deler={rute.deler} />
+    case 'speakingwheel':
+      return <SpeakingWheel />
     case 'aktivitetshefte':
       return (
         <Suspense fallback={<p style={{ padding: 32, color: 'var(--color-dempet)' }}>Laster aktivitetsheftet …</p>}>
