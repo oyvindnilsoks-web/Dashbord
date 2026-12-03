@@ -100,7 +100,7 @@
     }
 
 
-    /* Utskrift (Ctrl+P): svart på hvitt, bare topp 10 og voksen-rekorden. Skrivere dropper mørke bakgrunner. */
+    /* Utskrift (Ctrl+P): svart på hvitt, hele lista og voksen-rekorden. Skrivere dropper mørke bakgrunner. */
     @media print {
       @page { size: A4; margin: 14mm; }
       html, body { background: #fff !important; color: #000 !important; }
@@ -178,7 +178,7 @@
           </div>
 
           <div class="flex items-center gap-2 justify-end">
-            <a href="plakat.html?fyll=1&amp;skrivut=1" target="_blank" rel="noopener" title="Skriv ut topp 10 som A4-plakat" class="p-3 rounded-xl bg-slate-950/50 hover:bg-slate-900/80 border border-white/15 text-slate-200 transition flex items-center gap-1.5 text-xs font-semibold">
+            <a href="plakat.html?fyll=1&amp;skrivut=1" target="_blank" rel="noopener" title="Skriv ut hele lista som A4-plakat" class="p-3 rounded-xl bg-slate-950/50 hover:bg-slate-900/80 border border-white/15 text-slate-200 transition flex items-center gap-1.5 text-xs font-semibold">
               <span aria-hidden="true">🖨️</span>
               <span>Skriv ut lista</span>
             </a>
@@ -336,16 +336,16 @@
       </p>
     </section>
 
-    <!-- Hovedinnhold: 2 kolonner på storskjerm (Topp 10 til venstre, Voksen-utfordring & status til høyre) -->
+    <!-- Hovedinnhold: 2 kolonner på storskjerm (Elevlista til venstre, Voksen-utfordring & status til høyre) -->
     <main class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-      <!-- Venstre kolonne (8/12): Topp 10 – 7. trinn -->
+      <!-- Venstre kolonne (8/12): Elevlista – 7. trinn (alle registrerte, beste resultat per elev) -->
       <section class="lg:col-span-8 rounded-3xl bg-slate-900/80 backdrop-blur-md border border-slate-700/80 shadow-2xl overflow-hidden">
         <div class="bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-900 px-6 py-4 border-b border-emerald-600/40 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-3">
             <span class="text-2xl">🏆</span>
             <div>
-              <h2 class="font-display text-xl sm:text-2xl font-bold text-white tracking-wide">TOPP 10 – 7. TRINN</h2>
+              <h2 class="font-display text-xl sm:text-2xl font-bold text-white tracking-wide">HIGHSCORE – 7. TRINN</h2>
               <p class="text-xs text-emerald-200">Kun godkjente rekorder vist til en voksen</p>
             </div>
           </div>
@@ -784,13 +784,13 @@
 
         // 2. Sorter elever etter høyeste poengsum
         state.students.sort((a, b) => b.score - a.score);
-        const top10 = state.students.slice(0, 10);
+        const alle = state.students; // alle registrerte, ett (beste) resultat per elev
 
         document.getElementById('total-entries-count').textContent = state.students.length;
 
-        // 3. Render Topp 10-listen
+        // 3. Render hele elevlista
         const listEl = document.getElementById('leaderboard-list');
-        if (top10.length === 0) {
+        if (alle.length === 0) {
           listEl.innerHTML = `
             <div class="text-center py-10 px-4 rounded-2xl bg-slate-950/50 border border-dashed border-slate-700 text-slate-400">
               <div class="text-3xl mb-2">🎿</div>
@@ -799,7 +799,7 @@
             </div>
           `;
         } else {
-          listEl.innerHTML = top10.map((student, index) => {
+          listEl.innerHTML = alle.map((student, index) => {
             const rank = index + 1;
             const beatsAdult = hasAdultRecord() && student.score > state.adultRecord.score;
 
@@ -881,9 +881,9 @@
           if (studentsBeatingAdult.length === 0) {
             statusBadge.textContent = 'Uslått!';
             statusBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-red-500/20 text-red-200 border border-red-400/30';
-            const diff = top10.length > 0 ? Math.max(0, state.adultRecord.score - top10[0].score + 1) : state.adultRecord.score;
-            challengeText.innerHTML = top10.length > 0
-              ? `Ingen elever har slått den voksne ennå! <strong>${escapeHtml(top10[0].name)}</strong> mangler bare <strong>${diff.toLocaleString('nb-NO')} poeng</strong>.`
+            const diff = alle.length > 0 ? Math.max(0, state.adultRecord.score - alle[0].score + 1) : state.adultRecord.score;
+            challengeText.innerHTML = alle.length > 0
+              ? `Ingen elever har slått den voksne ennå! <strong>${escapeHtml(alle[0].name)}</strong> mangler bare <strong>${diff.toLocaleString('nb-NO')} poeng</strong>.`
               : 'Ingen elever har slått den voksne ennå!';
           } else {
             statusBadge.textContent = `Slått av ${studentsBeatingAdult.length}!`;
@@ -1210,7 +1210,7 @@
           `Voksen-rekord: ${state.adultRecord.name} – ${hasAdultRecord() ? formatPoints(state.adultRecord.score) : 'ikke satt'}`,
           ...(state.teachers.length ? ['Lærerlista: ' + state.teachers.map((t, i) => `${i + 1}. ${t.name} ${formatPoints(t.score)}`).join(', ')] : []),
           '----------------------------------------',
-          ...state.students.slice(0, 10).map((s, i) => `${i + 1}. ${s.name} (${s.className}): ${formatPoints(s.score)}`)
+          ...state.students.map((s, i) => `${i + 1}. ${s.name} (${s.className}): ${formatPoints(s.score)}`)
         ].join('\n');
         try {
           await navigator.clipboard.writeText(lines);

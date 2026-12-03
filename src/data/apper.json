@@ -515,7 +515,7 @@
   {
     "id": "julehighscore",
     "navn": "Julehighscore Cork7",
-    "kort": "Felles live highscore-tavle for julekonkurransen i Cork7 på 7. trinn: topp 10 for elevene, egen lærerliste, «Kan du slå den voksne?» og plakat som kan lamineres.",
+    "kort": "Felles live highscore-tavle for julekonkurransen i Cork7 på 7. trinn: alle elevene med beste resultat per elev, egen lærerliste, «Kan du slå den voksne?» og plakat som kan lamineres.",
     "fag": [
       "kroppsøving",
       "alle fag"
@@ -552,7 +552,7 @@
       "skjermbilder": [
         {
           "bilde": "/skjermbilder/julehighscore-1.webp",
-          "tekst": "Highscore-tavla med topp 10 og voksen-rekord"
+          "tekst": "Highscore-tavla med alle elevene og voksen-rekord"
         },
         {
           "bilde": "/skjermbilder/julehighscore-2.webp",
