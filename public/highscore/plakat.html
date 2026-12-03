@@ -222,6 +222,14 @@
     }
     footer .jul { font-size: 18pt; letter-spacing: 2mm; }
 
+    /* Lang liste (over 10 elever): plakaten vokser over flere ark, med lavere rader. */
+    .lang .ark { height: auto; min-height: 297mm; overflow: visible; }
+    .lang .ramme { height: auto; min-height: calc(297mm - 18mm); }
+    /* Gjenta marg og ramme på hvert ark, så første rad på ark 2 ikke klippes i kanten. */
+    .lang .ark, .lang .ramme { -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+    .lang tbody td { height: var(--rad, 9mm); font-size: var(--rad-skrift, 12pt); }
+    .lang tbody tr { break-inside: avoid; }
+    .lang thead { display: table-row-group; } /* ikke gjenta overskriften øverst på ark 2, der den blir klippet */
     @page { size: A4; margin: 0; }
     @media print {
       body { background: #fff; }
@@ -236,7 +244,7 @@
 <body>
   <div class="verktoy">
     <button class="hoved" type="button" onclick="window.print()">🖨️ Skriv ut</button>
-    <label><input id="fyll" type="checkbox"> Fyll inn dagens topp 10 (voksen-rekorden fylles alltid inn)</label>
+    <label><input id="fyll" type="checkbox"> Fyll inn dagens liste (alle elever; voksen-rekorden fylles alltid inn)</label>
     <a href="./">← Til highscore-siden</a>
     <p>Skriv ut i A4 stående (uten marger/«Tilpass til side» hvis skriveren vil det), og laminer. Skriv med whiteboardtusj eller fest post-it-lapper i radene.</p>
   </div>
@@ -248,7 +256,7 @@
       <header>
         <span class="merke">❄️ 7. trinn · Julekonkurranse 🎄</span>
         <h1 id="tittel">CORK7 HIGHSCORE</h1>
-        <p class="under">Spill på <b>cork7.com</b> – de 10 beste poengsummene kommer på tavla!</p>
+        <p class="under">Spill på <b>cork7.com</b> – vis rekorden din til en voksen og kom på lista!</p>
       </header>
 
       <div class="felt">
@@ -320,7 +328,16 @@
         var elever = fyll && d && Array.isArray(d.students) ? d.students.slice().sort(function (a, b) { return b.score - a.score; }) : [];
         var tbody = document.getElementById('rader');
         tbody.innerHTML = '';
-        for (var i = 0; i < 10; i++) {
+        // Tom plakat har 10 skriverader. Utfylt liste viser alle elevene; blir den lengre enn
+        // 10, krymper radene og plakaten fortsetter på neste ark.
+        var antall = Math.max(10, elever.length);
+        document.body.classList.toggle('lang', antall > 10);
+        // Radene deler ca. 118 mm (det 10 vanlige rader tar), så opptil 19 elever får plass på
+        // ett ark. Flere enn det: 7 mm rader, og lista fortsetter på neste ark.
+        var rad = antall <= 19 ? Math.min(12.6, 118 / antall) : 7;
+        document.body.style.setProperty('--rad', rad.toFixed(2) + 'mm');
+        document.body.style.setProperty('--rad-skrift', rad < 7 ? '10pt' : rad < 8.5 ? '10.5pt' : '12pt');
+        for (var i = 0; i < antall; i++) {
           var e = elever[i];
           var tr = document.createElement('tr');
           [String(i + 1), e ? e.name : '', e ? e.className : '', e ? poeng(e.score) : '', e ? '✓' : ''].forEach(function (t) {
@@ -329,6 +346,18 @@
             tr.appendChild(td);
           });
           tbody.appendChild(tr);
+        }
+        // Over to ark: unngå at ark 2 bare får voksen-rekorden og bunnteksten. Gjør radene litt
+        // høyere til minst to rader følger med over (målt i mm fra toppen av arket; 297 mm per ark).
+        if (antall > 19) {
+          var arkTopp = document.querySelector('.ark').getBoundingClientRect().top;
+          var sisteRad = tbody.lastElementChild;
+          for (var forsok = 0; forsok < 40; forsok++) {
+            var bunn = (sisteRad.getBoundingClientRect().bottom - arkTopp) * 25.4 / 96;
+            if (bunn > 297 + 2 * rad + 4) break;
+            rad += 0.3;
+            document.body.style.setProperty('--rad', rad.toFixed(2) + 'mm');
+          }
         }
         sett('modus', d && d.settings ? d.settings.mode : '');
         sett('frist', d && d.settings ? d.settings.deadline : '');
