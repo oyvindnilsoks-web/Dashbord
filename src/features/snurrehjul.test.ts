@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { delValg, hjulTekst, kortTekst, lesSporsmal, MAKS_SPORSMAL, parseSporsmal, rotasjonTil, segmentVed, STANDARD_SPORSMAL, STANDARD_WOULD_YOU_RATHER, velgSegment } from './snurrehjul'
+import { delValg, hjulTekst, kortTekst, nyttUtvalg, WOULD_YOU_RATHER_BANK, lesSporsmal, MAKS_SPORSMAL, parseSporsmal, rotasjonTil, segmentVed, STANDARD_SPORSMAL, STANDARD_WOULD_YOU_RATHER, velgSegment } from './snurrehjul'
 
 function fastRng(frø = 1) {
   let s = frø
@@ -86,5 +86,28 @@ describe('Would You Rather', () => {
   })
   it('lesSporsmal bruker riktig standardliste', () => {
     expect(lesSporsmal(null, STANDARD_WOULD_YOU_RATHER)).toEqual(STANDARD_WOULD_YOU_RATHER)
+  })
+})
+
+describe('dilemmabanken', () => {
+  it('har mange unike dilemmaer, alle med to valg og ikke for lange', () => {
+    expect(WOULD_YOU_RATHER_BANK.length).toBeGreaterThanOrEqual(60)
+    expect(new Set(WOULD_YOU_RATHER_BANK.map((s) => s.toLowerCase())).size).toBe(WOULD_YOU_RATHER_BANK.length)
+    for (const s of WOULD_YOU_RATHER_BANK) {
+      expect(delValg(s), s).not.toBeNull()
+      expect(s.length, s).toBeLessThanOrEqual(110)
+    }
+  })
+  it('nyttUtvalg gir 12 nye uten dubletter og unngår dem som står på hjulet', () => {
+    const naa = STANDARD_WOULD_YOU_RATHER
+    const ut = nyttUtvalg(WOULD_YOU_RATHER_BANK, naa, 12, fastRng(3))
+    expect(ut).toHaveLength(12)
+    expect(new Set(ut).size).toBe(12)
+    for (const s of ut) expect(naa).not.toContain(s)
+  })
+  it('fyller opp med gamle når banken er liten', () => {
+    const ut = nyttUtvalg(['a or b', 'c or d', 'e or f'], ['a or b', 'c or d'], 3, fastRng())
+    expect(ut[0]).toBe('e or f')
+    expect(ut).toHaveLength(3)
   })
 })

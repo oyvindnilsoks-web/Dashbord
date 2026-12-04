@@ -57,6 +57,100 @@ export const STANDARD_WOULD_YOU_RATHER: readonly string[] = [
   'Would you rather read the book or watch the film?',
 ]
 
+/** Flere dilemmaer, mange tullete. «Nye dilemmaer» trekker et nytt utvalg herfra (pluss standardlista). */
+export const WOULD_YOU_RATHER_BANK: readonly string[] = [
+  ...STANDARD_WOULD_YOU_RATHER,
+  // Tullete og absurde
+  'Would you rather sneeze glitter or hiccup bubbles?',
+  'Would you rather have spaghetti for hair or fingers made of carrots?',
+  'Would you rather talk like a robot for a day or sing everything you say?',
+  'Would you rather have a pet cloud or a tiny rainbow in your pocket?',
+  'Would you rather burp like a trumpet or laugh like a squeaky toy?',
+  'Would you rather wear a cape every day or wear bunny ears every day?',
+  'Would you rather speak only in animal sounds or only in made-up words?',
+  'Would you rather have a chair that giggles or a bed that snores?',
+  'Would you rather have a nose that glows when you lie or ears that wiggle when you are happy?',
+  'Would you rather hop everywhere or spin around before you sit down?',
+  'Would you rather have a moose as a teacher or a penguin as a headteacher?',
+  'Would you rather ride a giant snail to school or ride a very slow dragon?',
+  'Would you rather have socks on your hands or gloves on your feet for a week?',
+  'Would you rather smell like old cheese or like a wet dog for a day?',
+  'Would you rather have a tail like a monkey or a long neck like a giraffe?',
+  'Would you rather be as tall as a house or as small as a mouse?',
+  'Would you rather dance every time you hear music or freeze every time someone claps?',
+  'Would you rather wake up with blue skin or with green hair?',
+  'Would you rather have a talking toaster or a fridge that tells jokes?',
+  'Would you rather have a pet elephant that lives in your bedroom or a pet penguin that lives in your freezer?',
+  'Would you rather brush your teeth with ketchup or wash your hair with orange juice?',
+  'Would you rather have a frog on your head or a butterfly on your nose all day?',
+  'Would you rather sleep upside down like a bat or stand on one leg like a flamingo?',
+  'Would you rather have eyebrows made of feathers or a moustache made of grass?',
+  'Would you rather wear your clothes backwards or wear two different shoes for a week?',
+  'Would you rather have a dog that can talk or a cat that can fly?',
+  'Would you rather live in a house made of chocolate or a house made of LEGO?',
+  'Would you rather be chased by a hundred ducks or by one angry goose?',
+  'Would you rather have a teacher who sings everything or a teacher who whispers everything?',
+  'Would you rather sit on a squashed banana or step in cold porridge?',
+  // Mat
+  'Would you rather have carrots that taste like sweets or sweets that taste like carrots?',
+  'Would you rather eat a birthday cake made of broccoli or a pizza with jelly beans on top?',
+  'Would you rather only eat green food or only eat orange food for a week?',
+  'Would you rather eat a sandwich as big as your head or a hundred tiny sandwiches?',
+  'Would you rather have breakfast for dinner or dinner for breakfast every day?',
+  'Would you rather have a chocolate fountain in the kitchen or a popcorn machine in your bedroom?',
+  'Would you rather eat fish balls with ice cream or pancakes with ketchup?',
+  'Would you rather never eat pizza again or never eat tacos again?',
+  // Dyr og natur
+  'Would you rather swim like a dolphin or fly like an eagle?',
+  'Would you rather run as fast as a cheetah or climb like a spider?',
+  'Would you rather have a hundred hamsters or one giant bear that loves hugs?',
+  'Would you rather ride a whale or ride a giant turtle?',
+  'Would you rather see the northern lights every night or the midnight sun all year?',
+  'Would you rather live in the forest with wolves or in the jungle with monkeys?',
+  // Superkrefter og fantasi
+  'Would you rather have super speed or super strength?',
+  'Would you rather read minds or see one day into the future?',
+  'Would you rather stop time or teleport anywhere?',
+  'Would you rather breathe under water or walk through walls?',
+  'Would you rather have a magic backpack that holds anything or magic shoes that take you anywhere?',
+  'Would you rather make it rain sweets or make it snow ice cream?',
+  'Would you rather shrink to the size of an ant or grow as tall as a tree?',
+  'Would you rather be a wizard or a superhero?',
+  'Would you rather have a robot that does your homework or a robot that cleans your room?',
+  'Would you rather meet a friendly alien or a friendly dinosaur?',
+  // Skole og hverdag
+  'Would you rather have a longer summer holiday or a longer Christmas holiday?',
+  'Would you rather go to school on the moon or under the sea?',
+  'Would you rather have PE every day or art every day?',
+  'Would you rather be the best singer in the world or the best dancer in the world?',
+  'Would you rather live without your phone or without TV for a month?',
+  'Would you rather build a snowman or have a snowball fight?',
+  'Would you rather go skiing or go swimming?',
+  'Would you rather be famous on YouTube or famous in the history books?',
+  'Would you rather have a twin or be an only child?',
+  'Would you rather visit London or New York?',
+]
+
+/**
+ * Trekker `antall` dilemmaer fra banken. Tar helst dem som ikke står på hjulet nå, så
+ * læreren får nye hver gang; er det for få igjen, fylles det opp med resten.
+ */
+export function nyttUtvalg(bank: readonly string[], naa: readonly string[], antall = 12, rng: Rng = Math.random): string[] {
+  const vist = new Set(naa.map((s) => s.toLowerCase()))
+  const unike = [...new Set(bank)]
+  const stokk = (l: string[]) => {
+    const a = [...l]
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1))
+      ;[a[i], a[j]] = [a[j], a[i]]
+    }
+    return a
+  }
+  const nye = stokk(unike.filter((s) => !vist.has(s.toLowerCase())))
+  const gamle = stokk(unike.filter((s) => vist.has(s.toLowerCase())))
+  return [...nye, ...gamle].slice(0, Math.min(antall, MAKS_SPORSMAL))
+}
+
 const WYR = /^\s*would you rather\s*/i
 
 /**
