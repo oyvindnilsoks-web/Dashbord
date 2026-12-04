@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { delValg, hjulTekst, kortTekst, nyttUtvalg, WOULD_YOU_RATHER_BANK, lesSporsmal, MAKS_SPORSMAL, parseSporsmal, rotasjonTil, segmentVed, STANDARD_SPORSMAL, STANDARD_WOULD_YOU_RATHER, velgSegment } from './snurrehjul'
+import { DILEMMAER_NORSK } from './dilemmaerNorsk'
+import { delValg, dilemmaPaa, hjulTekst, kortTekst, nyttUtvalg, WOULD_YOU_RATHER_BANK, lesSporsmal, MAKS_SPORSMAL, parseSporsmal, rotasjonTil, segmentVed, STANDARD_SPORSMAL, STANDARD_WOULD_YOU_RATHER, velgSegment } from './snurrehjul'
 
 function fastRng(frø = 1) {
   let s = frø
@@ -109,5 +110,27 @@ describe('dilemmabanken', () => {
     const ut = nyttUtvalg(['a or b', 'c or d', 'e or f'], ['a or b', 'c or d'], 3, fastRng())
     expect(ut[0]).toBe('e or f')
     expect(ut).toHaveLength(3)
+  })
+})
+
+describe('norske dilemmaer', () => {
+  it('alle dilemmaene i banken har norsk oversettelse med to valg', () => {
+    for (const s of WOULD_YOU_RATHER_BANK) {
+      const no = DILEMMAER_NORSK[s]
+      expect(no, s).toBeDefined()
+      expect(no.startsWith('Ville du heller '), no).toBe(true)
+      expect(delValg(no, 'no'), no).not.toBeNull()
+    }
+    // Ingen foreldreløse oversettelser (skrivefeil i nøkkelen).
+    for (const k of Object.keys(DILEMMAER_NORSK)) expect(WOULD_YOU_RATHER_BANK, k).toContain(k)
+  })
+  it('deler og forkorter på norsk', () => {
+    expect(delValg('Ville du heller kunne fly eller være usynlig?', 'no')).toEqual(['kunne fly', 'være usynlig'])
+    expect(hjulTekst('Ville du heller kunne fly eller være usynlig?', 'no')).toBe('Kunne fly eller være usynlig')
+  })
+  it('dilemmaPaa faller tilbake til engelsk for egne spørsmål', () => {
+    expect(dilemmaPaa('Would you rather be able to fly or be invisible?', 'no')).toEqual({ tekst: 'Ville du heller kunne fly eller være usynlig?', sprak: 'no' })
+    expect(dilemmaPaa('cats or dogs', 'no')).toEqual({ tekst: 'cats or dogs', sprak: 'en' })
+    expect(dilemmaPaa('Would you rather be able to fly or be invisible?', 'en').sprak).toBe('en')
   })
 })

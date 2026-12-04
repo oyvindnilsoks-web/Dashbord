@@ -76,9 +76,9 @@ export type Oppsett = {
   /** Hjelpetekst over tekstfeltet når læreren skriver egne spørsmål. */
   redigeringHjelp: Tekst
   /** Teksten på selve hjulet (standard: hele spørsmålet, forkortet). */
-  hjulTekst?: (s: string) => string
+  hjulTekst?: (s: string, sprak: Sprak) => string
   /** Hvordan det valgte spørsmålet vises (standard: stor tekst). */
-  visSporsmal?: (s: string) => ReactNode
+  visSporsmal?: (s: string, sprak: Sprak) => ReactNode
   /** En større bank å trekke nye spørsmål fra, med teksten på knappen som gjør det. */
   bank?: { sporsmal: readonly string[]; knapp: Tekst; antall?: number }
 }
@@ -202,7 +202,7 @@ export default function Aktivitetshjul({ oppsett }: { oppsett: Oppsett }) {
       {redigerer && <Redigering oppsett={oppsett} sprak={sprak} t={t} sporsmal={sporsmal} onLagre={(l) => { nyListe(l); setRedigerer(false) }} />}
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'center', justifyContent: 'center' }}>
-        <Hjul sporsmal={sporsmal} hjulTekst={oppsett.hjulTekst} rotasjon={rotasjon} rask={!!rask} spinner={spinner} valgt={valgt} onSnurr={snurr} t={t} />
+        <Hjul sporsmal={sporsmal} hjulTekst={oppsett.hjulTekst} sprak={sprak} rotasjon={rotasjon} rask={!!rask} spinner={spinner} valgt={valgt} onSnurr={snurr} t={t} />
 
         <section aria-label={t.sporsmalet} style={{ ...panel, flex: '1 1 340px', maxWidth: 520, display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div role="radiogroup" aria-label={t.hvordan} style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
@@ -225,7 +225,7 @@ export default function Aktivitetshjul({ oppsett }: { oppsett: Oppsett }) {
               color: spinner ? 'var(--color-dempet)' : 'var(--color-tekst)',
             }}
           >
-            {spinner ? t.snurrer : tekst ? (oppsett.visSporsmal?.(tekst) ?? tekst) : t.trykk}
+            {spinner ? t.snurrer : tekst ? (oppsett.visSporsmal?.(tekst, sprak) ?? tekst) : t.trykk}
           </div>
 
           {tekst && !spinner && (
@@ -263,7 +263,7 @@ export default function Aktivitetshjul({ oppsett }: { oppsett: Oppsett }) {
   )
 }
 
-function Hjul({ sporsmal, hjulTekst = (s) => s, rotasjon, rask, spinner, valgt, onSnurr, t }: { sporsmal: string[]; hjulTekst?: (s: string) => string; rotasjon: number; rask: boolean; spinner: boolean; valgt: number | null; onSnurr: () => void; t: Ord }) {
+function Hjul({ sporsmal, hjulTekst = (s) => s, sprak, rotasjon, rask, spinner, valgt, onSnurr, t }: { sporsmal: string[]; hjulTekst?: (s: string, sprak: Sprak) => string; sprak: Sprak; rotasjon: number; rask: boolean; spinner: boolean; valgt: number | null; onSnurr: () => void; t: Ord }) {
   const n = sporsmal.length
   const seg = 360 / n
   const r = 100
@@ -310,7 +310,7 @@ function Hjul({ sporsmal, hjulTekst = (s) => s, rotasjon, rask, spinner, valgt, 
                     fill="#fff"
                     style={{ font: `700 ${skrift}px var(--font-display, sans-serif)`, paintOrder: 'stroke', stroke: 'rgba(0,0,0,.25)', strokeWidth: 0.6 }}
                   >
-                    {kortTekst(hjulTekst(s), tegn)}
+                    {kortTekst(hjulTekst(s, sprak), tegn)}
                   </text>
                 </g>
               </g>
