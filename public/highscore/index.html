@@ -85,18 +85,10 @@
       .light-bulb { animation: none; }
     }
 
-    /* Glødende kort for pallplasser og voksen-rekord */
-    .podium-1 {
-      background: linear-gradient(135deg, rgba(234, 179, 8, 0.25) 0%, rgba(161, 98, 7, 0.15) 100%);
-      border-color: rgba(250, 204, 21, 0.65);
-    }
-    .podium-2 {
-      background: linear-gradient(135deg, rgba(203, 213, 225, 0.2) 0%, rgba(100, 116, 139, 0.15) 100%);
-      border-color: rgba(203, 213, 225, 0.5);
-    }
-    .podium-3 {
-      background: linear-gradient(135deg, rgba(249, 115, 22, 0.22) 0%, rgba(154, 52, 18, 0.15) 100%);
-      border-color: rgba(251, 146, 60, 0.55);
+    /* Topp 4: kvalifisert til finale i Amfi */
+    .finale {
+      background: linear-gradient(135deg, rgba(234, 179, 8, 0.22) 0%, rgba(161, 98, 7, 0.12) 100%);
+      border-color: rgba(250, 204, 21, 0.6);
     }
 
 
@@ -112,7 +104,7 @@
       main { display: block !important; }
       main > section, aside { width: 100% !important; margin-bottom: 6mm; }
       #leaderboard-list > div { border: 1px solid #bbb !important; break-inside: avoid; }
-      .podium-1 { border: 2px solid #000 !important; }
+      .finale { border: 2px solid #000 !important; }
     }
 
     /* Tilpasset scrollbar */
@@ -346,7 +338,7 @@
             <span class="text-2xl">🏆</span>
             <div>
               <h2 class="font-display text-xl sm:text-2xl font-bold text-white tracking-wide">HIGHSCORE – 7. TRINN</h2>
-              <p class="text-xs text-emerald-200">Kun godkjente rekorder vist til en voksen</p>
+              <p class="text-xs text-emerald-200">Kun godkjente rekorder vist til en voksen · <strong class="text-yellow-200">topp 4 går til finale i Amfi 🏆</strong></p>
             </div>
           </div>
           <div class="text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-950/40 text-emerald-100 border border-emerald-400/20">
@@ -528,6 +520,7 @@
       const SUPABASE_URL = 'https://ifsjiuyfblsfozmvdett.supabase.co';
       const SUPABASE_KEY = 'sb_publishable_9Eos2KhmOqSL8-LJs8Yxgw_MCPRHTU-'; // offentlig nøkkel (med vilje)
       const TAVLE = 'cork7-7trinn';
+      const ANTALL_FINALE = 4; // topp 4 går til finale i Amfi
       const CACHE_KEY = 'cork7_tavle_cache_v2';          // siste kopi, vises hvis nettet er nede
       const GAMMEL_KEY = 'cork7_julekonkurranse_7trinn_v1'; // lista fra før den ble felles
       const OPPDATER_HVERT_MS = 15000;
@@ -645,7 +638,7 @@
         if (voksen > 0 && leder.score > voksen && toppGammel <= voksen) {
           triggerCelebration('🔥 VOKSEN-REKORDEN ER SLÅTT! 🔥', `${leder.name} (${leder.className}) knuste den voksne med ${formatPoints(leder.score)}!`, true);
         } else {
-          triggerCelebration('🥇 NY 1. PLASS PÅ 7. TRINN! 🥇', `${leder.name} (${leder.className}) tar ledelsen med ${formatPoints(leder.score)}!`, false);
+          triggerCelebration('🏆 NY 1. PLASS PÅ 7. TRINN! 🏆', `${leder.name} (${leder.className}) tar ledelsen med ${formatPoints(leder.score)}!`, false);
         }
       }
 
@@ -803,19 +796,22 @@
             const rank = index + 1;
             const beatsAdult = hasAdultRecord() && student.score > state.adultRecord.score;
 
+            // Topp 4 er kvalifisert til finale i Amfi. Ingen medaljer.
+            const finale = rank <= ANTALL_FINALE;
             let rowStyle = 'bg-slate-950/60 border-slate-800 hover:border-slate-700';
             let badgeHtml = `<span class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 font-extrabold text-sm flex items-center justify-center">${rank}.</span>`;
 
-            if (rank === 1) {
-              rowStyle = 'podium-1 shadow-lg';
-              badgeHtml = `<span class="w-9 h-9 rounded-xl bg-yellow-400 text-slate-950 font-black text-base flex items-center justify-center shadow" title="1. plass">🥇</span>`;
-            } else if (rank === 2) {
-              rowStyle = 'podium-2 shadow';
-              badgeHtml = `<span class="w-9 h-9 rounded-xl bg-slate-200 text-slate-900 font-black text-base flex items-center justify-center shadow" title="2. plass">🥈</span>`;
-            } else if (rank === 3) {
-              rowStyle = 'podium-3 shadow';
-              badgeHtml = `<span class="w-9 h-9 rounded-xl bg-amber-600 text-white font-black text-base flex items-center justify-center shadow" title="3. plass">🥉</span>`;
+            if (finale) {
+              rowStyle = 'finale shadow';
+              badgeHtml = `<span class="w-9 h-9 rounded-xl bg-yellow-400 text-slate-950 font-black text-base flex items-center justify-center shadow" title="Kvalifisert til finale i Amfi">${rank}.</span>`;
             }
+            const finaleBadge = finale
+              ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-yellow-400/20 border border-yellow-400/60 text-yellow-200 text-[11px] font-bold">🏆 Finale i Amfi</span>`
+              : '';
+            // Strek etter siste finaleplass, så det er tydelig hvem som er videre.
+            const skille = rank === ANTALL_FINALE + 1
+              ? `<div class="flex items-center gap-3 py-1 text-[11px] font-bold uppercase tracking-wider text-yellow-200/80"><span class="flex-1 border-t border-dashed border-yellow-400/40"></span>Topp ${ANTALL_FINALE} er kvalifisert til finale i Amfi<span class="flex-1 border-t border-dashed border-yellow-400/40"></span></div>`
+              : '';
 
             const adultBeatBadge = beatsAdult
               ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300 text-[11px] font-bold">🔥 Slo voksen!</span>`
@@ -832,7 +828,7 @@
                 </div>`
               : '';
 
-            return `
+            return `${skille}
               <div class="flex items-center justify-between gap-3 px-3.5 py-3 rounded-2xl border transition ${rowStyle}">
                 <div class="flex items-center gap-3 min-w-0">
                   ${badgeHtml}
@@ -840,6 +836,7 @@
                     <div class="flex items-center gap-2 flex-wrap">
                       <span class="font-bold text-white text-sm sm:text-base truncate">${escapeHtml(student.name)}</span>
                       <span class="px-2 py-0.5 rounded-md bg-slate-800/90 text-slate-300 text-xs font-bold">${escapeHtml(student.className)}</span>
+                      ${finaleBadge}
                       ${adultBeatBadge}
                     </div>
                     <div class="flex items-center gap-1.5 mt-0.5">
@@ -851,7 +848,7 @@
 
                 <div class="flex items-center flex-shrink-0">
                   <div class="text-right">
-                    <div class="font-display font-bold text-base sm:text-lg ${rank === 1 ? 'text-yellow-300' : 'text-white'}">
+                    <div class="font-display font-bold text-base sm:text-lg ${finale ? 'text-yellow-300' : 'text-white'}">
                       ${formatPoints(student.score)}
                     </div>
                   </div>
@@ -897,7 +894,6 @@
         const tl = document.getElementById('teacher-list');
         document.getElementById('teacher-count').textContent = state.teachers.length ? `${state.teachers.length} voksne` : '';
         tl.innerHTML = state.teachers.length ? state.teachers.map((t, i) => {
-          const medalje = ['🥇', '🥈', '🥉'][i] || `${i + 1}.`;
           const kontroll = isEditMode
             ? `<button type="button" data-action="teacher-edit" data-id="${escapeHtml(t.id)}" class="p-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/40 text-xs" title="Rediger" aria-label="Rediger ${escapeHtml(t.name)}">✏️</button>
                <button type="button" data-action="teacher-delete" data-id="${escapeHtml(t.id)}" class="p-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/40 text-xs" title="Slett" aria-label="Slett ${escapeHtml(t.name)}">🗑️</button>`
@@ -905,7 +901,7 @@
           return `
             <div class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border ${i === 0 ? 'border-amber-400/60 bg-amber-400/10' : 'border-slate-800 bg-slate-950/60'}">
               <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-7 text-center font-bold text-slate-300">${medalje}</span>
+                <span class="w-7 text-center font-bold text-slate-300">${i + 1}.</span>
                 <div class="min-w-0">
                   <div class="font-bold text-white text-sm truncate">${escapeHtml(t.name)}</div>
                   ${t.note ? `<div class="text-[11px] text-slate-400 truncate">${escapeHtml(t.note)}</div>` : ''}
@@ -1070,7 +1066,7 @@
         if (hasAdultRecord() && score > state.adultRecord.score && (!adultWasBeaten || score > previousFirstScore)) {
           triggerCelebration('🔥 VOKSEN-REKORDEN ER SLÅTT! 🔥', `${name} (${className}) knuste den voksne med ${formatPoints(score)}!`, true);
         } else if (score > previousFirstScore) {
-          triggerCelebration('🥇 NY 1. PLASS PÅ 7. TRINN! 🥇', `${name} (${className}) tar ledelsen med ${formatPoints(score)}!`, false);
+          triggerCelebration('🏆 NY 1. PLASS PÅ 7. TRINN! 🏆', `${name} (${className}) tar ledelsen med ${formatPoints(score)}!`, false);
         }
 
         document.getElementById('student-name').value = '';

@@ -1,278 +1,31 @@
-// Speaking Wheel (aktivitetshjul): læreren snurrer, elevene svarer muntlig på engelsk.
-// Spørsmålslista kan endres og lagres bare i nettleseren (tavla.snurrehjul).
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import VerktoySide from '../components/VerktoySide'
-import { etikett, felt, knapp, panel, primar } from '../components/stil'
-import { kortTekst, lesSporsmal, MAKS_SPORSMAL, MIN_SPORSMAL, parseSporsmal, rotasjonTil, STANDARD_SPORSMAL, velgSegment } from '../features/snurrehjul'
+// Speaking Wheel: aktivitetshjul for muntlig engelsk (5.–7. trinn).
+import { STANDARD_SPORSMAL } from '../features/snurrehjul'
+import Aktivitetshjul, { type Oppsett } from './Aktivitetshjul'
 
-const LAGRING = 'tavla.snurrehjul'
-const FARGER = ['#e4572e', '#f3a712', '#29bf12', '#00a5cf', '#7b2cbf', '#ff5d8f', '#118ab2', '#ef476f', '#06d6a0', '#ffb703', '#3a86ff', '#fb5607']
-const SPINN_MS = 4200
-
-type Modus = 'par' | 'plenum'
-
-function lesLagret(): string[] {
-  try {
-    return lesSporsmal(JSON.parse(localStorage.getItem(LAGRING) ?? 'null'))
-  } catch {
-    return [...STANDARD_SPORSMAL]
-  }
-}
-
-function lagre(sporsmal: string[]) {
-  try {
-    if (sporsmal.join('\n') === STANDARD_SPORSMAL.join('\n')) localStorage.removeItem(LAGRING)
-    else localStorage.setItem(LAGRING, JSON.stringify(sporsmal))
-  } catch {
-    /* privat modus o.l.: lista gjelder bare denne økta */
-  }
+const OPPSETT: Oppsett = {
+  tittel: 'Speaking Wheel',
+  etikett: { no: 'Aktivitetshjul · 5., 6., 7. trinn · Steinkjer kommune', en: 'Activity wheel · Years 5, 6, 7 · Steinkjer kommune' },
+  beskrivelse: {
+    no: 'Snurr hjulet og svar muntlig på engelsk. Læreren styrer, elevene svarer i par eller i plenum.',
+    en: 'Spin the wheel and answer out loud in English. The teacher leads, and you answer in pairs or in front of the class.',
+  },
+  lagring: 'tavla.snurrehjul',
+  standard: STANDARD_SPORSMAL,
+  redigeringHjelp: { no: 'Ett spørsmål per linje', en: 'One question per line' },
+  modi: [
+    {
+      id: 'par',
+      navn: { no: '👥 I par', en: '👥 In pairs' },
+      hint: { no: 'Snakk sammen to og to i ett minutt – begge skal svare.', en: 'Talk in pairs for one minute – you both answer.' },
+    },
+    {
+      id: 'plenum',
+      navn: { no: '🙋 I plenum', en: '🙋 Whole class' },
+      hint: { no: 'Rekk opp hånda – læreren velger hvem som svarer.', en: 'Put your hand up – the teacher chooses who answers.' },
+    },
+  ],
 }
 
 export default function SpeakingWheel() {
-  const [sporsmal, setSporsmal] = useState<string[]>(lesLagret)
-  const [rotasjon, setRotasjon] = useState(0)
-  const [spinner, setSpinner] = useState(false)
-  const [valgt, setValgt] = useState<number | null>(null)
-  const [brukt, setBrukt] = useState<number[]>([])
-  const [modus, setModus] = useState<Modus>('par')
-  const [redigerer, setRedigerer] = useState(false)
-  const timer = useRef<number | undefined>(undefined)
-
-  const rask = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-
-  function snurr() {
-    if (spinner || sporsmal.length < MIN_SPORSMAL) return
-    const { indeks, brukt: nyBrukt } = velgSegment(sporsmal.length, brukt)
-    const ny = rotasjonTil(rotasjon, indeks, sporsmal.length, rask ? 0 : 5)
-    setRotasjon(ny)
-    setValgt(null)
-    setSpinner(true)
-    window.clearTimeout(timer.current)
-    timer.current = window.setTimeout(
-      () => {
-        setSpinner(false)
-        setValgt(indeks)
-        setBrukt(nyBrukt)
-      },
-      rask ? 50 : SPINN_MS,
-    )
-  }
-
-  // Mellomrom eller Enter snurrer (ikke mens man skriver i spørsmålslista).
-  const snurrRef = useRef(snurr)
-  snurrRef.current = snurr
-  useEffect(() => {
-    const tast = (e: KeyboardEvent) => {
-      const mal = e.target as HTMLElement
-      if (mal.closest('textarea, input, button, a, select')) return
-      if (e.key === ' ' || e.key === 'Enter') {
-        e.preventDefault()
-        snurrRef.current()
-      }
-    }
-    window.addEventListener('keydown', tast)
-    return () => {
-      window.removeEventListener('keydown', tast)
-      window.clearTimeout(timer.current)
-    }
-  }, [])
-
-  function nyListe(liste: string[]) {
-    setSporsmal(liste)
-    lagre(liste)
-    setBrukt([])
-    setValgt(null)
-  }
-
-  const tekst = valgt !== null ? sporsmal[valgt] : null
-  const igjen = sporsmal.length - brukt.length
-
-  return (
-    <VerktoySide
-      tittel="Speaking Wheel"
-      verktoy={
-        <button style={knapp} onClick={() => setRedigerer((r) => !r)} aria-expanded={redigerer}>
-          ✏️ {redigerer ? 'Lukk spørsmålene' : 'Endre spørsmålene'}
-        </button>
-      }
-    >
-      <p style={{ margin: '-12px 0 0', color: 'var(--color-dempet)' }}>
-        <span style={etikett}>Aktivitetshjul · 5., 6., 7. trinn · Steinkjer kommune</span>
-        <br />
-        Snurr hjulet og svar muntlig på engelsk. Læreren styrer, elevene svarer i par eller i plenum.
-      </p>
-
-      {redigerer && <Redigering sporsmal={sporsmal} onLagre={(l) => { nyListe(l); setRedigerer(false) }} />}
-
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'center', justifyContent: 'center' }}>
-        <Hjul sporsmal={sporsmal} rotasjon={rotasjon} rask={!!rask} spinner={spinner} valgt={valgt} onSnurr={snurr} />
-
-        <section aria-label="Spørsmålet" style={{ ...panel, flex: '1 1 340px', maxWidth: 520, display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <div role="radiogroup" aria-label="Hvordan elevene svarer" style={{ display: 'flex', gap: 6 }}>
-            {(['par', 'plenum'] as const).map((m) => (
-              <button key={m} role="radio" aria-checked={modus === m} onClick={() => setModus(m)} style={valgKnapp(modus === m)}>
-                {m === 'par' ? '👥 I par' : '🙋 I plenum'}
-              </button>
-            ))}
-          </div>
-
-          <div
-            aria-live="polite"
-            style={{
-              minHeight: 150,
-              display: 'grid',
-              placeItems: 'center',
-              textAlign: 'center',
-              font: '700 clamp(1.7rem, 4.2vw, 2.7rem)/1.15 var(--font-display)',
-              letterSpacing: '-0.01em',
-              color: spinner ? 'var(--color-dempet)' : 'var(--color-tekst)',
-            }}
-          >
-            {spinner ? 'Snurrer …' : tekst ?? 'Trykk «Snurr»!'}
-          </div>
-
-          {tekst && !spinner && (
-            <p style={{ margin: 0, textAlign: 'center', color: 'var(--color-dempet)' }}>
-              {modus === 'par' ? 'Snakk sammen to og to i ett minutt – begge skal svare.' : 'Rekk opp hånda – læreren velger hvem som svarer.'}
-            </p>
-          )}
-
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-            <button style={{ ...primar, padding: '14px 28px', fontSize: '1.15rem' }} onClick={snurr} disabled={spinner}>
-              🎡 Snurr
-            </button>
-            <span style={{ fontSize: '.85rem', color: 'var(--color-svak)', flex: 1 }}>
-              {igjen === sporsmal.length ? `${sporsmal.length} spørsmål` : `${igjen} av ${sporsmal.length} igjen før de gjentas`}
-            </span>
-            {brukt.length > 0 && (
-              <button style={{ ...knapp, padding: '8px 12px', fontSize: '.85rem' }} onClick={() => { setBrukt([]); setValgt(null) }}>
-                Start på nytt
-              </button>
-            )}
-          </div>
-          <span style={{ fontSize: '.8rem', color: 'var(--color-svak)' }}>Tips: trykk mellomrom for å snurre.</span>
-        </section>
-      </div>
-    </VerktoySide>
-  )
-}
-
-function Hjul({ sporsmal, rotasjon, rask, spinner, valgt, onSnurr }: { sporsmal: string[]; rotasjon: number; rask: boolean; spinner: boolean; valgt: number | null; onSnurr: () => void }) {
-  const n = sporsmal.length
-  const seg = 360 / n
-  const r = 100
-  const skrift = n <= 8 ? 7 : n <= 12 ? 6 : n <= 16 ? 5 : 4.2
-  // Plass fra kanten inn til midtknappen er ca. 66 enheter; en bokstav er ca. 0,55 × skriftstørrelsen.
-  const tegn = Math.floor(66 / (skrift * 0.55))
-  // Snus etter hvor segmentet havner når hjulet står stille (rotasjonen er målet for snurret).
-  const venstre = (grader: number) => (((grader + rotasjon) % 360) + 360) % 360 > 180
-  const punkt = (grader: number, radius: number) => {
-    const rad = ((grader - 90) * Math.PI) / 180
-    return `${(radius * Math.cos(rad)).toFixed(3)} ${(radius * Math.sin(rad)).toFixed(3)}`
-  }
-  return (
-    <div style={{ position: 'relative', width: 'min(92vw, 520px)', aspectRatio: '1', flex: 'none' }}>
-      <svg viewBox="-112 -118 224 230" style={{ width: '100%', height: '100%', overflow: 'visible' }} role="img" aria-label={`Hjul med ${n} spørsmål`}>
-        <g
-          style={{
-            transform: `rotate(${rotasjon}deg)`,
-            transition: rask ? 'none' : `transform ${SPINN_MS}ms cubic-bezier(.15,.75,.15,1)`,
-          }}
-        >
-          {sporsmal.map((s, i) => {
-            const fra = i * seg
-            const til = (i + 1) * seg
-            const stor = seg > 180 ? 1 : 0
-            const farge = FARGER[i % FARGER.length]
-            const lys = !spinner && valgt === i
-            return (
-              <g key={i}>
-                <path
-                  d={`M0 0 L${punkt(fra, r)} A${r} ${r} 0 ${stor} 1 ${punkt(til, r)} Z`}
-                  fill={farge}
-                  stroke="#fff"
-                  strokeWidth={lys ? 3.5 : 1.2}
-                  strokeLinejoin="round"
-                />
-                {/* Teksten går langs radien fra kanten og innover; på venstre halvdel snus den
-                    så den ikke står opp ned. Den stopper før midtknappen. */}
-                <g transform={`rotate(${venstre(fra + seg / 2) ? fra + seg / 2 + 90 : fra + seg / 2 - 90})`}>
-                  <text
-                    x={venstre(fra + seg / 2) ? -(r - 6) : r - 6}
-                    y={skrift * 0.35}
-                    textAnchor={venstre(fra + seg / 2) ? 'start' : 'end'}
-                    fill="#fff"
-                    style={{ font: `700 ${skrift}px var(--font-display, sans-serif)`, paintOrder: 'stroke', stroke: 'rgba(0,0,0,.25)', strokeWidth: 0.6 }}
-                  >
-                    {kortTekst(s, tegn)}
-                  </text>
-                </g>
-              </g>
-            )
-          })}
-        </g>
-        <circle r={r + 1.5} fill="none" stroke="rgba(255,255,255,.9)" strokeWidth={3} />
-        {/* Pila kl. 12 */}
-        <path d="M-9 -116 L9 -116 L0 -97 Z" fill="#fff" stroke="#11151c" strokeWidth={1.5} strokeLinejoin="round" />
-      </svg>
-      <button
-        onClick={onSnurr}
-        disabled={spinner}
-        aria-label="Snurr hjulet"
-        style={{
-          all: 'unset',
-          cursor: spinner ? 'default' : 'pointer',
-          position: 'absolute',
-          left: '50%',
-          top: '51.3%',
-          transform: 'translate(-50%, -50%)',
-          width: '22%',
-          aspectRatio: '1',
-          borderRadius: '50%',
-          background: '#fff',
-          color: '#11151c',
-          display: 'grid',
-          placeItems: 'center',
-          font: '800 clamp(.9rem, 2.6vw, 1.3rem)/1 var(--font-display)',
-          boxShadow: '0 6px 20px rgba(0,0,0,.35)',
-          border: '4px solid #11151c',
-        }}
-      >
-        Snurr
-      </button>
-    </div>
-  )
-}
-
-function Redigering({ sporsmal, onLagre }: { sporsmal: string[]; onLagre: (liste: string[]) => void }) {
-  const [tekst, setTekst] = useState(sporsmal.join('\n'))
-  const liste = parseSporsmal(tekst)
-  const forKort = liste.length < MIN_SPORSMAL
-  return (
-    <section aria-label="Endre spørsmålene" style={{ ...panel, display: 'flex', flexDirection: 'column', gap: 10 }}>
-      <label htmlFor="sporsmal" style={{ fontWeight: 600 }}>
-        Ett spørsmål per linje (2–{MAKS_SPORSMAL}). Lagres bare på denne maskinen.
-      </label>
-      <textarea id="sporsmal" value={tekst} onChange={(e) => setTekst(e.target.value)} rows={Math.min(14, Math.max(6, liste.length + 1))} style={{ ...felt, resize: 'vertical', lineHeight: 1.5 }} />
-      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-        <button style={primar} disabled={forKort} onClick={() => onLagre(liste)}>
-          Lagre {liste.length} spørsmål
-        </button>
-        <button style={knapp} onClick={() => setTekst(STANDARD_SPORSMAL.join('\n'))}>
-          Tilbake til standardlista
-        </button>
-        {forKort && <span style={{ color: '#ffb4a8', fontSize: '.9rem' }}>Hjulet trenger minst to spørsmål.</span>}
-      </div>
-    </section>
-  )
-}
-
-function valgKnapp(aktiv: boolean): CSSProperties {
-  return {
-    ...knapp,
-    padding: '8px 14px',
-    fontSize: '.9rem',
-    background: aktiv ? 'var(--color-tekst)' : 'var(--color-glass)',
-    color: aktiv ? 'var(--color-bakgrunn)' : 'var(--color-tekst)',
-  }
+  return <Aktivitetshjul oppsett={OPPSETT} />
 }

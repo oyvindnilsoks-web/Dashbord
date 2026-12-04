@@ -585,7 +585,8 @@
         "Vis hjulet på tavla og trykk «Snurr» (eller mellomrom).",
         "Velg «I par» eller «I plenum», så står det under spørsmålet hvordan elevene skal svare.",
         "Alle spørsmålene kommer én gang før noen kommer igjen. «Start på nytt» nullstiller.",
-        "«Endre spørsmålene» lar deg skrive din egen liste, ett spørsmål per linje (2–24)."
+        "«Endre spørsmålene» lar deg skrive din egen liste, ett spørsmål per linje (2–24).",
+        "Velg 🇳🇴 Norsk eller 🇬🇧 English øverst: knappene og forklaringene til elevene vises på det språket du velger. Spørsmålene er alltid på engelsk."
       ],
       "tips": [
         "Lim inn en liste fra et dokument, punkttegn og nummerering fjernes automatisk.",
@@ -599,6 +600,49 @@
         {
           "bilde": "/skjermbilder/speakingwheel-2.webp",
           "tekst": "Egne spørsmål, ett per linje"
+        }
+      ]
+    }
+  },
+  {
+    "id": "wouldyourather",
+    "navn": "Would You Rather",
+    "kort": "Aktivitetshjul for muntlig engelsk på 5.–7. trinn: snurr, velg A eller B og forklar hvorfor. Spørsmålene kan du endre selv.",
+    "fag": [
+      "engelsk",
+      "språk"
+    ],
+    "trinn": "5–7",
+    "status": "dev",
+    "laerer": [],
+    "ikon": "/ikoner/wouldyourather.webp",
+    "farge": [
+      "#ff5d8f",
+      "#7b2cbf"
+    ],
+    "intern": true,
+    "repo": "oyvindnilsoks-web/dashbord",
+    "lesMer": {
+      "ingress": "Snurr hjulet og la elevene velge mellom to ting – og forklare hvorfor på engelsk: «I would rather … because …». Laget for 5., 6. og 7. trinn i Steinkjer kommune.",
+      "bruk": [
+        "Vis hjulet på tavla og trykk «Snurr» (eller mellomrom). De to valgene vises stort som A og B.",
+        "Velg «I par», «I plenum» eller «Velg side» (elevene går til hver sin side av rommet).",
+        "Alle spørsmålene kommer én gang før noen kommer igjen. «Start på nytt» nullstiller.",
+        "«Endre spørsmålene» lar deg skrive din egen liste, ett spørsmål per linje med «or» mellom valgene.",
+        "Velg 🇳🇴 Norsk eller 🇬🇧 English øverst: knappene og forklaringene til elevene vises på det språket du velger. Spørsmålene er alltid på engelsk."
+      ],
+      "tips": [
+        "Du kan droppe «Would you rather» og bare skrive «cats or dogs» – det legges til automatisk.",
+        "Spørsmålene lagres bare i nettleseren på maskinen du bruker. Ingenting sendes noe sted."
+      ],
+      "skjermbilder": [
+        {
+          "bilde": "/skjermbilder/wouldyourather-1.webp",
+          "tekst": "Hjulet har stoppet: A eller B?"
+        },
+        {
+          "bilde": "/skjermbilder/wouldyourather-2.webp",
+          "tekst": "Egne spørsmål med «or» mellom valgene"
         }
       ]
     }
