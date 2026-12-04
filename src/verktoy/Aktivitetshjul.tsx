@@ -8,18 +8,73 @@ import { kortTekst, lesSporsmal, MAKS_SPORSMAL, MIN_SPORSMAL, parseSporsmal, rot
 const FARGER = ['#e4572e', '#f3a712', '#29bf12', '#00a5cf', '#7b2cbf', '#ff5d8f', '#118ab2', '#ef476f', '#06d6a0', '#ffb703', '#3a86ff', '#fb5607']
 const SPINN_MS = 4200
 
-export type Modus = { id: string; navn: string; hint: string }
+export type Sprak = 'no' | 'en'
+/** Tekst på norsk og engelsk. Spørsmålene er alltid på engelsk; dette gjelder resten av skjermen. */
+export type Tekst = Record<Sprak, string>
+export type Modus = { id: string; navn: Tekst; hint: Tekst }
+
+const SPRAK_LAGRING = 'tavla.hjulsprak'
+
+const T = {
+  no: {
+    endre: 'Endre spørsmålene',
+    lukk: 'Lukk spørsmålene',
+    hvordan: 'Hvordan elevene svarer',
+    sporsmalet: 'Spørsmålet',
+    snurrer: 'Snurrer …',
+    trykk: 'Trykk «Snurr»!',
+    snurr: 'Snurr',
+    snurrHjulet: 'Snurr hjulet',
+    antall: (n: number) => `${n} spørsmål`,
+    igjen: (i: number, n: number) => `${i} av ${n} igjen før de gjentas`,
+    nytt: 'Start på nytt',
+    tips: 'Tips: trykk mellomrom for å snurre.',
+    hjul: (n: number) => `Hjul med ${n} spørsmål`,
+    lagres: 'Lagres bare på denne maskinen.',
+    lagre: (n: number) => `Lagre ${n} spørsmål`,
+    standard: 'Tilbake til standardlista',
+    forKort: 'Hjulet trenger minst to spørsmål.',
+  },
+  en: {
+    endre: 'Edit questions',
+    lukk: 'Close questions',
+    hvordan: 'How the pupils answer',
+    sporsmalet: 'The question',
+    snurrer: 'Spinning …',
+    trykk: 'Press «Spin»!',
+    snurr: 'Spin',
+    snurrHjulet: 'Spin the wheel',
+    antall: (n: number) => `${n} questions`,
+    igjen: (i: number, n: number) => `${i} of ${n} left before they repeat`,
+    nytt: 'Start over',
+    tips: 'Tip: press the space bar to spin.',
+    hjul: (n: number) => `Wheel with ${n} questions`,
+    lagres: 'Saved on this computer only.',
+    lagre: (n: number) => `Save ${n} questions`,
+    standard: 'Back to the default list',
+    forKort: 'The wheel needs at least two questions.',
+  },
+}
+type Ord = (typeof T)['no']
+
+function lesSprak(): Sprak {
+  try {
+    return localStorage.getItem(SPRAK_LAGRING) === 'en' ? 'en' : 'no'
+  } catch {
+    return 'no'
+  }
+}
 
 export type Oppsett = {
   tittel: string
-  etikett: string
-  beskrivelse: string
+  etikett: Tekst
+  beskrivelse: Tekst
   /** localStorage-nøkkel for lærerens egen liste. */
   lagring: string
   standard: readonly string[]
   modi: Modus[]
   /** Hjelpetekst over tekstfeltet når læreren skriver egne spørsmål. */
-  redigeringHjelp: string
+  redigeringHjelp: Tekst
   /** Teksten på selve hjulet (standard: hele spørsmålet, forkortet). */
   hjulTekst?: (s: string) => string
   /** Hvordan det valgte spørsmålet vises (standard: stor tekst). */
@@ -50,6 +105,16 @@ export default function Aktivitetshjul({ oppsett }: { oppsett: Oppsett }) {
   const [valgt, setValgt] = useState<number | null>(null)
   const [brukt, setBrukt] = useState<number[]>([])
   const [modus, setModus] = useState(oppsett.modi[0].id)
+  const [sprak, setSprakState] = useState<Sprak>(lesSprak)
+  const t = T[sprak]
+  function setSprak(ny: Sprak) {
+    setSprakState(ny)
+    try {
+      localStorage.setItem(SPRAK_LAGRING, ny)
+    } catch {
+      /* gjelder bare denne økta */
+    }
+  }
   const [redigerer, setRedigerer] = useState(false)
   const timer = useRef<number | undefined>(undefined)
 
@@ -101,33 +166,47 @@ export default function Aktivitetshjul({ oppsett }: { oppsett: Oppsett }) {
 
   const tekst = valgt !== null ? sporsmal[valgt] : null
   const igjen = sporsmal.length - brukt.length
-  const hint = oppsett.modi.find((m) => m.id === modus)?.hint
+  const hint = oppsett.modi.find((m) => m.id === modus)?.hint[sprak]
 
   return (
     <VerktoySide
       tittel={oppsett.tittel}
       verktoy={
-        <button style={knapp} onClick={() => setRedigerer((r) => !r)} aria-expanded={redigerer}>
-          ✏️ {redigerer ? 'Lukk spørsmålene' : 'Endre spørsmålene'}
-        </button>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+          <div role="radiogroup" aria-label="Språk / Language" style={{ display: 'flex', gap: 4 }}>
+            {(
+              [
+                ['no', '🇳🇴 Norsk'],
+                ['en', '🇬🇧 English'],
+              ] as const
+            ).map(([s, navn]) => (
+              <button key={s} role="radio" aria-checked={sprak === s} lang={s === 'no' ? 'nb' : 'en'} onClick={() => setSprak(s)} style={valgKnapp(sprak === s)}>
+                {navn}
+              </button>
+            ))}
+          </div>
+          <button style={knapp} onClick={() => setRedigerer((r) => !r)} aria-expanded={redigerer}>
+            ✏️ {redigerer ? t.lukk : t.endre}
+          </button>
+        </div>
       }
     >
       <p style={{ margin: '-12px 0 0', color: 'var(--color-dempet)' }}>
-        <span style={etikett}>{oppsett.etikett}</span>
+        <span style={etikett}>{oppsett.etikett[sprak]}</span>
         <br />
-        {oppsett.beskrivelse}
+        {oppsett.beskrivelse[sprak]}
       </p>
 
-      {redigerer && <Redigering oppsett={oppsett} sporsmal={sporsmal} onLagre={(l) => { nyListe(l); setRedigerer(false) }} />}
+      {redigerer && <Redigering oppsett={oppsett} sprak={sprak} t={t} sporsmal={sporsmal} onLagre={(l) => { nyListe(l); setRedigerer(false) }} />}
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'center', justifyContent: 'center' }}>
-        <Hjul sporsmal={sporsmal} hjulTekst={oppsett.hjulTekst} rotasjon={rotasjon} rask={!!rask} spinner={spinner} valgt={valgt} onSnurr={snurr} />
+        <Hjul sporsmal={sporsmal} hjulTekst={oppsett.hjulTekst} rotasjon={rotasjon} rask={!!rask} spinner={spinner} valgt={valgt} onSnurr={snurr} t={t} />
 
-        <section aria-label="Spørsmålet" style={{ ...panel, flex: '1 1 340px', maxWidth: 520, display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <div role="radiogroup" aria-label="Hvordan elevene svarer" style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+        <section aria-label={t.sporsmalet} style={{ ...panel, flex: '1 1 340px', maxWidth: 520, display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div role="radiogroup" aria-label={t.hvordan} style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             {oppsett.modi.map((m) => (
               <button key={m.id} role="radio" aria-checked={modus === m.id} onClick={() => setModus(m.id)} style={valgKnapp(modus === m.id)}>
-                {m.navn}
+                {m.navn[sprak]}
               </button>
             ))}
           </div>
@@ -144,7 +223,7 @@ export default function Aktivitetshjul({ oppsett }: { oppsett: Oppsett }) {
               color: spinner ? 'var(--color-dempet)' : 'var(--color-tekst)',
             }}
           >
-            {spinner ? 'Snurrer …' : tekst ? (oppsett.visSporsmal?.(tekst) ?? tekst) : 'Trykk «Snurr»!'}
+            {spinner ? t.snurrer : tekst ? (oppsett.visSporsmal?.(tekst) ?? tekst) : t.trykk}
           </div>
 
           {tekst && !spinner && (
@@ -155,25 +234,25 @@ export default function Aktivitetshjul({ oppsett }: { oppsett: Oppsett }) {
 
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
             <button style={{ ...primar, padding: '14px 28px', fontSize: '1.15rem' }} onClick={snurr} disabled={spinner}>
-              🎡 Snurr
+              🎡 {t.snurr}
             </button>
             <span style={{ fontSize: '.85rem', color: 'var(--color-svak)', flex: 1 }}>
-              {igjen === sporsmal.length ? `${sporsmal.length} spørsmål` : `${igjen} av ${sporsmal.length} igjen før de gjentas`}
+              {igjen === sporsmal.length ? t.antall(sporsmal.length) : t.igjen(igjen, sporsmal.length)}
             </span>
             {brukt.length > 0 && (
               <button style={{ ...knapp, padding: '8px 12px', fontSize: '.85rem' }} onClick={() => { setBrukt([]); setValgt(null) }}>
-                Start på nytt
+                {t.nytt}
               </button>
             )}
           </div>
-          <span style={{ fontSize: '.8rem', color: 'var(--color-svak)' }}>Tips: trykk mellomrom for å snurre.</span>
+          <span style={{ fontSize: '.8rem', color: 'var(--color-svak)' }}>{t.tips}</span>
         </section>
       </div>
     </VerktoySide>
   )
 }
 
-function Hjul({ sporsmal, hjulTekst = (s) => s, rotasjon, rask, spinner, valgt, onSnurr }: { sporsmal: string[]; hjulTekst?: (s: string) => string; rotasjon: number; rask: boolean; spinner: boolean; valgt: number | null; onSnurr: () => void }) {
+function Hjul({ sporsmal, hjulTekst = (s) => s, rotasjon, rask, spinner, valgt, onSnurr, t }: { sporsmal: string[]; hjulTekst?: (s: string) => string; rotasjon: number; rask: boolean; spinner: boolean; valgt: number | null; onSnurr: () => void; t: Ord }) {
   const n = sporsmal.length
   const seg = 360 / n
   const r = 100
@@ -188,7 +267,7 @@ function Hjul({ sporsmal, hjulTekst = (s) => s, rotasjon, rask, spinner, valgt, 
   }
   return (
     <div style={{ position: 'relative', width: 'min(92vw, 520px)', aspectRatio: '1', flex: 'none' }}>
-      <svg viewBox="-112 -118 224 230" style={{ width: '100%', height: '100%', overflow: 'visible' }} role="img" aria-label={`Hjul med ${n} spørsmål`}>
+      <svg viewBox="-112 -118 224 230" style={{ width: '100%', height: '100%', overflow: 'visible' }} role="img" aria-label={t.hjul(n)}>
         <g
           style={{
             transform: `rotate(${rotasjon}deg)`,
@@ -234,7 +313,7 @@ function Hjul({ sporsmal, hjulTekst = (s) => s, rotasjon, rask, spinner, valgt, 
       <button
         onClick={onSnurr}
         disabled={spinner}
-        aria-label="Snurr hjulet"
+        aria-label={t.snurrHjulet}
         style={{
           all: 'unset',
           cursor: spinner ? 'default' : 'pointer',
@@ -254,30 +333,30 @@ function Hjul({ sporsmal, hjulTekst = (s) => s, rotasjon, rask, spinner, valgt, 
           border: '4px solid #11151c',
         }}
       >
-        Snurr
+        {t.snurr}
       </button>
     </div>
   )
 }
 
-function Redigering({ oppsett, sporsmal, onLagre }: { oppsett: Oppsett; sporsmal: string[]; onLagre: (liste: string[]) => void }) {
+function Redigering({ oppsett, sprak, t, sporsmal, onLagre }: { oppsett: Oppsett; sprak: Sprak; t: Ord; sporsmal: string[]; onLagre: (liste: string[]) => void }) {
   const [tekst, setTekst] = useState(sporsmal.join('\n'))
   const liste = parseSporsmal(tekst)
   const forKort = liste.length < MIN_SPORSMAL
   return (
-    <section aria-label="Endre spørsmålene" style={{ ...panel, display: 'flex', flexDirection: 'column', gap: 10 }}>
+    <section aria-label={t.endre} style={{ ...panel, display: 'flex', flexDirection: 'column', gap: 10 }}>
       <label htmlFor="sporsmal" style={{ fontWeight: 600 }}>
-        {oppsett.redigeringHjelp} (2–{MAKS_SPORSMAL}). Lagres bare på denne maskinen.
+        {oppsett.redigeringHjelp[sprak]} (2–{MAKS_SPORSMAL}). {t.lagres}
       </label>
       <textarea id="sporsmal" value={tekst} onChange={(e) => setTekst(e.target.value)} rows={Math.min(14, Math.max(6, liste.length + 1))} style={{ ...felt, resize: 'vertical', lineHeight: 1.5 }} />
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
         <button style={primar} disabled={forKort} onClick={() => onLagre(liste)}>
-          Lagre {liste.length} spørsmål
+          {t.lagre(liste.length)}
         </button>
         <button style={knapp} onClick={() => setTekst(oppsett.standard.join('\n'))}>
-          Tilbake til standardlista
+          {t.standard}
         </button>
-        {forKort && <span style={{ color: '#ffb4a8', fontSize: '.9rem' }}>Hjulet trenger minst to spørsmål.</span>}
+        {forKort && <span style={{ color: '#ffb4a8', fontSize: '.9rem' }}>{t.forKort}</span>}
       </div>
     </section>
   )

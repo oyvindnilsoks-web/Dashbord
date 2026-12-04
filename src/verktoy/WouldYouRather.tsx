@@ -32,17 +32,35 @@ function Valg({ sporsmal }: { sporsmal: string }) {
 
 const OPPSETT: Oppsett = {
   tittel: 'Would You Rather',
-  etikett: 'Aktivitetshjul · 5., 6., 7. trinn · Steinkjer kommune',
-  beskrivelse: 'Snurr hjulet, velg A eller B og forklar hvorfor på engelsk: «I would rather … because …».',
+  etikett: { no: 'Aktivitetshjul · 5., 6., 7. trinn · Steinkjer kommune', en: 'Activity wheel · Years 5, 6, 7 · Steinkjer kommune' },
+  beskrivelse: {
+    no: 'Snurr hjulet, velg A eller B og forklar hvorfor på engelsk: «I would rather … because …».',
+    en: 'Spin the wheel, choose A or B and explain why: «I would rather … because …».',
+  },
   lagring: 'tavla.wouldyourather',
   standard: STANDARD_WOULD_YOU_RATHER,
-  redigeringHjelp: 'Ett spørsmål per linje, med «or» mellom de to valgene',
+  redigeringHjelp: { no: 'Ett spørsmål per linje, med «or» mellom de to valgene', en: 'One question per line, with «or» between the two choices' },
   hjulTekst,
   visSporsmal: (s) => <Valg sporsmal={s} />,
   modi: [
-    { id: 'par', navn: '👥 I par', hint: 'Fortell makkeren hva du velger og hvorfor: «I would rather … because …»' },
-    { id: 'plenum', navn: '🙋 I plenum', hint: 'Rekk opp hånda for A eller B – læreren spør noen om hvorfor.' },
-    { id: 'side', navn: '🚶 Velg side', hint: 'Gå til venstre side av rommet for A og høyre for B. Forklar valget ditt for noen på samme side.' },
+    {
+      id: 'par',
+      navn: { no: '👥 I par', en: '👥 In pairs' },
+      hint: { no: 'Fortell makkeren hva du velger og hvorfor: «I would rather … because …»', en: 'Tell your partner what you choose and why: «I would rather … because …»' },
+    },
+    {
+      id: 'plenum',
+      navn: { no: '🙋 I plenum', en: '🙋 Whole class' },
+      hint: { no: 'Rekk opp hånda for A eller B – læreren spør noen om hvorfor.', en: 'Put your hand up for A or B – the teacher asks someone why.' },
+    },
+    {
+      id: 'side',
+      navn: { no: '🚶 Velg side', en: '🚶 Pick a side' },
+      hint: {
+        no: 'Gå til venstre side av rommet for A og høyre for B. Forklar valget ditt for noen på samme side.',
+        en: 'Go to the left side of the room for A and the right side for B. Explain your choice to someone on your side.',
+      },
+    },
   ],
 }
 
