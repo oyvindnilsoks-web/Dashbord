@@ -1,5 +1,6 @@
 // Speaking Wheel (aktivitetshjul): ren logikk for spørsmålslista og hvor hjulet skal stoppe.
 // Hjulet tegnes med segment 0 rett under pilen (kl. 12) og resten med klokka.
+import { DILEMMAER_NORSK } from './dilemmaerNorsk'
 import { trekk, type Rng } from './tilfeldig'
 
 export const STANDARD_SPORSMAL: readonly string[] = [
@@ -151,25 +152,38 @@ export function nyttUtvalg(bank: readonly string[], naa: readonly string[], anta
   return [...nye, ...gamle].slice(0, Math.min(antall, MAKS_SPORSMAL))
 }
 
-const WYR = /^\s*would you rather\s*/i
+type Sprak = 'en' | 'no'
+const PREFIKS: Record<Sprak, RegExp> = { en: /^\s*would you rather\s*/i, no: /^\s*ville du heller\s*/i }
+const SKILLE: Record<Sprak, string> = { en: ' or ', no: ' eller ' }
 
 /**
- * Deler et «Would you rather …»-spørsmål i de to valgene. Godtar både hele spørsmålet og
- * bare «fly or be invisible». Deler på siste « or »; uten « or » finnes ingen valg.
+ * Deler et «Would you rather …»-spørsmål (eller «Ville du heller …» med `sprak = 'no'`) i de to
+ * valgene. Godtar både hele spørsmålet og bare «fly or be invisible». Deler på siste « or »
+ * (« eller »); uten skilleord finnes ingen valg.
  */
-export function delValg(s: string): [string, string] | null {
-  const kjerne = s.replace(WYR, '').replace(/[?.!\s]+$/, '')
-  const i = kjerne.toLowerCase().lastIndexOf(' or ')
+export function delValg(s: string, sprak: Sprak = 'en'): [string, string] | null {
+  const kjerne = s.replace(PREFIKS[sprak], '').replace(/[?.!\s]+$/, '')
+  const skille = SKILLE[sprak]
+  const i = kjerne.toLowerCase().lastIndexOf(skille)
   if (i <= 0) return null
   const a = kjerne.slice(0, i).replace(/,\s*$/, '').trim()
-  const b = kjerne.slice(i + 4).trim()
+  const b = kjerne.slice(i + skille.length).trim()
   return a && b ? [a, b] : null
 }
 
-/** Teksten på hjulet: «Would you rather» tar plass uten å si noe, så den fjernes. */
-export function hjulTekst(s: string): string {
-  const uten = s.replace(WYR, '').replace(/\?\s*$/, '')
+/** Teksten på hjulet: «Would you rather»/«Ville du heller» tar plass uten å si noe, så den fjernes. */
+export function hjulTekst(s: string, sprak: Sprak = 'en'): string {
+  const uten = s.replace(PREFIKS[sprak], '').replace(/\?\s*$/, '')
   return uten ? uten.charAt(0).toUpperCase() + uten.slice(1) : s
+}
+
+/**
+ * Dilemmaet på valgt språk. På norsk brukes oversettelsen når den finnes; egne spørsmål uten
+ * oversettelse vises på engelsk som de er skrevet. `sprak` sier hvilket språk teksten faktisk har.
+ */
+export function dilemmaPaa(s: string, onsket: Sprak): { tekst: string; sprak: Sprak } {
+  const norsk = onsket === 'no' ? DILEMMAER_NORSK[s] : undefined
+  return norsk ? { tekst: norsk, sprak: 'no' } : { tekst: s, sprak: 'en' }
 }
 
 /** Velger neste segment. Alle spørsmål kommer én gang før noen kommer igjen. */

@@ -1,10 +1,14 @@
 // Would You Rather: aktivitetshjul der elevene velger mellom to ting og forklarer hvorfor på engelsk.
-import { delValg, hjulTekst, STANDARD_WOULD_YOU_RATHER, WOULD_YOU_RATHER_BANK } from '../features/snurrehjul'
-import Aktivitetshjul, { type Oppsett } from './Aktivitetshjul'
+import { delValg, dilemmaPaa, hjulTekst, STANDARD_WOULD_YOU_RATHER, WOULD_YOU_RATHER_BANK } from '../features/snurrehjul'
+import Aktivitetshjul, { type Oppsett, type Sprak } from './Aktivitetshjul'
 
-function Valg({ sporsmal }: { sporsmal: string }) {
-  const valg = delValg(sporsmal)
-  if (!valg) return <>{sporsmal}</>
+function Valg({ sporsmal, sprak }: { sporsmal: string; sprak: Sprak }) {
+  // På norsk vises oversettelsen stort og den engelske originalen lite under, så elevene
+  // fortsatt ser hvordan de kan si det på engelsk.
+  const vist = dilemmaPaa(sporsmal, sprak)
+  const valg = delValg(vist.tekst, vist.sprak)
+  if (!valg) return <>{vist.tekst}</>
+  const norsk = vist.sprak === 'no'
   const boks = (farge: string) => ({
     padding: '14px 16px',
     borderRadius: 16,
@@ -15,17 +19,22 @@ function Valg({ sporsmal }: { sporsmal: string }) {
   })
   return (
     <div style={{ display: 'grid', gap: 10, width: '100%' }}>
-      <span style={{ font: '600 clamp(1rem, 2.4vw, 1.3rem)/1.2 var(--font-display)', color: 'var(--color-dempet)' }}>Would you rather …</span>
+      <span style={{ font: '600 clamp(1rem, 2.4vw, 1.3rem)/1.2 var(--font-display)', color: 'var(--color-dempet)' }}>{norsk ? 'Ville du heller …' : 'Would you rather …'}</span>
       <div style={boks('#e4572e')}>
         <span aria-hidden="true">A · </span>
         {valg[0]}
       </div>
-      <span style={{ font: '700 1rem/1 var(--font-display)', color: 'var(--color-dempet)' }}>or</span>
+      <span style={{ font: '700 1rem/1 var(--font-display)', color: 'var(--color-dempet)' }}>{norsk ? 'eller' : 'or'}</span>
       <div style={boks('#118ab2')}>
         <span aria-hidden="true">B · </span>
         {valg[1]}
         <span aria-hidden="true">?</span>
       </div>
+      {norsk && (
+        <span lang="en" style={{ fontSize: '1rem', fontWeight: 500, lineHeight: 1.3, letterSpacing: 0, color: 'var(--color-dempet)' }}>
+          🇬🇧 {sporsmal}
+        </span>
+      )}
     </div>
   )
 }
@@ -40,9 +49,12 @@ const OPPSETT: Oppsett = {
   lagring: 'tavla.wouldyourather',
   standard: STANDARD_WOULD_YOU_RATHER,
   redigeringHjelp: { no: 'Ett spørsmål per linje, med «or» mellom de to valgene', en: 'One question per line, with «or» between the two choices' },
-  hjulTekst,
+  hjulTekst: (s, sprak) => {
+    const vist = dilemmaPaa(s, sprak)
+    return hjulTekst(vist.tekst, vist.sprak)
+  },
   bank: { sporsmal: WOULD_YOU_RATHER_BANK, knapp: { no: '🔀 Nye dilemmaer', en: '🔀 New dilemmas' } },
-  visSporsmal: (s) => <Valg sporsmal={s} />,
+  visSporsmal: (s, sprak) => <Valg sporsmal={s} sprak={sprak} />,
   modi: [
     {
       id: 'par',
