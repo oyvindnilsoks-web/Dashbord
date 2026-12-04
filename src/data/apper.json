@@ -647,5 +647,41 @@
         }
       ]
     }
+  },
+  {
+    "id": "duckenglish",
+    "navn": "duckenglish",
+    "kort": "Gratis engelskspill for hele klassen på storskjerm: gloser, grammatikk, uttale, staving, lytting og muntlig. Ingen innlogging, nedlasting eller reklame.",
+    "fag": [
+      "engelsk",
+      "språk"
+    ],
+    "trinn": "1–7",
+    "status": "live",
+    "url": "https://duckenglish.com/games/",
+    "laerer": [],
+    "ikon": "/ikoner/duckenglish.webp",
+    "farge": [
+      "#ff8fa3",
+      "#ff7a45"
+    ],
+    "lesMer": {
+      "ingress": "Duck English er en ekstern side med gratis engelskspill laget for hele klassen på storskjerm eller touchskjerm. Ingen elevkontoer, ingen nedlasting og ingen reklame.",
+      "bruk": [
+        "Åpne siden på tavla og velg et spill, f.eks. «Pair Up» (memory med gloser), «Spell It» (staving), «Order Up» (lag setninger) eller «Boss Battle» (lagkamp med spørsmål).",
+        "«It's Behind You!» er et muntlig spill: én elev står med ryggen til tavla, og klassen beskriver bildet på engelsk.",
+        "Flere av spillene lar deg velge ferdige temaer eller legge inn egne gloser."
+      ],
+      "tips": [
+        "Siden er laget av andre enn Tavla, så innholdet kan endre seg. Sjekk spillet før timen.",
+        "Elevene trenger ikke logge inn, og ingenting om elevene lagres i Tavla."
+      ],
+      "skjermbilder": [
+        {
+          "bilde": "/skjermbilder/duckenglish-1.webp",
+          "tekst": "Spilloversikten på duckenglish.com"
+        }
+      ]
+    }
   }
 ]
