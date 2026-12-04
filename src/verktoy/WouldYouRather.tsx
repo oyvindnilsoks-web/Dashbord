@@ -1,5 +1,5 @@
 // Would You Rather: aktivitetshjul der elevene velger mellom to ting og forklarer hvorfor på engelsk.
-import { delValg, hjulTekst, STANDARD_WOULD_YOU_RATHER } from '../features/snurrehjul'
+import { delValg, hjulTekst, STANDARD_WOULD_YOU_RATHER, WOULD_YOU_RATHER_BANK } from '../features/snurrehjul'
 import Aktivitetshjul, { type Oppsett } from './Aktivitetshjul'
 
 function Valg({ sporsmal }: { sporsmal: string }) {
@@ -41,6 +41,7 @@ const OPPSETT: Oppsett = {
   standard: STANDARD_WOULD_YOU_RATHER,
   redigeringHjelp: { no: 'Ett spørsmål per linje, med «or» mellom de to valgene', en: 'One question per line, with «or» between the two choices' },
   hjulTekst,
+  bank: { sporsmal: WOULD_YOU_RATHER_BANK, knapp: { no: '🔀 Nye dilemmaer', en: '🔀 New dilemmas' } },
   visSporsmal: (s) => <Valg sporsmal={s} />,
   modi: [
     {

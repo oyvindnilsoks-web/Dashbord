@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import VerktoySide from '../components/VerktoySide'
 import { etikett, felt, knapp, panel, primar } from '../components/stil'
-import { kortTekst, lesSporsmal, MAKS_SPORSMAL, MIN_SPORSMAL, parseSporsmal, rotasjonTil, velgSegment } from '../features/snurrehjul'
+import { kortTekst, lesSporsmal, MAKS_SPORSMAL, MIN_SPORSMAL, nyttUtvalg, parseSporsmal, rotasjonTil, velgSegment } from '../features/snurrehjul'
 
 const FARGER = ['#e4572e', '#f3a712', '#29bf12', '#00a5cf', '#7b2cbf', '#ff5d8f', '#118ab2', '#ef476f', '#06d6a0', '#ffb703', '#3a86ff', '#fb5607']
 const SPINN_MS = 4200
@@ -79,6 +79,8 @@ export type Oppsett = {
   hjulTekst?: (s: string) => string
   /** Hvordan det valgte spørsmålet vises (standard: stor tekst). */
   visSporsmal?: (s: string) => ReactNode
+  /** En større bank å trekke nye spørsmål fra, med teksten på knappen som gjør det. */
+  bank?: { sporsmal: readonly string[]; knapp: Tekst; antall?: number }
 }
 
 function lesLagret(o: Oppsett): string[] {
@@ -239,6 +241,15 @@ export default function Aktivitetshjul({ oppsett }: { oppsett: Oppsett }) {
             <span style={{ fontSize: '.85rem', color: 'var(--color-svak)', flex: 1 }}>
               {igjen === sporsmal.length ? t.antall(sporsmal.length) : t.igjen(igjen, sporsmal.length)}
             </span>
+            {oppsett.bank && (
+              <button
+                style={{ ...knapp, padding: '8px 12px', fontSize: '.85rem' }}
+                disabled={spinner}
+                onClick={() => nyListe(nyttUtvalg(oppsett.bank!.sporsmal, sporsmal, oppsett.bank!.antall ?? 12))}
+              >
+                {oppsett.bank.knapp[sprak]}
+              </button>
+            )}
             {brukt.length > 0 && (
               <button style={{ ...knapp, padding: '8px 12px', fontSize: '.85rem' }} onClick={() => { setBrukt([]); setValgt(null) }}>
                 {t.nytt}
