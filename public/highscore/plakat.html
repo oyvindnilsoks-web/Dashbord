@@ -163,7 +163,7 @@
     thead th:first-child { border-radius: 2.5mm 0 0 2.5mm; text-align: center; }
     thead th:last-child { border-radius: 0 2.5mm 2.5mm 0; }
     tbody td {
-      height: 12.6mm;
+      height: 12.2mm;
       border-top: 0.5mm solid #cdd5df;
       border-bottom: 0.5mm solid #cdd5df;
       padding: 0 3mm;
@@ -348,9 +348,9 @@
         // 10, krymper radene og plakaten fortsetter på neste ark.
         var antall = Math.max(10, elever.length);
         document.body.classList.toggle('lang', antall > 10);
-        // Radene deler ca. 118 mm (det 10 vanlige rader tar), så opptil 19 elever får plass på
+        // Radene deler ca. 112 mm (det 10 vanlige rader tar, med plass til finalelinja), så opptil 19 elever får plass på
         // ett ark. Flere enn det: 7 mm rader, og lista fortsetter på neste ark.
-        var rad = antall <= 19 ? Math.min(12.6, 118 / antall) : 7;
+        var rad = antall <= 19 ? Math.min(12.2, 112 / antall) : 7;
         document.body.style.setProperty('--rad', rad.toFixed(2) + 'mm');
         document.body.style.setProperty('--rad-skrift', rad < 7 ? '10pt' : rad < 8.5 ? '10.5pt' : '12pt');
         for (var i = 0; i < antall; i++) {
