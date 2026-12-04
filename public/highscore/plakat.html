@@ -16,8 +16,6 @@
       --rod-mork: #7d0b1d;
       --gronn: #1f6b3a;
       --gull: #e2b33c;
-      --solv: #b9c2cc;
-      --bronse: #c47a3c;
       --blekk: #1d2430;
     }
     * { box-sizing: border-box; }
@@ -182,12 +180,28 @@
       background: #6b7683;
     }
     tbody td:last-child { border-right: 0.5mm solid #cdd5df; border-radius: 0 2.5mm 2.5mm 0; width: 34mm; }
-    tbody tr:nth-child(1) td:first-child { background: var(--gull); color: #4a3500; }
-    tbody tr:nth-child(2) td:first-child { background: var(--solv); color: #2c333b; }
-    tbody tr:nth-child(3) td:first-child { background: var(--bronse); color: #fff; }
-    tbody tr:nth-child(1) td { border-color: var(--gull); }
-    tbody tr:nth-child(2) td { border-color: var(--solv); }
-    tbody tr:nth-child(3) td { border-color: var(--bronse); }
+    /* Topp 4 er kvalifisert til finale i Amfi (ingen medaljer). */
+    tbody tr:nth-child(-n+4) td:first-child { background: var(--gull); color: #4a3500; }
+    tbody tr:nth-child(-n+4) td { border-color: var(--gull); background-color: #fffaf0; }
+    tbody tr:nth-child(4) td { border-bottom-width: 0.9mm; }
+    .finale-merke {
+      display: inline-block;
+      margin-left: 2mm;
+      padding: 0.6mm 2mm;
+      border-radius: 2mm;
+      background: var(--gull);
+      color: #4a3500;
+      font: 800 7.5pt/1.2 'Inter', sans-serif;
+      letter-spacing: .04em;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    .finale-tekst {
+      margin: 0 0 -0.5mm;
+      text-align: center;
+      font: 700 11pt/1.2 'Fredoka', 'Inter', sans-serif;
+      color: #8a6400;
+    }
     .kol-klasse { width: 22mm; }
     .kol-poeng { width: 36mm; }
 
@@ -269,6 +283,8 @@
         <span><strong>VIKTIG REGEL:</strong> Highscoren <strong>MÅ vises til en voksen</strong> før den skrives opp – på skjermen eller som skjermbilde. Skjermbilder hjemmefra teller også!</span>
       </div>
 
+      <p class="finale-tekst">🏆 Topp 4 er kvalifisert til finale i Amfi!</p>
+
       <table>
         <thead>
           <tr>
@@ -340,9 +356,16 @@
         for (var i = 0; i < antall; i++) {
           var e = elever[i];
           var tr = document.createElement('tr');
-          [String(i + 1), e ? e.name : '', e ? e.className : '', e ? poeng(e.score) : '', e ? '✓' : ''].forEach(function (t) {
+          [String(i + 1), e ? e.name : '', e ? e.className : '', e ? poeng(e.score) : '', e ? '✓' : ''].forEach(function (t, kol) {
             var td = document.createElement('td');
             td.textContent = t;
+            // Topp 4 får merket «FINALE I AMFI» etter navnet.
+            if (kol === 1 && i < 4) {
+              var merke = document.createElement('span');
+              merke.className = 'finale-merke';
+              merke.textContent = 'FINALE I AMFI';
+              td.appendChild(merke);
+            }
             tr.appendChild(td);
           });
           tbody.appendChild(tr);
