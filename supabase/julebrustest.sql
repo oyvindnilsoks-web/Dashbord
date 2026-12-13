@@ -25,8 +25,10 @@ create table if not exists public.tavla_brus_deltaker (
   navn text not null check (char_length(navn) between 1 and 20),
   token uuid not null default gen_random_uuid() unique,
   aktiv boolean not null default true,
+  telefon boolean not null default true, -- false: verten stemmer for deltakeren
   opprettet timestamptz not null default now()
 );
+alter table public.tavla_brus_deltaker add column if not exists telefon boolean not null default true;
 create unique index if not exists tavla_brus_deltaker_navn on public.tavla_brus_deltaker (kode, lower(navn));
 
 create table if not exists public.tavla_brus_runde (
@@ -46,6 +48,16 @@ create table if not exists public.tavla_brus_stemme (
   primary key (kode, nr, deltaker),
   foreign key (kode, nr) references public.tavla_brus_runde (kode, nr) on delete cascade
 );
+
+-- Startpassordet (bcrypt). Settes direkte i databasen, ikke i repoet:
+--   insert into public.tavla_brus_innstilling values ('startpassord', extensions.crypt('<passord>', extensions.gen_salt('bf')))
+--   on conflict (nokkel) do update set verdi = excluded.verdi;
+create table if not exists public.tavla_brus_innstilling (
+  nokkel text primary key,
+  verdi text not null
+);
+alter table public.tavla_brus_innstilling enable row level security;
+revoke all on public.tavla_brus_innstilling from anon, authenticated;
 
 alter table public.tavla_brus_test enable row level security;
 alter table public.tavla_brus_deltaker enable row level security;
@@ -83,8 +95,9 @@ end;
 $$;
 revoke all on function public.tavla_brus_sjekk(text) from public, anon, authenticated;
 
-create or replace function public.tavla_brus_opprett(p_navn text)
-returns jsonb language plpgsql security definer set search_path = public as $$
+drop function if exists public.tavla_brus_opprett(text);
+create or replace function public.tavla_brus_opprett(p_navn text, p_passord text)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
 declare
   v_navn text := public.tavla_brus_rens(p_navn, 20);
   ny text;
@@ -92,6 +105,11 @@ declare
   t public.tavla_brus_test%rowtype;
   d public.tavla_brus_deltaker%rowtype;
 begin
+  if not exists (select 1 from public.tavla_brus_innstilling
+                  where nokkel = 'startpassord' and verdi = crypt(coalesce(p_passord, ''), verdi)) then
+    perform pg_sleep(1); -- gjør gjetting tregt
+    return jsonb_build_object('ok', false, 'feil', 'passord');
+  end if;
   if v_navn is null then
     return jsonb_build_object('ok', false, 'feil', 'navn');
   end if;
@@ -163,7 +181,7 @@ begin
     'versjon', t.versjon,
     'meg', meg,
     'deltakere', coalesce((
-      select jsonb_agg(jsonb_build_object('id', d.id, 'navn', d.navn, 'aktiv', d.aktiv) order by d.id)
+      select jsonb_agg(jsonb_build_object('id', d.id, 'navn', d.navn, 'aktiv', d.aktiv, 'telefon', d.telefon) order by d.id)
         from public.tavla_brus_deltaker d where d.kode = t.kode), '[]'::jsonb),
     'runder', coalesce((
       select jsonb_agg(jsonb_build_object(
@@ -193,7 +211,13 @@ begin
   end if;
   return jsonb_build_object('ok', true, 'skjult', (
     select jsonb_object_agg(r.nr::text, r.navn) from public.tavla_brus_runde r
-     where r.kode = upper(p_kode) and not r.avslort));
+     where r.kode = upper(p_kode) and not r.avslort),
+    'uten_telefon', coalesce((
+    select jsonb_object_agg(s.deltaker::text, s.karakter)
+      from public.tavla_brus_stemme s
+      join public.tavla_brus_deltaker d on d.id = s.deltaker and not d.telefon
+      join public.tavla_brus_runde r on r.kode = s.kode and r.nr = s.nr and not r.avslort
+     where s.kode = upper(p_kode)), '{}'::jsonb));
 end;
 $$;
 
@@ -274,7 +298,7 @@ begin
 end;
 $$;
 
-grant execute on function public.tavla_brus_opprett(text) to anon, authenticated;
+grant execute on function public.tavla_brus_opprett(text, text) to anon, authenticated;
 grant execute on function public.tavla_brus_bli_med(text, text) to anon, authenticated;
 grant execute on function public.tavla_brus_hent(text, integer, uuid) to anon, authenticated;
 grant execute on function public.tavla_brus_vert(text, uuid) to anon, authenticated;
@@ -282,3 +306,57 @@ grant execute on function public.tavla_brus_ny_runde(text, uuid, text) to anon, 
 grant execute on function public.tavla_brus_stem(text, uuid, integer, integer) to anon, authenticated;
 grant execute on function public.tavla_brus_avslor(text, uuid) to anon, authenticated;
 grant execute on function public.tavla_brus_sett_aktiv(text, uuid, bigint, boolean) to anon, authenticated;
+
+-- Verten legger til en deltaker uten telefon (verten stemmer for vedkommende).
+create or replace function public.tavla_brus_vert_legg_til(p_kode text, p_vert uuid, p_navn text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  v_navn text := public.tavla_brus_rens(p_navn, 20);
+  d public.tavla_brus_deltaker%rowtype;
+begin
+  perform 1 from public.tavla_brus_test where kode = upper(p_kode) and vert = p_vert for update;
+  if not found then
+    return jsonb_build_object('ok', false, 'feil', 'ikke_vert');
+  end if;
+  if v_navn is null then
+    return jsonb_build_object('ok', false, 'feil', 'navn');
+  end if;
+  if (select count(*) from public.tavla_brus_deltaker where kode = upper(p_kode)) >= 40 then
+    return jsonb_build_object('ok', false, 'feil', 'fullt');
+  end if;
+  if exists (select 1 from public.tavla_brus_deltaker where kode = upper(p_kode) and lower(navn) = lower(v_navn)) then
+    return jsonb_build_object('ok', false, 'feil', 'navn_tatt');
+  end if;
+  insert into public.tavla_brus_deltaker (kode, navn, telefon) values (upper(p_kode), v_navn, false) returning * into d;
+  perform public.tavla_brus_sjekk(upper(p_kode));
+  return jsonb_build_object('ok', true, 'id', d.id);
+end;
+$$;
+
+-- Verten setter, retter eller fjerner (p_karakter null) en karakter for hvem som helst, i hvilken som helst runde.
+create or replace function public.tavla_brus_vert_stem(p_kode text, p_vert uuid, p_id bigint, p_nr integer, p_karakter integer)
+returns jsonb language plpgsql security definer set search_path = public as $$
+begin
+  perform 1 from public.tavla_brus_test where kode = upper(p_kode) and vert = p_vert for update;
+  if not found then
+    return jsonb_build_object('ok', false, 'feil', 'ikke_vert');
+  end if;
+  if not exists (select 1 from public.tavla_brus_deltaker where kode = upper(p_kode) and id = p_id)
+     or not exists (select 1 from public.tavla_brus_runde where kode = upper(p_kode) and nr = p_nr) then
+    return jsonb_build_object('ok', false, 'feil', 'ukjent');
+  end if;
+  if p_karakter is null then
+    delete from public.tavla_brus_stemme where kode = upper(p_kode) and nr = p_nr and deltaker = p_id;
+  elsif p_karakter between 1 and 10 then
+    insert into public.tavla_brus_stemme (kode, nr, deltaker, karakter) values (upper(p_kode), p_nr, p_id, p_karakter)
+    on conflict (kode, nr, deltaker) do update set karakter = excluded.karakter;
+  else
+    return jsonb_build_object('ok', false, 'feil', 'karakter');
+  end if;
+  perform public.tavla_brus_sjekk(upper(p_kode));
+  return jsonb_build_object('ok', true);
+end;
+$$;
+
+grant execute on function public.tavla_brus_vert_legg_til(text, uuid, text) to anon, authenticated;
+grant execute on function public.tavla_brus_vert_stem(text, uuid, bigint, integer, integer) to anon, authenticated;

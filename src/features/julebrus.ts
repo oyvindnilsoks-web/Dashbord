@@ -5,6 +5,7 @@ export interface Deltaker {
   id: number
   navn: string
   aktiv: boolean
+  telefon?: boolean // false: verten stemmer for deltakeren
 }
 
 export interface Stemme {

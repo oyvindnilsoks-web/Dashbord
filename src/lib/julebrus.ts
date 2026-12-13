@@ -21,8 +21,8 @@ async function rpc<T extends Svar>(navn: string, args: Record<string, unknown>):
   return (await svar.json()) as T
 }
 
-export const opprettTest = (navn: string) =>
-  rpc<Svar & { kode: string; vert: string; id: number; token: string }>('tavla_brus_opprett', { p_navn: navn })
+export const opprettTest = (navn: string, passord: string) =>
+  rpc<Svar & { kode: string; vert: string; id: number; token: string }>('tavla_brus_opprett', { p_navn: navn, p_passord: passord })
 
 export const bliMed = (kode: string, navn: string) =>
   rpc<Svar & { id: number; token: string }>('tavla_brus_bli_med', { p_kode: kode, p_navn: navn })
@@ -33,13 +33,21 @@ export const hentTest = (kode: string, versjon: number, token: string | null) =>
   rpc<HentSvar>('tavla_brus_hent', { p_kode: kode, p_versjon: versjon, p_token: token })
 
 export const hentSkjult = (kode: string, vert: string) =>
-  rpc<Svar & { skjult: Record<string, string> | null }>('tavla_brus_vert', { p_kode: kode, p_vert: vert })
+  rpc<Svar & { skjult: Record<string, string> | null; uten_telefon: Record<string, number> }>('tavla_brus_vert', { p_kode: kode, p_vert: vert })
 
 export const nyRunde = (kode: string, vert: string, navn: string) =>
   rpc<Svar & { nr: number }>('tavla_brus_ny_runde', { p_kode: kode, p_vert: vert, p_navn: navn })
 
 export const stem = (kode: string, token: string, nr: number, karakter: number) =>
   rpc<Svar>('tavla_brus_stem', { p_kode: kode, p_token: token, p_nr: nr, p_karakter: karakter })
+
+/** Verten legger til en deltaker uten telefon. */
+export const vertLeggTil = (kode: string, vert: string, navn: string) =>
+  rpc<Svar & { id: number }>('tavla_brus_vert_legg_til', { p_kode: kode, p_vert: vert, p_navn: navn })
+
+/** Verten setter eller retter en karakter for en deltaker (null fjerner den). */
+export const vertStem = (kode: string, vert: string, id: number, nr: number, karakter: number | null) =>
+  rpc<Svar>('tavla_brus_vert_stem', { p_kode: kode, p_vert: vert, p_id: id, p_nr: nr, p_karakter: karakter })
 
 export const avslor = (kode: string, vert: string) => rpc<Svar>('tavla_brus_avslor', { p_kode: kode, p_vert: vert })
 

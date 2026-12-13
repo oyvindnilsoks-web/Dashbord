@@ -687,7 +687,7 @@
   {
     "id": "julebrus",
     "navn": "Julebrustest",
-    "kort": "Blindtest av julebrus for familien: alle blir med med QR-kode, gir karakter fra 1 til 10 på mobilen, og brusen avsløres når alle har stemt. Live statistikk for alle.",
+    "kort": "Blindtest av julebrus for familien: alle blir med med QR-kode, gir karakter fra 1 til 10 på mobilen, og brusen avsløres med trommevirvel når alle har stemt. Live statistikk for alle.",
     "fag": [
       "jul",
       "familie"
@@ -705,11 +705,13 @@
     "lesMer": {
       "ingress": "Hvilken julebrus er best? Verten skjenker én brus om gangen uten å si hva det er. Alle smaker, gir karakter på mobilen, og når alle har stemt, avsløres brusen med konfetti. Resultatlista og statistikken oppdateres fortløpende på alle telefonene.",
       "bruk": [
-        "Verten åpner Julebrustest, skriver navnet sitt og trykker «Start julebrustest». Da vises en QR-kode under «Inviter».",
+        "Verten åpner Julebrustest, skriver navnet sitt og passordet og trykker «Start julebrustest». Da vises en QR-kode under «Inviter».",
         "De andre skanner QR-koden (eller skriver koden på fire bokstaver) og skriver fornavnet sitt.",
+        "Har noen ikke telefon? Verten legger dem til under «Inviter» og gir karakter for dem under «Smak» («Stem for andre»).",
         "Verten skriver hvilken brus som serveres og trykker «Server brus». Navnet er hemmelig for alle andre.",
         "Alle, også verten, gir karakter fra 1 til 10. Du kan ombestemme deg helt til alle har stemt.",
-        "Når siste stemme kommer inn, avsløres brusen med snitt og alles karakterer. Så serverer verten neste.",
+        "Når siste stemme kommer inn: trommevirvel, nedtelling og avsløring med snitt, alles karakterer og konfetti. Så serverer verten neste.",
+        "Verten kan rette alle karakterer i etterkant ved å trykke på en rute i tabellen under «Statistikk».",
         "Menyen nederst bytter mellom «Smak», «Statistikk» og «Inviter». På en stor skjerm vises smaking og statistikk side om side."
       ],
       "tips": [
