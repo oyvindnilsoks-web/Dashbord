@@ -3,10 +3,7 @@
     "id": "glosemester",
     "navn": "GloseMester",
     "kort": "Gloseprøver, øving og samlekort. Læreren lager prøver og klasser, elevene øver og bytter kort.",
-    "fag": [
-      "engelsk",
-      "språk"
-    ],
+    "fag": ["engelsk", "språk"],
     "trinn": "4–10",
     "status": "live",
     "url": "https://glosemester.netlify.app",
@@ -17,10 +14,7 @@
       }
     ],
     "ikon": "/ikoner/glosemester.webp",
-    "farge": [
-      "#2f9e8f",
-      "#1c5d7a"
-    ],
+    "farge": ["#2f9e8f", "#1c5d7a"],
     "repo": "oyvindnilsoks-web/glosemester-app",
     "kortlenke": "https://bit.ly/4j8Za2T",
     "lesMer": {
@@ -51,9 +45,7 @@
     "id": "impostor",
     "navn": "The Impostor",
     "kort": "Live sosialt deduksjonsspill på enkel engelsk: finn impostorene før det er for sent. Elevene scanner QR, læreren styrer natt og avstemminger.",
-    "fag": [
-      "engelsk"
-    ],
+    "fag": ["engelsk"],
     "trinn": "5–10",
     "status": "live",
     "url": "https://imposter-game-klassen.netlify.app",
@@ -68,10 +60,7 @@
       }
     ],
     "ikon": "/ikoner/impostor.webp",
-    "farge": [
-      "#e2534a",
-      "#7a1f3d"
-    ],
+    "farge": ["#e2534a", "#7a1f3d"],
     "repo": "oyvindnilsoks-web/imposter-game",
     "kortlenke": "https://bit.ly/3XgxWia",
     "lesMer": {
@@ -102,10 +91,7 @@
     "id": "pokejakt",
     "navn": "Pokejakt",
     "kort": "QR-skattejakt i nærmiljøet. Hver skanning gir en fangst på en felles Pokedex-tavle i klasserommet.",
-    "fag": [
-      "tverrfaglig",
-      "kroppsøving"
-    ],
+    "fag": ["tverrfaglig", "kroppsøving"],
     "trinn": "1–7",
     "status": "live",
     "url": "https://pokejakt.netlify.app",
@@ -120,10 +106,7 @@
       }
     ],
     "ikon": "/ikoner/pokejakt.webp",
-    "farge": [
-      "#f2c14e",
-      "#d9573b"
-    ],
+    "farge": ["#f2c14e", "#d9573b"],
     "repo": "oyvindnilsoks-web/pokejakt",
     "kortlenke": "https://bit.ly/48Ub1vI",
     "lesMer": {
@@ -150,18 +133,13 @@
     "id": "tribes",
     "navn": "Game of Tribes",
     "kort": "Tekstbasert valgspill med stammer og karakterer elevene har laget. All spilltekst er på engelsk.",
-    "fag": [
-      "engelsk"
-    ],
+    "fag": ["engelsk"],
     "trinn": "7",
     "status": "dev",
     "url": "https://stammespillet.netlify.app",
     "laerer": [],
     "ikon": "/ikoner/tribes.webp",
-    "farge": [
-      "#6b8f3a",
-      "#2f4d2a"
-    ],
+    "farge": ["#6b8f3a", "#2f4d2a"],
     "repo": "oyvindnilsoks-web/stammespillet",
     "kortlenke": "https://bit.ly/3SBFb2m",
     "lesMer": {
@@ -187,12 +165,7 @@
     "id": "ordbingo",
     "navn": "Ordbingo",
     "kort": "Bingo med hvilke ord du vil: gloser, verbbøyning, staving eller gangestykker. Lag en liste, rop opp, og elevene finner svaret på brettet sitt via QR eller på papir.",
-    "fag": [
-      "engelsk",
-      "norsk",
-      "språk",
-      "matematikk"
-    ],
+    "fag": ["engelsk", "norsk", "språk", "matematikk"],
     "trinn": "1–10",
     "status": "dev",
     "laerer": [
@@ -202,10 +175,7 @@
       }
     ],
     "ikon": "/ikoner/ordbingo.webp",
-    "farge": [
-      "#8f6bff",
-      "#3d2a8a"
-    ],
+    "farge": ["#8f6bff", "#3d2a8a"],
     "intern": true,
     "repo": "oyvindnilsoks-web/dashbord",
     "lesMer": {
@@ -236,17 +206,12 @@
     "id": "velger",
     "navn": "Elevvelger",
     "kort": "Trekk en tilfeldig elev fra klasselisten. Alle blir trukket før noen kommer opp igjen.",
-    "fag": [
-      "alle fag"
-    ],
+    "fag": ["alle fag"],
     "trinn": "1–10",
     "status": "live",
     "laerer": [],
     "ikon": "/ikoner/velger.webp",
-    "farge": [
-      "#3a7bd5",
-      "#24407a"
-    ],
+    "farge": ["#3a7bd5", "#24407a"],
     "intern": true,
     "repo": "oyvindnilsoks-web/dashbord",
     "lesMer": {
@@ -271,17 +236,12 @@
     "id": "grupper",
     "navn": "Gruppedeler",
     "kort": "Del klassen i jevne grupper, med regler for hvem som ikke skal være sammen.",
-    "fag": [
-      "alle fag"
-    ],
+    "fag": ["alle fag"],
     "trinn": "1–10",
     "status": "live",
     "laerer": [],
     "ikon": "/ikoner/grupper.webp",
-    "farge": [
-      "#d9578f",
-      "#7a2a55"
-    ],
+    "farge": ["#d9578f", "#7a2a55"],
     "intern": true,
     "repo": "oyvindnilsoks-web/dashbord",
     "lesMer": {
@@ -291,9 +251,7 @@
         "Legg inn par som ikke skal være på samme gruppe.",
         "Trykk «Lag grupper», og vis gruppene på tavla. «Lag nye grupper» stokker på nytt."
       ],
-      "tips": [
-        "Reglene huskes per klasse på denne datamaskinen."
-      ],
+      "tips": ["Reglene huskes per klasse på denne datamaskinen."],
       "skjermbilder": [
         {
           "bilde": "/skjermbilder/grupper-1.webp",
@@ -306,17 +264,12 @@
     "id": "timer",
     "navn": "Timer",
     "kort": "Stor nedtelling for prosjektor. Skifter farge det siste minuttet og piper når tiden er ute.",
-    "fag": [
-      "alle fag"
-    ],
+    "fag": ["alle fag"],
     "trinn": "1–10",
     "status": "live",
     "laerer": [],
     "ikon": "/ikoner/timer.webp",
-    "farge": [
-      "#4a5568",
-      "#1f2733"
-    ],
+    "farge": ["#4a5568", "#1f2733"],
     "intern": true,
     "repo": "oyvindnilsoks-web/dashbord",
     "lesMer": {
@@ -326,9 +279,7 @@
         "Trykk «Start». Pause og nullstill når du vil.",
         "Fullskjerm gjør tallene enda større på tavla."
       ],
-      "tips": [
-        "Fin til stasjonsarbeid, lesestunder og prøver."
-      ],
+      "tips": ["Fin til stasjonsarbeid, lesestunder og prøver."],
       "skjermbilder": [
         {
           "bilde": "/skjermbilder/timer-1.webp",
@@ -341,9 +292,7 @@
     "id": "aktivitetshefte",
     "navn": "Engelskhefte 7",
     "kort": "Word Explorers – det engelske aktivitetsheftet for 7. trinn på skjerm: grammatikk, lesing, skriving, kryssord og ordjakter med retting og fasit. Svarene lagres bare på enheten.",
-    "fag": [
-      "engelsk"
-    ],
+    "fag": ["engelsk"],
     "trinn": "7",
     "status": "dev",
     "laerer": [
@@ -353,10 +302,7 @@
       }
     ],
     "ikon": "/ikoner/aktivitetshefte.webp",
-    "farge": [
-      "#e2534a",
-      "#1d5d4f"
-    ],
+    "farge": ["#e2534a", "#1d5d4f"],
     "intern": true,
     "repo": "oyvindnilsoks-web/dashbord",
     "kortlenke": "https://bit.ly/4AZjAkT",
@@ -384,9 +330,7 @@
     "id": "mattehefte",
     "navn": "Mattehefte 7",
     "kort": "Tallknusere – matteheftet for 7. trinn på skjerm, med samme sider og oppgavenummer som papirheftet: prosent, ligninger, sudoku, KenKen og mer, med retting, fasit og «Lytt til oppgaven». Svarene lagres bare på enheten.",
-    "fag": [
-      "matematikk"
-    ],
+    "fag": ["matematikk"],
     "trinn": "7",
     "status": "dev",
     "laerer": [
@@ -396,10 +340,7 @@
       }
     ],
     "ikon": "/ikoner/mattehefte.webp",
-    "farge": [
-      "#0B5563",
-      "#C8431F"
-    ],
+    "farge": ["#0B5563", "#C8431F"],
     "intern": true,
     "repo": "oyvindnilsoks-web/dashbord",
     "elevUrl": "#mattehefte",
@@ -428,18 +369,12 @@
     "id": "sjakk",
     "navn": "Sjakk",
     "kort": "Spill sjakk mot datamaskinen på ti nivåer, fra «Nybegynner» til «Stormester». Trekk med dra-og-slipp eller klikk, angre trekk, og spillet lagres på enheten.",
-    "fag": [
-      "alle fag",
-      "matematikk"
-    ],
+    "fag": ["alle fag", "matematikk"],
     "trinn": "1–10",
     "status": "live",
     "laerer": [],
     "ikon": "/ikoner/sjakk.webp",
-    "farge": [
-      "#1f8a6a",
-      "#0e4d3c"
-    ],
+    "farge": ["#1f8a6a", "#0e4d3c"],
     "intern": true,
     "repo": "oyvindnilsoks-web/dashbord",
     "lesMer": {
@@ -465,18 +400,12 @@
     "id": "animasjon",
     "navn": "Animasjonsstudio",
     "kort": "Lag din egen tegnefilm: strekfigurer med ledd, pensel, spray, former, stempler og speiltegning på en felles bakgrunn. Spill av, vis på kino og last ned som GIF.",
-    "fag": [
-      "kunst og håndverk",
-      "alle fag"
-    ],
+    "fag": ["kunst og håndverk", "alle fag"],
     "trinn": "1–10",
     "status": "live",
     "laerer": [],
     "ikon": "/ikoner/animasjon.webp",
-    "farge": [
-      "#ec407a",
-      "#7b3fd1"
-    ],
+    "farge": ["#ec407a", "#7b3fd1"],
     "intern": true,
     "repo": "oyvindnilsoks-web/dashbord",
     "lesMer": {
@@ -516,10 +445,7 @@
     "id": "julehighscore",
     "navn": "Julehighscore Cork7",
     "kort": "Felles live highscore-tavle for julekonkurransen i Cork7 på 7. trinn: alle elevene med beste resultat per elev, egen lærerliste, «Kan du slå den voksne?» og plakat som kan lamineres.",
-    "fag": [
-      "kroppsøving",
-      "alle fag"
-    ],
+    "fag": ["kroppsøving", "alle fag"],
     "trinn": "7",
     "status": "live",
     "url": "https://digitavla.netlify.app/highscore/",
@@ -530,10 +456,7 @@
       }
     ],
     "ikon": "/ikoner/julehighscore.webp",
-    "farge": [
-      "#b3122b",
-      "#1f6b3a"
-    ],
+    "farge": ["#b3122b", "#1f6b3a"],
     "repo": "oyvindnilsoks-web/dashbord",
     "lesMer": {
       "ingress": "Juleinspirert highscore-tavle for Cork7-konkurransen på 7. trinn. Lista er felles: det en voksen registrerer (også fra mobilen), vises på alle skjermer i løpet av noen sekunder. Regelen: highscoren må vises til en voksen før den føres opp, direkte på skjermen eller som skjermbilde (også hjemmefra).",
@@ -565,18 +488,12 @@
     "id": "speakingwheel",
     "navn": "Speaking Wheel",
     "kort": "Aktivitetshjul for muntlig engelsk på 5.–7. trinn: snurr hjulet, og elevene svarer i par eller i plenum. Spørsmålene kan du endre selv.",
-    "fag": [
-      "engelsk",
-      "språk"
-    ],
+    "fag": ["engelsk", "språk"],
     "trinn": "5–7",
     "status": "dev",
     "laerer": [],
     "ikon": "/ikoner/speakingwheel.webp",
-    "farge": [
-      "#00a5cf",
-      "#0b4f8a"
-    ],
+    "farge": ["#00a5cf", "#0b4f8a"],
     "intern": true,
     "repo": "oyvindnilsoks-web/dashbord",
     "lesMer": {
@@ -608,18 +525,12 @@
     "id": "wouldyourather",
     "navn": "Would You Rather",
     "kort": "Aktivitetshjul for muntlig engelsk på 5.–7. trinn: snurr, velg A eller B og forklar hvorfor. Over 70 dilemmaer – mange av dem tullete.",
-    "fag": [
-      "engelsk",
-      "språk"
-    ],
+    "fag": ["engelsk", "språk"],
     "trinn": "5–7",
     "status": "dev",
     "laerer": [],
     "ikon": "/ikoner/wouldyourather.webp",
-    "farge": [
-      "#ff5d8f",
-      "#7b2cbf"
-    ],
+    "farge": ["#ff5d8f", "#7b2cbf"],
     "intern": true,
     "repo": "oyvindnilsoks-web/dashbord",
     "lesMer": {
@@ -652,19 +563,13 @@
     "id": "duckenglish",
     "navn": "duckenglish",
     "kort": "Gratis engelskspill for hele klassen på storskjerm: gloser, grammatikk, uttale, staving, lytting og muntlig. Ingen innlogging, nedlasting eller reklame.",
-    "fag": [
-      "engelsk",
-      "språk"
-    ],
+    "fag": ["engelsk", "språk"],
     "trinn": "1–7",
     "status": "live",
     "url": "https://duckenglish.com/games/",
     "laerer": [],
     "ikon": "/ikoner/duckenglish.webp",
-    "farge": [
-      "#ff8fa3",
-      "#ff7a45"
-    ],
+    "farge": ["#ff8fa3", "#ff7a45"],
     "lesMer": {
       "ingress": "Duck English er en ekstern side med gratis engelskspill laget for hele klassen på storskjerm eller touchskjerm. Ingen elevkontoer, ingen nedlasting og ingen reklame.",
       "bruk": [
@@ -688,18 +593,12 @@
     "id": "julebrus",
     "navn": "Julebrustest",
     "kort": "Blindtest av julebrus for familien: alle blir med med QR-kode, gir karakter fra 1 til 10 på mobilen, og brusen avsløres med trommevirvel når alle har stemt. Live statistikk for alle.",
-    "fag": [
-      "jul",
-      "familie"
-    ],
+    "fag": ["jul", "familie"],
     "trinn": "Alle",
     "status": "live",
     "laerer": [],
     "ikon": "/ikoner/julebrus.webp",
-    "farge": [
-      "#e0303f",
-      "#0b1e3d"
-    ],
+    "farge": ["#e0303f", "#0b1e3d"],
     "intern": true,
     "repo": "oyvindnilsoks-web/dashbord",
     "lesMer": {
@@ -716,7 +615,7 @@
       ],
       "tips": [
         "Har noen gått fra bordet? Verten kan sette dem på pause under «Inviter», så runden ikke venter på dem. Knappen «Avslør nå» avslører uten å vente.",
-        "Sett en PC eller TV på samme kode, så har dere en storskjerm med resultatlista mens dere smaker.",
+        "Tavlevisning på TV: åpne digitavla.netlify.app/#julebrus/tv i TV-ens nettleser (eller trykk «Vis på TV» under «Inviter»), skriv koden og trykk «Vis live». TV-en er bare tilskuer, viser smaking, avsløring og resultatliste live, og har knapp for fullskjerm.",
         "Fornavn og karakterer lagres på en server i EU (Supabase) og slettes automatisk etter 14 dager uten bruk."
       ],
       "skjermbilder": [
@@ -727,6 +626,10 @@
         {
           "bilde": "/skjermbilder/julebrus-2.webp",
           "tekst": "På mobilen: gi karakter, se avsløringen og resultatlista"
+        },
+        {
+          "bilde": "/skjermbilder/julebrus-3.webp",
+          "tekst": "Tavlevisning på TV-en: live avsløring, resultatliste og høydepunkter"
         }
       ]
     }

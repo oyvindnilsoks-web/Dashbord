@@ -25,10 +25,10 @@ import {
 } from '../features/julebrus'
 import * as api from '../lib/julebrus'
 
-const GULL = '#f5c451'
-const ROD = '#e0303f'
+export const GULL = '#f5c451'
+export const ROD = '#e0303f'
 const GRONN = '#2fb36b'
-const KORT: CSSProperties = {
+export const KORT: CSSProperties = {
   background: 'linear-gradient(160deg, rgba(255,255,255,.10), rgba(255,255,255,.04))',
   border: '1px solid rgba(255,255,255,.14)',
   borderRadius: 22,
@@ -55,14 +55,14 @@ function feilmelding(f: unknown): string {
   return 'Fikk ikke kontakt med serveren. Sjekk nettet og prøv igjen.'
 }
 
-function joinUrl(kode: string) {
-  return `${location.origin}${location.pathname}#julebrus/${kode}`
+export function joinUrl(kode: string, tv = false) {
+  return `${location.origin}${location.pathname}#julebrus/${kode}${tv ? '/tv' : ''}`
 }
 
 export default function Julebrus({ deler }: { deler: string[] }) {
   const kode = rensKode(deler[0] ?? '')
   return (
-    <div className="julebrus" style={{ minHeight: '100dvh', color: '#fff', position: 'relative', overflowX: 'hidden', background: 'radial-gradient(ellipse at 50% -10%, #17386b 0%, #0b1e3d 45%, #050d1c 100%)' }}>
+    <div className="julebrus" style={{ minHeight: '100vh', color: '#fff', position: 'relative', overflowX: 'hidden', background: 'radial-gradient(ellipse at 50% -10%, #17386b 0%, #0b1e3d 45%, #050d1c 100%)' }}>
       <Stil />
       <Snofall />
       <div style={{ position: 'relative', zIndex: 1 }}>
@@ -74,13 +74,13 @@ export default function Julebrus({ deler }: { deler: string[] }) {
 
 // ---------------- Startsiden ----------------
 
-function Logo({ liten }: { liten?: boolean }) {
+export function Logo({ liten, bredde }: { liten?: boolean; bredde?: string }) {
   return (
     <img
       src="/julebrus/logo.webp"
       alt="Julebrustest"
       style={{
-        width: liten ? 'min(220px, 46vw)' : 'min(640px, 100%)',
+        width: bredde ?? (liten ? 'min(220px, 46vw)' : 'min(640px, 100%)'),
         display: 'block',
         margin: liten ? 0 : '0 auto',
         filter: 'drop-shadow(0 6px 24px rgba(245,196,81,.25))',
@@ -166,6 +166,14 @@ function Start() {
         </form>
       </section>
 
+      <section style={KORT}>
+        <h2 style={h2}>📺 Vis på TV eller storskjerm</h2>
+        <p style={dempet}>Åpne denne siden i nettleseren på TV-en eller en PC, og velg tavlevisning. Den viser testen live, uten å bli med som deltaker.</p>
+        <a href="#julebrus/tv" style={{ ...knapp('rgba(255,255,255,.12)', '#fff'), display: 'inline-block', textDecoration: 'none' }}>
+          Åpne tavlevisning
+        </a>
+      </section>
+
       {tidligere.length > 0 && (
         <section style={KORT}>
           <h2 style={h2}>🕰️ Fortsett</h2>
@@ -241,6 +249,9 @@ function BliMed({ kode, ferdig }: { kode: string; ferdig: (p: api.MinPlass) => v
         </form>
       </section>
       {feil && <Feil>{feil}</Feil>}
+      <a href={`#julebrus/${kode}/tv`} style={{ color: 'rgba(255,255,255,.85)', textAlign: 'center', fontWeight: 700 }}>
+        📺 Er dette en TV eller storskjerm? Vis tavlevisning i stedet
+      </a>
       <a href="#julebrus" style={{ color: 'rgba(255,255,255,.7)', textAlign: 'center' }}>
         Start eller bli med i en annen test
       </a>
@@ -262,32 +273,29 @@ function useBred() {
   return bred
 }
 
-function Spill({ kode, plass, glem }: { kode: string; plass: api.MinPlass; glem: () => void }) {
+/** Henter testen og spør serveren hvert 2. sekund mens siden er synlig (billig: «uendret» når ingenting har skjedd). */
+export function useJulebrus(kode: string, token: string | null) {
   const [t, setT] = useState<Tilstand | null>(null)
-  const [skjult, setSkjult] = useState<Record<string, string>>({})
-  const [utenTlf, setUtenTlf] = useState<Record<string, number>>({})
-  const [fane, setFane] = useState<Fane>(plass.vert ? 'inviter' : 'smak')
   const [nett, setNett] = useState<'ok' | 'feil'>('ok')
   const [ukjent, setUkjent] = useState(false)
   const versjon = useRef(0)
-  const bred = useBred()
-  const erVert = !!plass.vert
 
   const hent = useCallback(async () => {
     try {
-      const s = await api.hentTest(kode, versjon.current, plass.token)
+      const s = await api.hentTest(kode, versjon.current, token)
       setNett('ok')
       if (!s.ok) {
         if (s.feil === 'ukjent') setUkjent(true)
         return
       }
+      setUkjent(false)
       if (s.uendret) return
       versjon.current = s.versjon
       setT(s as Tilstand)
     } catch {
       setNett('feil')
     }
-  }, [kode, plass.token])
+  }, [kode, token])
 
   useEffect(() => {
     hent()
@@ -301,6 +309,22 @@ function Spill({ kode, plass, glem }: { kode: string; plass: api.MinPlass; glem:
       document.removeEventListener('visibilitychange', synlig)
     }
   }, [hent])
+
+  const oppdater = useCallback(() => {
+    versjon.current = 0
+    hent()
+  }, [hent])
+
+  return { t, nett, ukjent, oppdater }
+}
+
+function Spill({ kode, plass, glem }: { kode: string; plass: api.MinPlass; glem: () => void }) {
+  const { t, nett, ukjent, oppdater: etterHandling } = useJulebrus(kode, plass.token)
+  const [skjult, setSkjult] = useState<Record<string, string>>({})
+  const [utenTlf, setUtenTlf] = useState<Record<string, number>>({})
+  const [fane, setFane] = useState<Fane>(plass.vert ? 'inviter' : 'smak')
+  const bred = useBred()
+  const erVert = !!plass.vert
 
   // Verten får vite hva som er servert (skjult for de andre).
   const aktiv = t ? aktivRunde(t) : null
@@ -330,11 +354,6 @@ function Spill({ kode, plass, glem }: { kode: string; plass: api.MinPlass; glem:
     )
   }
   if (!t) return <p style={{ padding: 40, textAlign: 'center' }}>Henter julebrustesten … 🥤</p>
-
-  const etterHandling = () => {
-    versjon.current = 0
-    hent()
-  }
 
   const smak = <Smak t={t} plass={plass} skjult={skjult} utenTlf={utenTlf} oppdater={etterHandling} />
   const stats = <Statistikk t={t} plass={plass} oppdater={etterHandling} />
@@ -471,7 +490,7 @@ function Smak({ t, plass, skjult, utenTlf, oppdater }: { t: Tilstand; plass: api
 }
 
 /** Animert glass som fylles med mystisk julebrus og bobler. */
-function Glass({ storrelse = 120, farge = '#b3122b', rist = false }: { storrelse?: number; farge?: string; rist?: boolean }) {
+export function Glass({ storrelse = 120, farge = '#b3122b', rist = false }: { storrelse?: number; farge?: string; rist?: boolean }) {
   return (
     <div className={rist ? 'jb-rist' : 'jb-vugge'} aria-hidden="true" style={{ width: storrelse * 0.72, height: storrelse, margin: '0 auto', position: 'relative' }}>
       <div
@@ -601,7 +620,7 @@ function Karakterknapper({ valgt, trykk, gi, liten }: { valgt: number | null; tr
               padding: liten ? '8px 0' : 0,
               border: er ? `${liten ? 2 : 3}px solid #fff` : '1px solid rgba(255,255,255,.2)',
               borderRadius: liten ? 10 : 18,
-              background: er ? karakterFarge(k) : `color-mix(in srgb, ${karakterFarge(k)} 28%, transparent)`,
+              background: er ? karakterFarge(k) : `${karakterFarge(k)}47`,
               color: '#fff',
               font: liten ? '800 .95rem/1 var(--font-display, inherit)' : '800 clamp(1.4rem, 5vw, 2rem)/1 var(--font-display, inherit)',
               cursor: 'pointer',
@@ -678,7 +697,7 @@ function StemForAndre({ t, r, plass, utenTlf, oppdater }: { t: Tilstand; r: Rund
   )
 }
 
-function Deltakerliste({ t, runde }: { t: Tilstand; runde?: Runde }) {
+export function Deltakerliste({ t, runde }: { t: Tilstand; runde?: Runde }) {
   return (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
       {t.deltakere.map((d, i) => {
@@ -722,7 +741,7 @@ function Opptelling({ til, varighet = 1200 }: { til: number; varighet?: number }
   return <>{formatSnitt(verdi)}</>
 }
 
-function Avsloring({ t, r }: { t: Tilstand; r: Runde }) {
+export function Avsloring({ t, r, stor }: { t: Tilstand; r: Runde; stor?: boolean }) {
   const stemmer = r.stemmer ?? []
   const s = stemmer.length ? stemmer.reduce((a, b) => a + b.k, 0) / stemmer.length : 0
   const plass = toppliste(t).findIndex((b) => b.nr === r.nr) + 1
@@ -758,12 +777,12 @@ function Avsloring({ t, r }: { t: Tilstand; r: Runde }) {
   if (fase === 'trommer') {
     return (
       <section style={{ ...KORT, textAlign: 'center', display: 'grid', gap: 12, minHeight: 360, alignContent: 'center' }}>
-        <div style={{ color: GULL, fontWeight: 800, letterSpacing: '.2em', fontSize: '.85rem' }}>ALLE HAR STEMT! 🥁</div>
-        <Glass storrelse={100} rist />
-        <div key={tall} className="jb-tall" style={{ font: '900 5rem/1 var(--font-display, inherit)', color: GULL, textShadow: `0 0 30px ${GULL}` }}>
+        <div style={{ color: GULL, fontWeight: 800, letterSpacing: '.2em', fontSize: stor ? '1.6rem' : '.85rem' }}>ALLE HAR STEMT! 🥁</div>
+        <Glass storrelse={stor ? Math.round(Math.min(window.innerHeight * 0.24, 280)) : 100} rist />
+        <div key={tall} className="jb-tall" style={{ font: `900 ${stor ? '9rem' : '5rem'}/1 var(--font-display, inherit)`, color: GULL, textShadow: `0 0 30px ${GULL}` }}>
           {tall}
         </div>
-        <p style={{ ...dempet, margin: 0 }}>Brus #{r.nr} var …</p>
+        <p style={{ ...dempet, margin: 0, fontSize: stor ? '1.8rem' : undefined }}>Brus #{r.nr} var …</p>
       </section>
     )
   }
@@ -773,7 +792,7 @@ function Avsloring({ t, r }: { t: Tilstand; r: Runde }) {
     <section className={animer ? 'jb-avslor' : undefined} style={{ ...KORT, textAlign: 'center', display: 'grid', gap: 12, border: `1px solid ${GULL}`, boxShadow: `0 0 60px rgba(245,196,81,.25)` }}>
       {animer && <Konfetti />}
       {animer && <div className="jb-straaler" aria-hidden="true" />}
-      <div style={{ color: GULL, fontWeight: 800, letterSpacing: '.2em', fontSize: '.85rem' }}>BRUS #{r.nr} VAR …</div>
+      <div style={{ color: GULL, fontWeight: 800, letterSpacing: '.2em', fontSize: stor ? '1.3rem' : '.85rem' }}>BRUS #{r.nr} VAR …</div>
       <h2 className={animer ? 'jb-glans jb-flipp' : 'jb-glans'} style={{ margin: 0, font: '900 clamp(2.2rem, 9vw, 3.6rem)/1.05 var(--font-display, inherit)' }}>
         {brusNavn(r)}
       </h2>
@@ -793,7 +812,7 @@ function Avsloring({ t, r }: { t: Tilstand; r: Runde }) {
             <span
               key={x.d}
               className={animer ? 'jb-pop' : undefined}
-              style={{ ...chip, animationDelay: `${1100 + i * 120}ms`, background: `color-mix(in srgb, ${karakterFarge(x.k)} 35%, transparent)`, borderColor: karakterFarge(x.k) }}
+              style={{ ...chip, animationDelay: `${1100 + i * 120}ms`, background: `${karakterFarge(x.k)}59`, borderColor: karakterFarge(x.k) }}
             >
               {navn(x.d)} <b style={{ marginLeft: 4 }}>{x.k}</b>
             </span>
@@ -892,6 +911,16 @@ function Inviter({ t, plass, oppdater }: { t: Tilstand; plass: api.MinPlass; opp
         </button>
       </section>
       <section style={KORT}>
+        <h2 style={h2}>📺 Vis på TV</h2>
+        <p style={dempet}>
+          Åpne <b>{location.host}</b> i TV-nettleseren → Julebrustest → «Åpne tavlevisning», og skriv koden <b style={{ color: GULL, letterSpacing: '.15em' }}>{t.kode}</b>. Eller gå rett til adressen under. TV-en blir ikke deltaker.
+        </p>
+        <p style={{ ...dempet, wordBreak: 'break-all', fontWeight: 700, color: '#fff' }}>{joinUrl(t.kode, true).replace(/^https?:\/\//, '')}</p>
+        <a href={joinUrl(t.kode, true)} target="_blank" rel="noopener" style={{ ...knapp('rgba(255,255,255,.12)', '#fff'), display: 'inline-block', textDecoration: 'none' }}>
+          Åpne tavlevisning her
+        </a>
+      </section>
+      <section style={KORT}>
         <h2 style={h2}>
           👨‍👩‍👧‍👦 Med i testen ({aktiveDeltakere(t).length})
         </h2>
@@ -940,7 +969,7 @@ function Inviter({ t, plass, oppdater }: { t: Tilstand; plass: api.MinPlass; opp
 // ---------------- Statistikk ----------------
 
 /** FLIP-animasjon: elementer med data-flip glir til ny plass når rekkefølgen endres. */
-function useFlip(avhengighet: unknown) {
+export function useFlip(avhengighet: unknown) {
   const forelder = useRef<HTMLOListElement>(null)
   const forrige = useRef(new Map<string, number>())
   useLayoutEffect(() => {
@@ -1161,7 +1190,7 @@ function Rediger({ t, r, id, plass, lukk, oppdater }: { t: Tilstand; r: Runde; i
 
 // ---------------- Pynt ----------------
 
-function Feil({ children }: { children: ReactNode }) {
+export function Feil({ children }: { children: ReactNode }) {
   return (
     <p role="alert" style={{ margin: 0, padding: '10px 14px', borderRadius: 14, background: 'rgba(224,48,63,.22)', border: '1px solid rgba(224,48,63,.6)' }}>
       {children}
@@ -1169,7 +1198,7 @@ function Feil({ children }: { children: ReactNode }) {
   )
 }
 
-function Snofall() {
+export function Snofall() {
   const fnugg = useMemo(
     () =>
       Array.from({ length: 36 }, (_, i) => ({
@@ -1244,7 +1273,7 @@ function Konfetti() {
   )
 }
 
-function Stil() {
+export function Stil() {
   return (
     <style>{`
       .julebrus button:disabled { opacity: .55; cursor: default; }
