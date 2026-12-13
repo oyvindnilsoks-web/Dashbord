@@ -12,7 +12,7 @@ All UI-tekst og alle identifikatorer er på norsk bokmål.
 - Klasselister lagres kun i localStorage (`src/lib/lagring.ts`). Ikke send elevnavn til noen server.
   Unntak: Julehighscore (`public/highscore/`) lagrer kallenavn/fornavn + initial i Supabase (EU) etter Øyvinds ønske; se README.
   Unntak: Julebrustest (`#julebrus`, familiebruk) lagrer fornavn og karakterer i Supabase (EU) via funksjonene i
-  `supabase/julebrustest.sql` (RLS uten policyer, slettes etter 14 dager). SQL-en legges inn direkte, ikke via Netlify.
+  `supabase/julebrustest.sql` (RLS uten policyer, slettes etter 90 dager). SQL-en legges inn direkte, ikke via Netlify.
   Tavlevisning (kun lesing, ingen deltaker): `#julebrus/tv` (kodeinngang) og `#julebrus/KODE/tv` (`src/verktoy/JulebrusTv.tsx`).
 - `src/components/` — UI med inline style-objekter og tokens via `var(--color-*)` (definert i `src/styles.css`).
 

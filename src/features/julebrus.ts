@@ -19,6 +19,7 @@ export interface Runde {
   navn: string | null // skjult (null) til runden er avslørt
   stemt: number[] // hvem som har stemt (alltid synlig)
   stemmer: Stemme[] | null // karakterene (først når runden er avslørt)
+  tid?: string // når brusen ble servert (ISO-tid)
 }
 
 export interface Tilstand {
@@ -28,6 +29,8 @@ export interface Tilstand {
   deltakere: Deltaker[]
   runder: Runde[]
   mine: Record<string, number>
+  start?: string // når testen ble startet (ISO-tid)
+  avsluttet?: string | null // satt når verten har avsluttet testen
 }
 
 export interface BrusResultat {

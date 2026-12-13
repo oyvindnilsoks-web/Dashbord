@@ -24,10 +24,11 @@ import {
   type Tilstand,
 } from '../features/julebrus'
 import * as api from '../lib/julebrus'
+import Finale from './JulebrusFinale'
 
 export const GULL = '#f5c451'
 export const ROD = '#e0303f'
-const GRONN = '#2fb36b'
+export const GRONN = '#2fb36b'
 export const KORT: CSSProperties = {
   background: 'linear-gradient(160deg, rgba(255,255,255,.10), rgba(255,255,255,.04))',
   border: '1px solid rgba(255,255,255,.14)',
@@ -41,16 +42,17 @@ const FEILTEKST: Record<string, string> = {
   navn: 'Skriv inn et navn først.',
   passord: 'Feil passord. Spør Øyvind om passordet for å starte en test.',
   navn_tatt: 'Det navnet er tatt. Legg til en initial, f.eks. «Anne B».',
-  ukjent: 'Fant ingen julebrustest med den koden. Den kan være utløpt (slettes etter 14 dager).',
+  ukjent: 'Fant ingen julebrustest med den koden. Den kan være utløpt (slettes etter 90 dager).',
   fullt: 'Testen er full.',
   travelt: 'Det er travelt akkurat nå. Prøv igjen om litt.',
   pagaar: 'Alle må stemme på brusen som pågår før neste kan serveres.',
   ikke_vert: 'Bare verten kan gjøre dette.',
   lukket: 'Denne brusen er allerede avslørt.',
   ukjent_deltaker: 'Verten har satt deg på pause. Si fra, så slipper verten deg inn igjen.',
+  avsluttet: 'Testen er avsluttet. Se resultatene!',
 }
 
-function feilmelding(f: unknown): string {
+export function feilmelding(f: unknown): string {
   if (typeof f === 'string' && FEILTEKST[f]) return FEILTEKST[f]
   return 'Fikk ikke kontakt med serveren. Sjekk nettet og prøv igjen.'
 }
@@ -59,10 +61,97 @@ export function joinUrl(kode: string, tv = false) {
   return `${location.origin}${location.pathname}#julebrus/${kode}${tv ? '/tv' : ''}`
 }
 
+/** Gjør Julebrustest installerbar som app (PWA) på telefonen mens siden er åpen. */
+export function useJulebrusApp() {
+  useEffect(() => {
+    const lagt: HTMLElement[] = []
+    const sett = (tag: 'link' | 'meta', attr: Record<string, string>) => {
+      const el = document.createElement(tag)
+      for (const [k, v] of Object.entries(attr)) el.setAttribute(k, v)
+      document.head.appendChild(el)
+      lagt.push(el)
+    }
+    const tema = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+    const forTema = tema?.content
+    if (tema) tema.content = '#0b1e3d'
+    sett('link', { rel: 'manifest', href: '/julebrus/manifest.webmanifest' })
+    sett('link', { rel: 'apple-touch-icon', href: '/julebrus/ikon-192.png' })
+    sett('meta', { name: 'apple-mobile-web-app-capable', content: 'yes' })
+    sett('meta', { name: 'mobile-web-app-capable', content: 'yes' })
+    sett('meta', { name: 'apple-mobile-web-app-title', content: 'Julebrus' })
+    sett('meta', { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' })
+    const tittel = document.title
+    document.title = 'Julebrustest'
+    return () => {
+      lagt.forEach((el) => el.remove())
+      if (tema && forTema) tema.content = forTema
+      document.title = tittel
+    }
+  }, [])
+}
+
+type Installering = Event & { prompt: () => Promise<void> }
+let ventendeInstall: Installering | null = null
+if (typeof window !== 'undefined') {
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault()
+    ventendeInstall = e as Installering
+  })
+}
+
+/** «Legg til på hjemskjermen»: ekte installering på Android/Chrome, forklaring på iPhone. */
+function Installer() {
+  const [vis, setVis] = useState<'' | 'ios'>('')
+  const [kan, setKan] = useState(() => !!ventendeInstall)
+  useEffect(() => {
+    const f = () => setTimeout(() => setKan(!!ventendeInstall), 0)
+    window.addEventListener('beforeinstallprompt', f)
+    return () => window.removeEventListener('beforeinstallprompt', f)
+  }, [])
+  const installert = window.matchMedia?.('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  if (installert || (!kan && !ios)) return null
+  return (
+    <section style={{ ...KORT, display: 'grid', gap: 10 }}>
+      <h2 style={{ ...h2, margin: 0 }}>📲 Legg Julebrustest på hjemskjermen</h2>
+      <p style={{ ...dempet, margin: 0 }}>Da åpnes den som en egen app i fullskjerm, uten adressefelt.</p>
+      {kan ? (
+        <button
+          onClick={async () => {
+            await ventendeInstall?.prompt().catch(() => {})
+            ventendeInstall = null
+            setKan(false)
+          }}
+          style={knapp(GULL, '#3a2500')}
+        >
+          Installer appen
+        </button>
+      ) : vis === 'ios' ? (
+        <ol style={{ margin: 0, paddingLeft: 22, display: 'grid', gap: 4 }}>
+          <li>
+            Trykk på <b>Del</b>-knappen <span aria-hidden="true">⬆️</span> i Safari.
+          </li>
+          <li>
+            Velg <b>Legg til på Hjem-skjerm</b>.
+          </li>
+          <li>
+            Trykk <b>Legg til</b>.
+          </li>
+        </ol>
+      ) : (
+        <button onClick={() => setVis('ios')} style={knapp('rgba(255,255,255,.12)', '#fff')}>
+          Vis hvordan
+        </button>
+      )}
+    </section>
+  )
+}
+
 export default function Julebrus({ deler }: { deler: string[] }) {
   const kode = rensKode(deler[0] ?? '')
+  useJulebrusApp()
   return (
-    <div className="julebrus" style={{ minHeight: '100vh', color: '#fff', position: 'relative', overflowX: 'hidden', background: 'radial-gradient(ellipse at 50% -10%, #17386b 0%, #0b1e3d 45%, #050d1c 100%)' }}>
+    <div className="julebrus" style={{ minHeight: '100dvh', color: '#fff', position: 'relative', overflowX: 'clip', background: 'radial-gradient(ellipse at 50% -10%, #17386b 0%, #0b1e3d 45%, #050d1c 100%)' }}>
       <Stil />
       <Snofall />
       <div style={{ position: 'relative', zIndex: 1 }}>
@@ -115,7 +204,7 @@ function Start() {
   }
 
   return (
-    <main style={{ maxWidth: 720, margin: '0 auto', padding: '20px 16px 60px', display: 'grid', gap: 18 }}>
+    <main style={{ maxWidth: 720, margin: '0 auto', padding: '20px 16px 60px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 18 }}>
       <a href="#" style={{ color: 'rgba(255,255,255,.7)', textDecoration: 'none', fontWeight: 600 }}>
         ← Tavla
       </a>
@@ -174,6 +263,12 @@ function Start() {
         </a>
       </section>
 
+      <section style={KORT}>
+        <h2 style={h2}>🔁 Åpne en tidligere test (del 2)</h2>
+        <p style={dempet}>Har du koden til en test som er avsluttet? Se resultatet, eller åpne den igjen som vert og fortsett der dere slapp. Alle brus og karakterer er med videre.</p>
+        <TaOver />
+      </section>
+
       {tidligere.length > 0 && (
         <section style={KORT}>
           <h2 style={h2}>🕰️ Fortsett</h2>
@@ -188,10 +283,83 @@ function Start() {
         </section>
       )}
       {feil && <Feil>{feil}</Feil>}
+      <Installer />
       <p style={{ ...dempet, textAlign: 'center', fontSize: '.85rem' }}>
-        Fornavnene og karakterene lagres på en server i EU og slettes automatisk etter 14 dager uten bruk.
+        Fornavnene og karakterene lagres på en server i EU og slettes automatisk etter 90 dager uten bruk.
       </p>
     </main>
+  )
+}
+
+/** Åpne en tidligere test som vert, også fra en ny telefon (koden + startpassordet). */
+function TaOver({ kode: fast }: { kode?: string }) {
+  const [kode, setKode] = useState(fast ?? '')
+  const [navn, setNavn] = useState('')
+  const [passord, setPassord] = useState('')
+  const [feil, setFeil] = useState('')
+  const [jobber, setJobber] = useState(false)
+  const [apen, setApen] = useState(!fast)
+  async function send() {
+    const k = rensKode(kode)
+    if (!KODE_MONSTER.test(k)) return setFeil('Skriv koden på fire bokstaver.')
+    const n = rensNavn(navn)
+    if (!n) return setFeil(FEILTEKST.navn)
+    setJobber(true)
+    setFeil('')
+    try {
+      const s = await api.taOver(k, n, passord)
+      if (!s.ok) return setFeil(feilmelding(s.feil))
+      api.lagrePlass(s.kode, { id: s.id, token: s.token, navn: s.navn, vert: s.vert })
+      if (location.hash === `#julebrus/${s.kode}`) location.reload()
+      else location.hash = `#julebrus/${s.kode}`
+    } catch {
+      setFeil(feilmelding(null))
+    } finally {
+      setJobber(false)
+    }
+  }
+  if (!apen) {
+    return (
+      <section style={{ ...KORT, textAlign: 'center' }}>
+        <button onClick={() => setApen(true)} style={knapp('rgba(255,255,255,.12)', '#fff')}>
+          ⭐ Er du verten? Åpne testen igjen (del 2)
+        </button>
+      </section>
+    )
+  }
+  const skjema = (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault()
+        send()
+      }}
+      style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}
+    >
+      {!fast && (
+        <input
+          value={kode}
+          onChange={(e) => setKode(rensKode(e.target.value))}
+          placeholder="KODE"
+          aria-label="Kode til testen"
+          autoCapitalize="characters"
+          style={{ ...felt, letterSpacing: '.3em', fontWeight: 800, textTransform: 'uppercase', flex: '0 1 150px' }}
+        />
+      )}
+      <input value={navn} onChange={(e) => setNavn(e.target.value)} placeholder="Navnet ditt i testen" maxLength={20} aria-label="Navnet ditt i testen" style={felt} />
+      <input value={passord} onChange={(e) => setPassord(e.target.value)} placeholder="Passord" type="password" aria-label="Passord for å være vert" autoComplete="current-password" style={{ ...felt, flex: '1 1 140px' }} />
+      <button type="submit" disabled={jobber} style={knapp(GULL, '#3a2500')}>
+        {jobber ? 'Åpner …' : 'Åpne som vert'}
+      </button>
+      {feil && <div style={{ flexBasis: '100%' }}><Feil>{feil}</Feil></div>}
+    </form>
+  )
+  if (!fast) return skjema
+  return (
+    <section style={KORT}>
+      <h2 style={h2}>⭐ Åpne testen igjen som vert</h2>
+      <p style={dempet}>Skriv navnet du hadde i testen og passordet. Du kan også bruke en ny telefon.</p>
+      {skjema}
+    </section>
   )
 }
 
@@ -206,16 +374,22 @@ function Inngang({ kode }: { kode: string }) {
 function BliMed({ kode, ferdig }: { kode: string; ferdig: (p: api.MinPlass) => void }) {
   const [navn, setNavn] = useState('')
   const [feil, setFeil] = useState('')
+  const [tatt, setTatt] = useState('')
   const [jobber, setJobber] = useState(false)
-  async function send() {
+  const { t, oppdater } = useJulebrus(kode, null)
+  async function send(fortsett = false) {
     const n = rensNavn(navn)
     if (!n) return setFeil(FEILTEKST.navn)
     setJobber(true)
     setFeil('')
+    setTatt('')
     try {
-      const s = await api.bliMed(kode, n)
-      if (!s.ok) return setFeil(feilmelding(s.feil))
-      const p = { id: s.id, token: s.token, navn: n }
+      const s = await api.bliMed(kode, n, fortsett)
+      if (!s.ok) {
+        if (s.feil === 'navn_tatt') return setTatt(n)
+        return setFeil(feilmelding(s.feil))
+      }
+      const p = { id: s.id, token: s.token, navn: s.navn ?? n }
       api.lagrePlass(kode, p)
       ferdig(p)
     } catch {
@@ -224,8 +398,20 @@ function BliMed({ kode, ferdig }: { kode: string; ferdig: (p: api.MinPlass) => v
       setJobber(false)
     }
   }
+  // Avsluttet test: alle med koden kan se resultatet, og verten kan åpne den igjen (del 2).
+  if (t?.avsluttet) {
+    return (
+      <main style={{ maxWidth: 1240, margin: '0 auto', padding: '12px 16px 60px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16 }}>
+        <a href="#julebrus" aria-label="Til start" className="jb-logo">
+          <Logo liten />
+        </a>
+        <Finale t={t} plass={{ id: -1, token: '', navn: '' }} oppdater={oppdater} tilskuer={<TaOver kode={kode} />} />
+      </main>
+    )
+  }
+
   return (
-    <main style={{ maxWidth: 560, margin: '0 auto', padding: '24px 16px', display: 'grid', gap: 18 }}>
+    <main style={{ maxWidth: 560, margin: '0 auto', padding: '24px 16px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 18 }}>
       <Logo />
       <section style={{ ...KORT, textAlign: 'center' }}>
         <div style={{ fontSize: '3rem' }} aria-hidden="true">
@@ -247,6 +433,17 @@ function BliMed({ kode, ferdig }: { kode: string; ferdig: (p: api.MinPlass) => v
             {jobber ? 'Blir med …' : 'Bli med 🎄'}
           </button>
         </form>
+        {tatt && (
+          <div style={{ display: 'grid', gap: 10, marginTop: 14 }}>
+            <p style={{ margin: 0 }}>
+              <b>{tatt}</b> er allerede med i testen. Er det deg (f.eks. på en ny telefon eller i del 2)?
+            </p>
+            <button onClick={() => send(true)} disabled={jobber} style={knapp(ROD, '#fff')}>
+              Ja, fortsett som {tatt}
+            </button>
+            <p style={{ ...dempet, margin: 0, fontSize: '.9rem' }}>Hvis ikke: legg til en initial, f.eks. «{tatt} B».</p>
+          </div>
+        )}
       </section>
       {feil && <Feil>{feil}</Feil>}
       <a href={`#julebrus/${kode}/tv`} style={{ color: 'rgba(255,255,255,.85)', textAlign: 'center', fontWeight: 700 }}>
@@ -344,7 +541,7 @@ function Spill({ kode, plass, glem }: { kode: string; plass: api.MinPlass; glem:
 
   if (ukjent) {
     return (
-      <main style={{ maxWidth: 560, margin: '0 auto', padding: '24px 16px', display: 'grid', gap: 16 }}>
+      <main style={{ maxWidth: 560, margin: '0 auto', padding: '24px 16px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16 }}>
         <Logo />
         <Feil>{FEILTEKST.ukjent}</Feil>
         <button onClick={glem} style={knapp(GULL, '#3a2500')}>
@@ -355,6 +552,34 @@ function Spill({ kode, plass, glem }: { kode: string; plass: api.MinPlass; glem:
   }
   if (!t) return <p style={{ padding: 40, textAlign: 'center' }}>Henter julebrustesten … 🥤</p>
 
+  const header = (
+    <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '10px 16px', maxWidth: 1240, margin: '0 auto' }}>
+      <a href="#julebrus" aria-label="Til start" className="jb-logo">
+        <Logo liten />
+      </a>
+      <div style={{ display: 'flex', gap: 6, alignItems: 'center', justifyContent: 'flex-end', fontSize: '.9rem', minWidth: 0 }}>
+        {nett === 'feil' && <span style={{ ...chip, background: 'rgba(224,48,63,.3)' }}>📡 Mister nett …</span>}
+        <span style={{ ...chip, padding: '5px 10px', maxWidth: '34vw', overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis', display: 'inline-block' }}>
+          {erVert ? '⭐ ' : '🙂 '}
+          {plass.navn}
+        </span>
+        <span style={{ ...chip, padding: '5px 10px', letterSpacing: '.14em', fontWeight: 800, color: GULL }}>{t.kode}</span>
+      </div>
+    </header>
+  )
+
+  // Verten har avsluttet: alle får sluttresultatet i stedet for smakingen.
+  if (t.avsluttet) {
+    return (
+      <>
+        {header}
+        <main style={{ maxWidth: 1240, margin: '0 auto', padding: '6px 16px 60px' }}>
+          <Finale t={t} plass={plass} oppdater={etterHandling} />
+        </main>
+      </>
+    )
+  }
+
   const smak = <Smak t={t} plass={plass} skjult={skjult} utenTlf={utenTlf} oppdater={etterHandling} />
   const stats = <Statistikk t={t} plass={plass} oppdater={etterHandling} />
   const inviter = <Inviter t={t} plass={plass} oppdater={etterHandling} />
@@ -362,19 +587,7 @@ function Spill({ kode, plass, glem }: { kode: string; plass: api.MinPlass; glem:
 
   return (
     <>
-      <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '10px 16px', maxWidth: 1240, margin: '0 auto' }}>
-        <a href="#julebrus" aria-label="Til start" className="jb-logo">
-          <Logo liten />
-        </a>
-        <div style={{ display: 'flex', gap: 6, alignItems: 'center', justifyContent: 'flex-end', fontSize: '.9rem', minWidth: 0 }}>
-          {nett === 'feil' && <span style={{ ...chip, background: 'rgba(224,48,63,.3)' }}>📡 Mister nett …</span>}
-          <span style={{ ...chip, padding: '5px 10px', maxWidth: '34vw', overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis', display: 'inline-block' }}>
-            {erVert ? '⭐ ' : '🙂 '}
-            {plass.navn}
-          </span>
-          <span style={{ ...chip, padding: '5px 10px', letterSpacing: '.14em', fontWeight: 800, color: GULL }}>{t.kode}</span>
-        </div>
-      </header>
+      {header}
       <main style={{ maxWidth: 1240, margin: '0 auto', padding: '6px 16px 120px' }}>
         {bred ? (
           <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 20, alignItems: 'start' }}>
@@ -464,7 +677,7 @@ function Smak({ t, plass, skjult, utenTlf, oppdater }: { t: Tilstand; plass: api
   const siste = sisteAvslorte(t)
   const erVert = !!plass.vert
   return (
-    <div style={{ display: 'grid', gap: 16 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16 }}>
       {aktiv ? (
         <AktivRunde key={aktiv.nr} t={t} r={aktiv} plass={plass} skjult={skjult[aktiv.nr]} oppdater={oppdater} />
       ) : siste ? (
@@ -485,6 +698,7 @@ function Smak({ t, plass, skjult, utenTlf, oppdater }: { t: Tilstand; plass: api
       )}
       {erVert && aktiv && <StemForAndre t={t} r={aktiv} plass={plass} utenTlf={utenTlf} oppdater={oppdater} />}
       {erVert && !aktiv && <Server t={t} plass={plass} oppdater={oppdater} />}
+      {erVert && t.runder.length > 0 && <Avslutt t={t} plass={plass} oppdater={oppdater} />}
     </div>
   )
 }
@@ -865,6 +1079,54 @@ function Server({ t, plass, oppdater }: { t: Tilstand; plass: api.MinPlass; oppd
   )
 }
 
+/** Verten avslutter testen. To trykk, så ingen gjør det ved et uhell. */
+function Avslutt({ t, plass, oppdater }: { t: Tilstand; plass: api.MinPlass; oppdater: () => void }) {
+  const [sikker, setSikker] = useState(false)
+  const [jobber, setJobber] = useState(false)
+  const [feil, setFeil] = useState('')
+  const aktiv = aktivRunde(t)
+  const antall = t.runder.filter((r) => r.avslort).length + (aktiv ? 1 : 0)
+  async function avslutt() {
+    setJobber(true)
+    setFeil('')
+    try {
+      const s = await api.avslutt(t.kode, plass.vert!, true)
+      if (!s.ok) return setFeil(feilmelding(s.feil))
+      oppdater()
+    } catch {
+      setFeil(feilmelding(null))
+    } finally {
+      setJobber(false)
+    }
+  }
+  return (
+    <section style={{ ...KORT, padding: 14, display: 'grid', gap: 10 }}>
+      {!sikker ? (
+        <button onClick={() => setSikker(true)} style={{ ...knapp('rgba(255,255,255,.1)', '#fff'), border: '1px solid rgba(255,255,255,.25)' }}>
+          🏁 Avslutt testen og vis resultatene
+        </button>
+      ) : (
+        <>
+          <h2 style={{ ...h2, margin: 0 }}>🏁 Avslutte testen?</h2>
+          <p style={{ ...dempet, margin: 0 }}>
+            Alle får opp sluttresultatet med all statistikk etter {antall} brus.
+            {aktiv ? ` Brus #${aktiv.nr} avsløres nå, med karakterene som er gitt.` : ''} Du kan åpne testen igjen etterpå.
+          </p>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <button onClick={avslutt} disabled={jobber} style={knapp(ROD, '#fff')}>
+              {jobber ? 'Avslutter …' : 'Ja, avslutt 🏆'}
+            </button>
+            <button onClick={() => setSikker(false)} style={knapp('transparent', '#fff')}>
+              Avbryt
+            </button>
+          </div>
+        </>
+      )}
+      {feil && <Feil>{feil}</Feil>}
+    </section>
+  )
+}
+
 // ---------------- Inviter-fanen ----------------
 
 function Inviter({ t, plass, oppdater }: { t: Tilstand; plass: api.MinPlass; oppdater: () => void }) {
@@ -898,7 +1160,7 @@ function Inviter({ t, plass, oppdater }: { t: Tilstand; plass: api.MinPlass; opp
     oppdater()
   }
   return (
-    <div style={{ display: 'grid', gap: 16 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16 }}>
       <section style={{ ...KORT, textAlign: 'center', display: 'grid', gap: 12, justifyItems: 'center' }}>
         <h2 style={h2}>📱 Skann for å bli med</h2>
         <div style={{ background: '#fff', padding: 16, borderRadius: 22, boxShadow: `0 0 0 6px ${ROD}, 0 0 0 12px ${GULL}, 0 20px 50px rgba(0,0,0,.5)` }}>
@@ -993,12 +1255,9 @@ export function useFlip(avhengighet: unknown) {
 function Statistikk({ t, plass, oppdater }: { t: Tilstand; plass: api.MinPlass; oppdater: () => void }) {
   const liste = useMemo(() => toppliste(t), [t])
   const flip = useFlip(liste.map((b) => b.nr).join(','))
-  const [rediger, setRediger] = useState<{ r: Runde; id: number } | null>(null)
-  const erVert = !!plass.vert
   const hoy = useMemo(() => hoydepunkter(t), [t])
   const ford = useMemo(() => fordeling(t), [t])
   const dom = useMemo(() => dommere(t).sort((a, b) => b.snitt - a.snitt), [t])
-  const avslorte = t.runder.filter((r) => r.avslort)
   const maksFord = Math.max(1, ...ford)
 
   if (liste.length === 0) {
@@ -1014,7 +1273,7 @@ function Statistikk({ t, plass, oppdater }: { t: Tilstand; plass: api.MinPlass; 
   }
 
   return (
-    <div style={{ display: 'grid', gap: 16 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16 }}>
       <section style={KORT}>
         <h2 style={h2}>🏆 Resultatliste</h2>
         <ol ref={flip} style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 10 }}>
@@ -1073,59 +1332,7 @@ function Statistikk({ t, plass, oppdater }: { t: Tilstand; plass: api.MinPlass; 
         </div>
       </section>
 
-      <section style={KORT}>
-        <h2 style={h2}>🧾 Alle karakterer</h2>
-        {erVert && <p style={dempet}>Trykk på en rute for å sette eller rette en karakter.</p>}
-        <div style={{ overflowX: 'auto' }}>
-          <table style={{ borderCollapse: 'separate', borderSpacing: 4, width: '100%', fontSize: '.95rem' }}>
-            <thead>
-              <tr>
-                <th style={{ textAlign: 'left', padding: 4 }}>Brus</th>
-                {t.deltakere.map((d) => (
-                  <th key={d.id} style={{ padding: 4, fontWeight: 700, whiteSpace: 'nowrap' }}>
-                    {d.navn}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {avslorte.map((r) => (
-                <tr key={r.nr}>
-                  <td style={{ padding: 4, fontWeight: 700, whiteSpace: 'nowrap' }}>{brusNavn(r)}</td>
-                  {t.deltakere.map((d) => {
-                    const k = karakterFra(r, d.id)
-                    return (
-                      <td key={d.id} style={{ textAlign: 'center', padding: 0, borderRadius: 8, fontWeight: 800, background: k ? karakterFarge(k) : 'rgba(255,255,255,.05)', color: k ? '#fff' : 'rgba(255,255,255,.3)' }}>
-                        {erVert ? (
-                          <button
-                            onClick={() => setRediger({ r, id: d.id })}
-                            aria-label={`Rett karakteren til ${d.navn} for ${brusNavn(r)}`}
-                            style={{ all: 'unset', display: 'block', width: '100%', padding: '6px 4px', cursor: 'pointer', boxSizing: 'border-box' }}
-                          >
-                            {k ?? '–'}
-                          </button>
-                        ) : (
-                          <div style={{ padding: '6px 4px' }}>{k ?? '–'}</div>
-                        )}
-                      </td>
-                    )
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-      {rediger && (
-        <Rediger
-          t={t}
-          r={rediger.r}
-          id={rediger.id}
-          plass={plass}
-          lukk={() => setRediger(null)}
-          oppdater={oppdater}
-        />
-      )}
+      <AlleKarakterer t={t} plass={plass} oppdater={oppdater} />
 
       {dom.length > 0 && (
         <section style={KORT}>
@@ -1147,6 +1354,71 @@ function Statistikk({ t, plass, oppdater }: { t: Tilstand; plass: api.MinPlass; 
   )
 }
 
+/** Tabell med alle karakterer. Verten kan trykke på en rute for å rette. */
+export function AlleKarakterer({ t, plass, oppdater }: { t: Tilstand; plass: api.MinPlass; oppdater: () => void }) {
+  const [rediger, setRediger] = useState<{ r: Runde; id: number } | null>(null)
+  const erVert = !!plass.vert
+  const avslorte = t.runder.filter((r) => r.avslort)
+  return (
+    <>
+        <section style={{ ...KORT, minWidth: 0 }}>
+          <h2 style={h2}>🧾 Alle karakterer</h2>
+          {erVert && <p style={dempet}>Trykk på en rute for å sette eller rette en karakter.</p>}
+          {t.deltakere.length > 3 && <p style={{ ...dempet, fontSize: '.85rem' }}>👉 Sveip sidelengs i tabellen for å se alle.</p>}
+          <div style={{ overflowX: 'auto', maxWidth: '100%', WebkitOverflowScrolling: 'touch', overscrollBehaviorX: 'contain', touchAction: 'pan-x pan-y' } as CSSProperties}>
+            <table style={{ borderCollapse: 'separate', borderSpacing: 4, minWidth: '100%', fontSize: '.95rem' }}>
+              <thead>
+                <tr>
+                  <th style={{ textAlign: 'left', padding: 4, position: 'sticky', left: 0, zIndex: 1, background: '#122a52' }}>Brus</th>
+                  {t.deltakere.map((d) => (
+                    <th key={d.id} style={{ padding: 4, fontWeight: 700, whiteSpace: 'nowrap', maxWidth: 90, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      {d.navn}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {avslorte.map((r) => (
+                  <tr key={r.nr}>
+                    <td style={{ padding: '4px 8px 4px 4px', fontWeight: 700, whiteSpace: 'nowrap', position: 'sticky', left: 0, zIndex: 1, background: '#122a52', maxWidth: '38vw', overflow: 'hidden', textOverflow: 'ellipsis' }}>{brusNavn(r)}</td>
+                    {t.deltakere.map((d) => {
+                      const k = karakterFra(r, d.id)
+                      return (
+                        <td key={d.id} style={{ textAlign: 'center', padding: 0, minWidth: 34, borderRadius: 8, fontWeight: 800, background: k ? karakterFarge(k) : 'rgba(255,255,255,.05)', color: k ? '#fff' : 'rgba(255,255,255,.3)' }}>
+                          {erVert ? (
+                            <button
+                              onClick={() => setRediger({ r, id: d.id })}
+                              aria-label={`Rett karakteren til ${d.navn} for ${brusNavn(r)}`}
+                              style={{ all: 'unset', display: 'block', width: '100%', padding: '6px 4px', cursor: 'pointer', boxSizing: 'border-box' }}
+                            >
+                              {k ?? '–'}
+                            </button>
+                          ) : (
+                            <div style={{ padding: '6px 4px' }}>{k ?? '–'}</div>
+                          )}
+                        </td>
+                      )
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+        {rediger && (
+          <Rediger
+            t={t}
+            r={rediger.r}
+            id={rediger.id}
+            plass={plass}
+            lukk={() => setRediger(null)}
+            oppdater={oppdater}
+          />
+        )}
+    </>
+  )
+}
+
 /** Verten retter en karakter i en avslørt runde. */
 function Rediger({ t, r, id, plass, lukk, oppdater }: { t: Tilstand; r: Runde; id: number; plass: api.MinPlass; lukk: () => void; oppdater: () => void }) {
   const [feil, setFeil] = useState('')
@@ -1164,7 +1436,7 @@ function Rediger({ t, r, id, plass, lukk, oppdater }: { t: Tilstand; r: Runde; i
     lukk()
   }
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={`Rett karakter for ${navn}`} onClick={lukk} style={{ position: 'fixed', inset: 0, zIndex: 40, background: 'rgba(2,8,20,.7)', backdropFilter: 'blur(4px)', display: 'grid', placeItems: 'center', padding: 16 }}>
+    <div role="dialog" aria-modal="true" aria-label={`Rett karakter for ${navn}`} onClick={lukk} style={{ position: 'fixed', inset: 0, zIndex: 40, background: 'rgba(2,8,20,.7)', backdropFilter: 'blur(4px)', display: 'grid', placeItems: 'center', padding: 16, overflowY: 'auto', overscrollBehavior: 'contain' }}>
       <div className="jb-pop" onClick={(e) => e.stopPropagation()} style={{ ...KORT, background: '#0f2550', width: 'min(440px, 100%)', display: 'grid', gap: 14, textAlign: 'center' }}>
         <h2 style={{ ...h2, margin: 0 }}>
           {navn} · {brusNavn(r)}
@@ -1239,7 +1511,7 @@ export function Snofall() {
   )
 }
 
-function Konfetti() {
+export function Konfetti() {
   const biter = useMemo(
     () =>
       Array.from({ length: 70 }, (_, i) => ({
@@ -1340,9 +1612,9 @@ export function Stil() {
 
 // ---------------- Stiler ----------------
 
-const h2: CSSProperties = { margin: '0 0 8px', font: '800 1.35rem/1.2 var(--font-display, inherit)' }
-const dempet: CSSProperties = { color: 'rgba(255,255,255,.72)', margin: '0 0 12px' }
-const chip: CSSProperties = {
+export const h2: CSSProperties = { margin: '0 0 8px', font: '800 1.35rem/1.2 var(--font-display, inherit)' }
+export const dempet: CSSProperties = { color: 'rgba(255,255,255,.72)', margin: '0 0 12px' }
+export const chip: CSSProperties = {
   display: 'inline-flex',
   alignItems: 'center',
   padding: '6px 12px',
@@ -1362,7 +1634,7 @@ const felt: CSSProperties = {
   color: '#fff',
   fontSize: '1.1rem',
 }
-function knapp(bakgrunn: string, farge: string): CSSProperties {
+export function knapp(bakgrunn: string, farge: string): CSSProperties {
   return {
     padding: '13px 20px',
     borderRadius: 14,

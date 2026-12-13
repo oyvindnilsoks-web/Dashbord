@@ -1,0 +1,18 @@
+{
+  "name": "Julebrustest",
+  "short_name": "Julebrus",
+  "description": "Blindtest av julebrus for hele familien.",
+  "id": "/#julebrus",
+  "start_url": "/#julebrus",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1e3d",
+  "theme_color": "#0b1e3d",
+  "lang": "nb",
+  "icons": [
+    { "src": "/julebrus/ikon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/julebrus/ikon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/julebrus/ikon-maskert.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

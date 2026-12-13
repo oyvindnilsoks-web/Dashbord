@@ -611,12 +611,14 @@
         "Alle, også verten, gir karakter fra 1 til 10. Du kan ombestemme deg helt til alle har stemt.",
         "Når siste stemme kommer inn: trommevirvel, nedtelling og avsløring med snitt, alles karakterer og konfetti. Så serverer verten neste.",
         "Verten kan rette alle karakterer i etterkant ved å trykke på en rute i tabellen under «Statistikk».",
-        "Menyen nederst bytter mellom «Smak», «Statistikk» og «Inviter». På en stor skjerm vises smaking og statistikk side om side."
+        "Menyen nederst bytter mellom «Smak», «Statistikk» og «Inviter». På en stor skjerm vises smaking og statistikk side om side.",
+        "Når dere er ferdige, trykker verten «🏁 Avslutt testen». Da får alle (og TV-en) opp sluttresultatet: pall, utmerkelser, hele resultatlista, kvelden brus for brus, alle dommerne, smakstvillinger og alle karakterer.",
+        "Del 2 en annen dag: åpne testen igjen med koden. Verten kan bruke en ny telefon («Åpne en tidligere test» + passordet), og deltakerne fortsetter som seg selv med samme navn."
       ],
       "tips": [
         "Har noen gått fra bordet? Verten kan sette dem på pause under «Inviter», så runden ikke venter på dem. Knappen «Avslør nå» avslører uten å vente.",
         "Tavlevisning på TV: åpne digitavla.netlify.app/#julebrus/tv i TV-ens nettleser (eller trykk «Vis på TV» under «Inviter»), skriv koden og trykk «Vis live». TV-en er bare tilskuer, viser smaking, avsløring og resultatliste live, og har knapp for fullskjerm.",
-        "Fornavn og karakterer lagres på en server i EU (Supabase) og slettes automatisk etter 14 dager uten bruk."
+        "Fornavn og karakterer lagres på en server i EU (Supabase) og slettes automatisk etter 90 dager uten bruk."
       ],
       "skjermbilder": [
         {
