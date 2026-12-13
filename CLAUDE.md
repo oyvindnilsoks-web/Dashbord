@@ -13,6 +13,7 @@ All UI-tekst og alle identifikatorer er på norsk bokmål.
   Unntak: Julehighscore (`public/highscore/`) lagrer kallenavn/fornavn + initial i Supabase (EU) etter Øyvinds ønske; se README.
   Unntak: Julebrustest (`#julebrus`, familiebruk) lagrer fornavn og karakterer i Supabase (EU) via funksjonene i
   `supabase/julebrustest.sql` (RLS uten policyer, slettes etter 90 dager). SQL-en legges inn direkte, ikke via Netlify.
+  Bruslista og logobildene (`tavla_brus_sort`, JPEG som data-URL, maks ca. 380 kB) ser bare verten; andre får bildet via `tavla_brus_bilde` først når runden er avslørt.
   Tavlevisning (kun lesing, ingen deltaker): `#julebrus/tv` (kodeinngang) og `#julebrus/KODE/tv` (`src/verktoy/JulebrusTv.tsx`).
 - `src/components/` — UI med inline style-objekter og tokens via `var(--color-*)` (definert i `src/styles.css`).
 

@@ -60,6 +60,71 @@ export const avslor = (kode: string, vert: string) => rpc<Svar>('tavla_brus_avsl
 export const avslutt = (kode: string, vert: string, avslutt: boolean) =>
   rpc<Svar>('tavla_brus_avslutt', { p_kode: kode, p_vert: vert, p_avslutt: avslutt })
 
+// ---- Bruslista og logobilder (bare verten ser lista; bildet vises for alle når brusen er avslørt) ----
+
+export interface Sort {
+  id: number
+  navn: string
+  bilde: string | null
+  servert: number[]
+}
+
+export const sorter = (kode: string, vert: string) => rpc<Svar & { sorter: Sort[] }>('tavla_brus_sorter', { p_kode: kode, p_vert: vert })
+
+/** id null = ny brus. bilde: ny data-URL (eller null = behold), fjernBilde: ta bort bildet. */
+export const lagreSort = (kode: string, vert: string, id: number | null, navn: string, bilde: string | null = null, fjernBilde = false) =>
+  rpc<Svar & { id: number }>('tavla_brus_lagre_sort', { p_kode: kode, p_vert: vert, p_id: id, p_navn: navn, p_bilde: bilde, p_fjern_bilde: fjernBilde })
+
+export const slettSort = (kode: string, vert: string, id: number) => rpc<Svar>('tavla_brus_slett_sort', { p_kode: kode, p_vert: vert, p_id: id })
+
+const bildeLager = new Map<string, Promise<string | null>>()
+
+/** Logobildet til en avslørt runde (hurtiglagret per versjon, så det hentes bare én gang). */
+export function hentBilde(kode: string, nr: number, versjon: number): Promise<string | null> {
+  const nokkel = `${kode}/${nr}/${versjon}`
+  let p = bildeLager.get(nokkel)
+  if (!p) {
+    p = rpc<Svar & { bilde: string | null }>('tavla_brus_bilde', { p_kode: kode, p_nr: nr, p_vert: null })
+      .then((s) => (s.ok ? s.bilde : null))
+      .catch(() => {
+        bildeLager.delete(nokkel)
+        return null
+      })
+    bildeLager.set(nokkel, p)
+  }
+  return p
+}
+
+/** Krymper et bilde fra kameraet til en liten JPEG-data-URL (maks ca. 300 kB) som kan lagres i databasen. */
+export async function krympBilde(fil: File, maks = 720): Promise<string> {
+  const url = URL.createObjectURL(fil)
+  try {
+    const img = await new Promise<HTMLImageElement>((ok, feil) => {
+      const i = new Image()
+      i.onload = () => ok(i)
+      i.onerror = () => feil(new Error('bilde'))
+      i.src = url
+    })
+    let side = maks
+    for (let forsok = 0; forsok < 4; forsok++) {
+      const skala = Math.min(1, side / Math.max(img.naturalWidth, img.naturalHeight))
+      const c = document.createElement('canvas')
+      c.width = Math.max(1, Math.round(img.naturalWidth * skala))
+      c.height = Math.max(1, Math.round(img.naturalHeight * skala))
+      const ctx = c.getContext('2d')!
+      ctx.fillStyle = '#ffffff'
+      ctx.fillRect(0, 0, c.width, c.height)
+      ctx.drawImage(img, 0, 0, c.width, c.height)
+      const data = c.toDataURL('image/jpeg', 0.8 - forsok * 0.1)
+      if (data.length <= 380000) return data
+      side = Math.round(side * 0.75)
+    }
+    throw new Error('for_stort')
+  } finally {
+    URL.revokeObjectURL(url)
+  }
+}
+
 export const settAktiv = (kode: string, vert: string, id: number, aktiv: boolean) =>
   rpc<Svar>('tavla_brus_sett_aktiv', { p_kode: kode, p_vert: vert, p_id: id, p_aktiv: aktiv })
 

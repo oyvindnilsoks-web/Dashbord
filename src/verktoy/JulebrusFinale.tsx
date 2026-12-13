@@ -5,7 +5,7 @@ import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { formatSnitt, karakterFarge, type Tilstand } from '../features/julebrus'
 import { delingstekst, formatMinutter, sluttstatistikk, type BrusSlutt, type DommerSlutt } from '../features/julebrusFinale'
 import * as api from '../lib/julebrus'
-import { AlleKarakterer, chip, dempet, Feil, feilmelding, GULL, h2, knapp, Konfetti, KORT, ROD } from './Julebrus'
+import { AlleKarakterer, BrusMini, chip, dempet, Feil, feilmelding, GULL, h2, knapp, Konfetti, KORT, ROD } from './Julebrus'
 
 const MEDALJE = ['🥇', '🥈', '🥉']
 const PALLFARGE = ['linear-gradient(180deg, #ffe08a, #f5c451 55%, #c98a1c)', 'linear-gradient(180deg, #f1f4f8, #b9c2cf 60%, #7d8796)', 'linear-gradient(180deg, #f4b98a, #cd7f32 60%, #8a4f1b)']
@@ -44,7 +44,7 @@ export default function Finale({ t, plass, oppdater, tilskuer }: { t: Tilstand; 
           {t.start ? `${dato(t.start)} · ${klokke(t.start)}–${klokke(t.avsluttet)}` : ''}
           {s.tall.minutter !== null && s.tall.minutter >= 1 ? ` · ${formatMinutter(s.tall.minutter)}` : ''}
         </p>
-        {s.liste.length > 0 && <Pall liste={s.liste} />}
+        {s.liste.length > 0 && <Pall t={t} liste={s.liste} />}
       </section>
 
       {s.liste.length === 0 ? (
@@ -71,9 +71,9 @@ export default function Finale({ t, plass, oppdater, tilskuer }: { t: Tilstand; 
           </section>
 
           <div style={rutenett}>
-            <Resultatliste liste={s.liste} />
+            <Resultatliste t={t} liste={s.liste} />
             <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 16 }}>
-              <Kvelden s={s} />
+              <Kvelden t={t} s={s} />
               <Fordeling fordeling={s.fordeling} />
             </div>
           </div>
@@ -108,7 +108,7 @@ export default function Finale({ t, plass, oppdater, tilskuer }: { t: Tilstand; 
   )
 }
 
-function Pall({ liste }: { liste: BrusSlutt[] }) {
+function Pall({ t, liste }: { t: Tilstand; liste: BrusSlutt[] }) {
   // Rekkefølge på pallen: 2 – 1 – 3
   const rekke = [liste[1], liste[0], liste[2]]
   const hoyde = [62, 92, 44]
@@ -123,6 +123,7 @@ function Pall({ liste }: { liste: BrusSlutt[] }) {
             <div className="jb-pop" style={{ fontSize: i === 1 ? '2.6rem' : '2rem', animationDelay: `${[600, 1100, 200][i]}ms` }} aria-hidden="true">
               {i === 1 ? <span className="jb-krone">👑</span> : MEDALJE[plass - 1] ?? '🏅'}
             </div>
+            <BrusMini t={t} nr={b.nr} storrelse={i === 1 ? 64 : 48} />
             <div className="jb-inn" style={{ fontWeight: 900, fontSize: i === 1 ? '1.25rem' : '1.02rem', lineHeight: 1.15, overflowWrap: 'anywhere', animationDelay: `${[700, 1200, 300][i]}ms` }}>
               {b.navn}
             </div>
@@ -206,7 +207,7 @@ function MinSmak({ d, vinner }: { d: DommerSlutt; vinner: BrusSlutt }) {
   )
 }
 
-function Resultatliste({ liste }: { liste: BrusSlutt[] }) {
+function Resultatliste({ t, liste }: { t: Tilstand; liste: BrusSlutt[] }) {
   return (
     <section style={KORT}>
       <h2 style={h2}>🏆 Hele resultatlista</h2>
@@ -228,8 +229,9 @@ function Resultatliste({ liste }: { liste: BrusSlutt[] }) {
               {b.plass}
             </span>
             <div style={{ minWidth: 0 }}>
-              <div style={{ fontWeight: 800, overflowWrap: 'anywhere' }}>
-                {b.navn} <span style={{ fontWeight: 500, color: 'rgba(255,255,255,.6)', fontSize: '.85rem' }}>· brus #{b.nr}</span>
+              <div style={{ fontWeight: 800, overflowWrap: 'anywhere', display: 'flex', alignItems: 'center', gap: 8 }}>
+                <BrusMini t={t} nr={b.nr} storrelse={30} />
+                <span>{b.navn}</span> <span style={{ fontWeight: 500, color: 'rgba(255,255,255,.6)', fontSize: '.85rem' }}>· brus #{b.nr}</span>
               </div>
               <div style={{ height: 10, borderRadius: 99, background: 'rgba(255,255,255,.1)', margin: '4px 0', overflow: 'hidden' }}>
                 <div className="jb-vekst" style={{ height: '100%', width: `${b.snitt * 10}%`, background: `linear-gradient(90deg, ${karakterFarge(b.snitt)}, ${karakterFarge(Math.min(10, b.snitt + 2))})`, borderRadius: 99 }} />
@@ -260,7 +262,7 @@ function Resultatliste({ liste }: { liste: BrusSlutt[] }) {
   )
 }
 
-function Kvelden({ s }: { s: ReturnType<typeof sluttstatistikk> }) {
+function Kvelden({ t, s }: { t: Tilstand; s: ReturnType<typeof sluttstatistikk> }) {
   const harTid = s.forlop.some((f) => f.minutter !== null)
   const vinner = s.liste[0]?.nr
   return (
@@ -269,8 +271,9 @@ function Kvelden({ s }: { s: ReturnType<typeof sluttstatistikk> }) {
       <p style={dempet}>I den rekkefølgen brusene ble servert{harTid ? ', med tiden hver brus fikk' : ''}.</p>
       <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 6 }}>
         {s.forlop.map((f) => (
-          <li key={f.nr} style={{ display: 'grid', gridTemplateColumns: '30px minmax(0, 1fr) 44px', gap: 8, alignItems: 'center' }}>
+          <li key={f.nr} style={{ display: 'grid', gridTemplateColumns: '30px 28px minmax(0, 1fr) 44px', gap: 8, alignItems: 'center' }}>
             <span style={{ color: 'rgba(255,255,255,.6)', fontWeight: 800 }}>#{f.nr}</span>
+            <BrusMini t={t} nr={f.nr} storrelse={28} />
             <div style={{ minWidth: 0 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: '.95rem' }}>
                 <b style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>

@@ -206,6 +206,9 @@ begin
                'avslort', r.avslort,
                'tid', r.opprettet,
                'navn', case when r.avslort then r.navn end,
+               'bilde', case when r.avslort then (
+                          select (extract(epoch from b.oppdatert) * 1000)::bigint from public.tavla_brus_sort b
+                           where b.kode = t.kode and lower(b.navn) = lower(r.navn) and b.bilde is not null) end,
                'stemt', coalesce((select jsonb_agg(s.deltaker order by s.deltaker)
                                     from public.tavla_brus_stemme s where s.kode = t.kode and s.nr = r.nr), '[]'::jsonb),
                'stemmer', case when r.avslort then coalesce((
@@ -443,3 +446,120 @@ begin
 end;
 $$;
 grant execute on function public.tavla_brus_ta_over(text, text, text) to anon, authenticated;
+
+-- ---------------- Bruslista og logobilder ----------------
+-- Verten kan skrive inn alle brusene før testen (og ta bilde av logoen). Så velger verten bare hvilken som
+-- serveres. Lista og bildene er hemmelige: bare verten ser dem, og andre får bildet til en brus først når
+-- runden er avslørt (bildet vises som bakgrunn ved avsløringen og som miniatyr i listene).
+-- En runde hører til en sort via navnet (uten hensyn til store og små bokstaver).
+create table if not exists public.tavla_brus_sort (
+  id bigint generated always as identity primary key,
+  kode text not null references public.tavla_brus_test (kode) on delete cascade,
+  navn text not null check (char_length(navn) between 1 and 40),
+  bilde text check (bilde is null or (bilde like 'data:image/%' and char_length(bilde) <= 400000)),
+  oppdatert timestamptz not null default now()
+);
+create unique index if not exists tavla_brus_sort_navn on public.tavla_brus_sort (kode, lower(navn));
+alter table public.tavla_brus_sort enable row level security;
+revoke all on public.tavla_brus_sort from anon, authenticated;
+
+-- Verten: hele bruslista med bilder og hvor mange ganger hver er servert.
+create or replace function public.tavla_brus_sorter(p_kode text, p_vert uuid)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+begin
+  if not exists (select 1 from public.tavla_brus_test where kode = upper(p_kode) and vert = p_vert) then
+    return jsonb_build_object('ok', false, 'feil', 'ikke_vert');
+  end if;
+  return jsonb_build_object('ok', true, 'sorter', coalesce((
+    select jsonb_agg(jsonb_build_object(
+             'id', b.id, 'navn', b.navn, 'bilde', b.bilde,
+             'servert', (select coalesce(jsonb_agg(r.nr order by r.nr), '[]'::jsonb) from public.tavla_brus_runde r
+                          where r.kode = b.kode and lower(r.navn) = lower(b.navn)))
+           order by b.id)
+      from public.tavla_brus_sort b where b.kode = upper(p_kode)), '[]'::jsonb));
+end;
+$$;
+
+-- Verten: legg til eller endre en sort. p_id null = ny. p_bilde: nytt bilde (data-URL), p_fjern_bilde: fjern bildet.
+-- Bytter verten navn, følger runder med det gamle navnet med.
+create or replace function public.tavla_brus_lagre_sort(p_kode text, p_vert uuid, p_id bigint, p_navn text, p_bilde text default null, p_fjern_bilde boolean default false)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  v_navn text := public.tavla_brus_rens(p_navn, 40);
+  gammel public.tavla_brus_sort%rowtype;
+  ny_id bigint;
+begin
+  perform 1 from public.tavla_brus_test where kode = upper(p_kode) and vert = p_vert for update;
+  if not found then
+    return jsonb_build_object('ok', false, 'feil', 'ikke_vert');
+  end if;
+  if v_navn is null then
+    return jsonb_build_object('ok', false, 'feil', 'navn');
+  end if;
+  if p_bilde is not null and (p_bilde not like 'data:image/%' or char_length(p_bilde) > 400000) then
+    return jsonb_build_object('ok', false, 'feil', 'bilde');
+  end if;
+  if exists (select 1 from public.tavla_brus_sort where kode = upper(p_kode) and lower(navn) = lower(v_navn)
+              and id is distinct from p_id) then
+    return jsonb_build_object('ok', false, 'feil', 'brus_finnes');
+  end if;
+  if p_id is null then
+    if (select count(*) from public.tavla_brus_sort where kode = upper(p_kode)) >= 60 then
+      return jsonb_build_object('ok', false, 'feil', 'fullt');
+    end if;
+    insert into public.tavla_brus_sort (kode, navn, bilde) values (upper(p_kode), v_navn, p_bilde) returning id into ny_id;
+  else
+    select * into gammel from public.tavla_brus_sort where id = p_id and kode = upper(p_kode);
+    if not found then
+      return jsonb_build_object('ok', false, 'feil', 'ukjent');
+    end if;
+    update public.tavla_brus_sort
+       set navn = v_navn,
+           bilde = case when p_fjern_bilde then null else coalesce(p_bilde, bilde) end,
+           oppdatert = now()
+     where id = p_id;
+    if lower(gammel.navn) <> lower(v_navn) or gammel.navn <> v_navn then
+      update public.tavla_brus_runde set navn = v_navn where kode = upper(p_kode) and lower(navn) = lower(gammel.navn);
+    end if;
+    ny_id := p_id;
+  end if;
+  perform public.tavla_brus_sjekk(upper(p_kode));
+  return jsonb_build_object('ok', true, 'id', ny_id);
+end;
+$$;
+
+create or replace function public.tavla_brus_slett_sort(p_kode text, p_vert uuid, p_id bigint)
+returns jsonb language plpgsql security definer set search_path = public as $$
+begin
+  if not exists (select 1 from public.tavla_brus_test where kode = upper(p_kode) and vert = p_vert) then
+    return jsonb_build_object('ok', false, 'feil', 'ikke_vert');
+  end if;
+  delete from public.tavla_brus_sort where id = p_id and kode = upper(p_kode);
+  perform public.tavla_brus_sjekk(upper(p_kode));
+  return jsonb_build_object('ok', true);
+end;
+$$;
+
+-- Bildet til en runde: for alle når runden er avslørt, ellers bare for verten.
+create or replace function public.tavla_brus_bilde(p_kode text, p_nr integer, p_vert uuid default null)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare
+  r public.tavla_brus_runde%rowtype;
+  v_bilde text;
+begin
+  select * into r from public.tavla_brus_runde where kode = upper(p_kode) and nr = p_nr;
+  if not found then
+    return jsonb_build_object('ok', false, 'feil', 'ukjent');
+  end if;
+  if not r.avslort and not exists (select 1 from public.tavla_brus_test where kode = r.kode and vert = p_vert) then
+    return jsonb_build_object('ok', false, 'feil', 'skjult');
+  end if;
+  select bilde into v_bilde from public.tavla_brus_sort where kode = r.kode and lower(navn) = lower(r.navn);
+  return jsonb_build_object('ok', true, 'bilde', v_bilde);
+end;
+$$;
+
+grant execute on function public.tavla_brus_sorter(text, uuid) to anon, authenticated;
+grant execute on function public.tavla_brus_lagre_sort(text, uuid, bigint, text, text, boolean) to anon, authenticated;
+grant execute on function public.tavla_brus_slett_sort(text, uuid, bigint) to anon, authenticated;
+grant execute on function public.tavla_brus_bilde(text, integer, uuid) to anon, authenticated;

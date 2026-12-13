@@ -20,6 +20,7 @@ export interface Runde {
   stemt: number[] // hvem som har stemt (alltid synlig)
   stemmer: Stemme[] | null // karakterene (først når runden er avslørt)
   tid?: string // når brusen ble servert (ISO-tid)
+  bilde?: number | null // versjon av logobildet (bare for avslørte runder med bilde)
 }
 
 export interface Tilstand {

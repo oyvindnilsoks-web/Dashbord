@@ -20,7 +20,7 @@ import {
 } from '../features/julebrus'
 import { formatMinutter, sluttstatistikk, type Sluttstatistikk } from '../features/julebrusFinale'
 import { mineTester } from '../lib/julebrus'
-import { Avsloring, Glass, GULL, joinUrl, Konfetti, KORT, Logo, ROD, Snofall, Stil, useFlip, useJulebrus } from './Julebrus'
+import { Avsloring, BrusMini, Glass, GULL, joinUrl, Konfetti, KORT, Logo, ROD, Snofall, Stil, useFlip, useJulebrus } from './Julebrus'
 
 const GRONN = '#2fb36b'
 
@@ -354,7 +354,10 @@ function Sidepanel({ t }: { t: Tilstand }) {
                   {i === 0 ? <span className="jb-krone">👑</span> : i + 1}
                 </span>
                 <div style={{ minWidth: 0 }}>
-                  <div style={{ fontWeight: 800, fontSize: '1.3rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{b.navn}</div>
+                  <div style={{ fontWeight: 800, fontSize: '1.3rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', display: 'flex', alignItems: 'center', gap: '.6rem' }}>
+                    <BrusMini t={t} nr={b.nr} storrelse="1.9rem" />
+                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{b.navn}</span>
+                  </div>
                   <div style={{ height: '.6rem', borderRadius: 99, background: 'rgba(255,255,255,.1)', marginTop: '.3rem', overflow: 'hidden' }}>
                     <div className="jb-vekst" style={{ height: '100%', width: `${b.snitt * 10}%`, borderRadius: 99, background: `linear-gradient(90deg, ${karakterFarge(b.snitt)}, ${karakterFarge(Math.min(10, b.snitt + 2))})`, transition: 'width .8s' }} />
                   </div>
@@ -414,7 +417,7 @@ function TvFinale({ t }: { t: Tilstand }) {
   const lysbilder = useMemo(() => {
     const ut: { navn: string; vis: () => JSX.Element }[] = []
     if (!s.liste.length) return ut
-    ut.push({ navn: 'Resultatliste', vis: () => <TvResultat s={s} /> })
+    ut.push({ navn: 'Resultatliste', vis: () => <TvResultat t={t} s={s} /> })
     for (let i = 0; i < s.utmerkelser.length; i += 4) {
       const del = s.utmerkelser.slice(i, i + 4)
       ut.push({ navn: 'Utmerkelser', vis: () => <TvUtmerkelser liste={del} /> })
@@ -424,7 +427,7 @@ function TvFinale({ t }: { t: Tilstand }) {
       const del = s.dommere.slice(i, i + 4)
       ut.push({ navn: 'Dommerne', vis: () => <TvDommere s={s} del={del} fra={i} /> })
     }
-    ut.push({ navn: 'Kvelden', vis: () => <TvKvelden s={s} /> })
+    ut.push({ navn: 'Kvelden', vis: () => <TvKvelden t={t} s={s} /> })
     if (s.likest.length) ut.push({ navn: 'Smakstvillinger', vis: () => <TvPar s={s} /> })
     return ut
   }, [s])
@@ -473,7 +476,7 @@ function TvFinale({ t }: { t: Tilstand }) {
                 {s.liste[0].navn}
               </div>
             </div>
-            <TvPall liste={s.liste} />
+            <TvPall t={t} liste={s.liste} />
           </section>
           <section style={{ ...KORT, padding: '2.2vh 1.8vw', minHeight: 0, overflow: 'hidden', display: 'grid', gridTemplateRows: 'auto minmax(0, 1fr)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.4vh' }}>
@@ -497,7 +500,7 @@ function TvFinale({ t }: { t: Tilstand }) {
   )
 }
 
-function TvPall({ liste }: { liste: Sluttstatistikk['liste'] }) {
+function TvPall({ t, liste }: { t: Tilstand; liste: Sluttstatistikk['liste'] }) {
   const rekke = [liste[1], liste[0], liste[2]]
   const hoyde = [62, 88, 44]
   return (
@@ -510,6 +513,7 @@ function TvPall({ liste }: { liste: Sluttstatistikk['liste'] }) {
             <div className="jb-pop" style={{ fontSize: i === 1 ? '4rem' : '3rem', animationDelay: `${[600, 1100, 200][i]}ms` }} aria-hidden="true">
               {i === 1 ? <span className="jb-krone">👑</span> : (['🥇', '🥈', '🥉'][b.plass - 1] ?? '🏅')}
             </div>
+            <BrusMini t={t} nr={b.nr} storrelse={i === 1 ? '6rem' : '4.5rem'} />
             <div className="jb-inn" style={{ fontWeight: 900, fontSize: i === 1 ? '1.8rem' : '1.4rem', lineHeight: 1.1, overflowWrap: 'anywhere', animationDelay: `${[700, 1200, 300][i]}ms` }}>
               {b.navn}
             </div>
@@ -539,7 +543,7 @@ function TvPall({ liste }: { liste: Sluttstatistikk['liste'] }) {
   )
 }
 
-function TvResultat({ s }: { s: Sluttstatistikk }) {
+function TvResultat({ t, s }: { t: Tilstand; s: Sluttstatistikk }) {
   const maks = 9
   const tett = s.liste.length > 6
   return (
@@ -548,7 +552,10 @@ function TvResultat({ s }: { s: Sluttstatistikk }) {
         <li key={b.nr} className="jb-inn" style={{ animationDelay: `${i * 70}ms`, display: 'grid', gridTemplateColumns: '2.6rem minmax(0, 1fr) auto', gap: '.9rem', alignItems: 'center' }}>
           <span style={{ width: '2.4rem', height: '2.4rem', borderRadius: 99, display: 'grid', placeItems: 'center', fontWeight: 900, fontSize: '1.15rem', background: b.plass <= 3 ? PALL[b.plass - 1] : 'rgba(255,255,255,.12)', color: b.plass <= 3 ? '#2a1a00' : '#fff' }}>{b.plass}</span>
           <div style={{ minWidth: 0 }}>
-            <div style={{ fontWeight: 800, fontSize: tett ? '1.25rem' : '1.45rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{b.navn}</div>
+            <div style={{ fontWeight: 800, fontSize: tett ? '1.25rem' : '1.45rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', display: 'flex', alignItems: 'center', gap: '.6rem' }}>
+              <BrusMini t={t} nr={b.nr} storrelse={tett ? '1.7rem' : '2.1rem'} />
+              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{b.navn}</span>
+            </div>
             <div style={{ height: '.55rem', borderRadius: 99, background: 'rgba(255,255,255,.1)', margin: '.25rem 0', overflow: 'hidden' }}>
               <div className="jb-vekst" style={{ height: '100%', width: `${b.snitt * 10}%`, borderRadius: 99, background: karakterFarge(b.snitt) }} />
             </div>
@@ -643,7 +650,7 @@ function TvDommere({ s, del, fra }: { s: Sluttstatistikk; del: Sluttstatistikk['
   )
 }
 
-function TvKvelden({ s }: { s: Sluttstatistikk }) {
+function TvKvelden({ t, s }: { t: Tilstand; s: Sluttstatistikk }) {
   const vis = s.forlop.slice(0, 10)
   const vinner = s.liste[0]?.nr
   return (
@@ -652,7 +659,8 @@ function TvKvelden({ s }: { s: Sluttstatistikk }) {
         <li key={f.nr} className="jb-inn" style={{ animationDelay: `${i * 70}ms`, display: 'grid', gridTemplateColumns: '3rem minmax(0, 1fr) 7rem 4rem', gap: '1rem', alignItems: 'center', fontSize: '1.3rem' }}>
           <span style={{ color: 'rgba(255,255,255,.6)', fontWeight: 800 }}>#{f.nr}</span>
           <div style={{ minWidth: 0 }}>
-            <div style={{ fontWeight: 800, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            <div style={{ fontWeight: 800, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', display: 'flex', alignItems: 'center', gap: '.5rem' }}>
+              <BrusMini t={t} nr={f.nr} storrelse="1.6rem" />
               {f.nr === vinner ? '👑 ' : ''}
               {f.navn}
             </div>
@@ -705,6 +713,9 @@ function TvStil() {
       @keyframes jb-tv-bytt { from { opacity: 0; transform: translateX(2rem); } }
       .jb-tv-avslor > section { font-size: 1.45rem; gap: 2.2vh !important; }
       .jb-tv-avslor h2 { font-size: 5.2rem !important; }
+      .jb-tv-avslor > section.jb-med-bilde { gap: 1.2vh !important; font-size: 1.3rem; }
+      .jb-tv-avslor .jb-med-bilde h2 { font-size: 4rem !important; }
+      .jb-tv-avslor .jb-med-bilde > img { width: min(8rem, 15vh) !important; height: min(8rem, 15vh) !important; }
       .jb-tv-avslor > section { box-shadow: none !important; border: 0 !important; background: none !important; backdrop-filter: none !important; }
       @media (prefers-reduced-motion: reduce) { .jb-ticker { animation: none !important; } }
       /* Åpnet på en telefon: la tavla scrolle i stedet for å klippe. */
