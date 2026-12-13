@@ -1438,54 +1438,6 @@ function Avslutt({ t, plass, oppdater }: { t: Tilstand; plass: api.MinPlass; opp
   )
 }
 
-/** Verten avslutter testen. To trykk, så ingen gjør det ved et uhell. */
-function Avslutt({ t, plass, oppdater }: { t: Tilstand; plass: api.MinPlass; oppdater: () => void }) {
-  const [sikker, setSikker] = useState(false)
-  const [jobber, setJobber] = useState(false)
-  const [feil, setFeil] = useState('')
-  const aktiv = aktivRunde(t)
-  const antall = t.runder.filter((r) => r.avslort).length + (aktiv ? 1 : 0)
-  async function avslutt() {
-    setJobber(true)
-    setFeil('')
-    try {
-      const s = await api.avslutt(t.kode, plass.vert!, true)
-      if (!s.ok) return setFeil(feilmelding(s.feil))
-      oppdater()
-    } catch {
-      setFeil(feilmelding(null))
-    } finally {
-      setJobber(false)
-    }
-  }
-  return (
-    <section style={{ ...KORT, padding: 14, display: 'grid', gap: 10 }}>
-      {!sikker ? (
-        <button onClick={() => setSikker(true)} style={{ ...knapp('rgba(255,255,255,.1)', '#fff'), border: '1px solid rgba(255,255,255,.25)' }}>
-          🏁 Avslutt testen og vis resultatene
-        </button>
-      ) : (
-        <>
-          <h2 style={{ ...h2, margin: 0 }}>🏁 Avslutte testen?</h2>
-          <p style={{ ...dempet, margin: 0 }}>
-            Alle får opp sluttresultatet med all statistikk etter {antall} brus.
-            {aktiv ? ` Brus #${aktiv.nr} avsløres nå, med karakterene som er gitt.` : ''} Du kan åpne testen igjen etterpå.
-          </p>
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-            <button onClick={avslutt} disabled={jobber} style={knapp(ROD, '#fff')}>
-              {jobber ? 'Avslutter …' : 'Ja, avslutt 🏆'}
-            </button>
-            <button onClick={() => setSikker(false)} style={knapp('transparent', '#fff')}>
-              Avbryt
-            </button>
-          </div>
-        </>
-      )}
-      {feil && <Feil>{feil}</Feil>}
-    </section>
-  )
-}
-
 // ---------------- Inviter-fanen ----------------
 
 function Inviter({ t, plass, oppdater }: { t: Tilstand; plass: api.MinPlass; oppdater: () => void }) {
