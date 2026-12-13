@@ -18,8 +18,9 @@ import {
   type Runde,
   type Tilstand,
 } from '../features/julebrus'
+import { formatMinutter, sluttstatistikk, type Sluttstatistikk } from '../features/julebrusFinale'
 import { mineTester } from '../lib/julebrus'
-import { Avsloring, Glass, GULL, joinUrl, KORT, Logo, ROD, Snofall, Stil, useFlip, useJulebrus } from './Julebrus'
+import { Avsloring, Glass, GULL, joinUrl, Konfetti, KORT, Logo, ROD, Snofall, Stil, useFlip, useJulebrus } from './Julebrus'
 
 const GRONN = '#2fb36b'
 
@@ -162,6 +163,7 @@ function Tavle({ kode }: { kode: string }) {
     )
   }
   if (!t) return <p style={{ padding: '10vh', textAlign: 'center', fontSize: '2rem' }}>Kobler til julebrustesten {kode} … 🥤</p>
+  if (t.avsluttet) return <TvFinale key={t.avsluttet} t={t} />
 
   return (
     <div style={{ height: '100%', display: 'grid', gridTemplateRows: 'auto minmax(0, 1fr) auto', gap: '1.2vh', padding: '2vh 2.2vw 1.6vh', boxSizing: 'border-box' }}>
@@ -402,6 +404,294 @@ function Ticker({ t }: { t: Tilstand }) {
   )
 }
 
+// ---------------- Finalen på TV ----------------
+
+const PALL = ['linear-gradient(180deg, #ffe08a, #f5c451 55%, #c98a1c)', 'linear-gradient(180deg, #f1f4f8, #b9c2cf 60%, #7d8796)', 'linear-gradient(180deg, #f4b98a, #cd7f32 60%, #8a4f1b)']
+
+/** Når verten har avsluttet: pall til venstre, og lysbilder med all statistikk til høyre (bytter av seg selv). */
+function TvFinale({ t }: { t: Tilstand }) {
+  const s = useMemo(() => sluttstatistikk(t), [t])
+  const lysbilder = useMemo(() => {
+    const ut: { navn: string; vis: () => JSX.Element }[] = []
+    if (!s.liste.length) return ut
+    ut.push({ navn: 'Resultatliste', vis: () => <TvResultat s={s} /> })
+    for (let i = 0; i < s.utmerkelser.length; i += 4) {
+      const del = s.utmerkelser.slice(i, i + 4)
+      ut.push({ navn: 'Utmerkelser', vis: () => <TvUtmerkelser liste={del} /> })
+    }
+    ut.push({ navn: 'Nøkkeltall', vis: () => <TvTall s={s} /> })
+    for (let i = 0; i < s.dommere.length; i += 4) {
+      const del = s.dommere.slice(i, i + 4)
+      ut.push({ navn: 'Dommerne', vis: () => <TvDommere s={s} del={del} fra={i} /> })
+    }
+    ut.push({ navn: 'Kvelden', vis: () => <TvKvelden s={s} /> })
+    if (s.likest.length) ut.push({ navn: 'Smakstvillinger', vis: () => <TvPar s={s} /> })
+    return ut
+  }, [s])
+  const [indeks, setIndeks] = useState(0)
+  useEffect(() => {
+    if (lysbilder.length < 2) return
+    const id = setInterval(() => setIndeks((i) => (i + 1) % lysbilder.length), 11000)
+    return () => clearInterval(id)
+  }, [lysbilder.length])
+  // Fjernkontroll: piltastene blar mellom lysbildene.
+  useEffect(() => {
+    const tast = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowRight') setIndeks((i) => (i + 1) % Math.max(1, lysbilder.length))
+      if (e.key === 'ArrowLeft') setIndeks((i) => (i - 1 + lysbilder.length) % Math.max(1, lysbilder.length))
+    }
+    window.addEventListener('keydown', tast)
+    return () => window.removeEventListener('keydown', tast)
+  }, [lysbilder.length])
+  const vist = lysbilder[indeks % Math.max(1, lysbilder.length)]
+  const varighet = s.tall.minutter !== null && s.tall.minutter >= 1 ? formatMinutter(s.tall.minutter) : null
+
+  return (
+    <div style={{ height: '100%', display: 'grid', gridTemplateRows: 'auto minmax(0, 1fr) auto', gap: '1.4vh', padding: '2vh 2.2vw 1.6vh', boxSizing: 'border-box' }}>
+      <Konfetti />
+      <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '2vw' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '1.6vw', minWidth: 0 }}>
+          <div className="jb-logo">
+            <Logo liten bredde="min(22vw, 28rem)" />
+          </div>
+          <span style={{ ...merke, background: 'rgba(245,196,81,.2)', borderColor: GULL }}>🏁 Testen er avsluttet</span>
+          <span style={merke}>🥤 {s.tall.brus} brus</span>
+          <span style={merke}>🧑‍⚖️ {s.tall.dommere} dommere</span>
+          {varighet && <span style={merke}>⏱️ {varighet}</span>}
+        </div>
+        <div style={{ fontSize: '2.2rem', fontWeight: 900, letterSpacing: '.22em', color: GULL }}>{t.kode}</div>
+      </header>
+      {s.liste.length === 0 ? (
+        <section style={{ ...KORT, display: 'grid', placeItems: 'center', fontSize: '2rem' }}>Ingen brus fikk karakter før testen ble avsluttet.</section>
+      ) : (
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1.25fr)', gap: '2vw', minHeight: 0 }}>
+          <section className="jb-avslor" style={{ ...KORT, padding: '2vh 1.6vw', display: 'grid', gridTemplateRows: 'auto minmax(0, 1fr)', minHeight: 0, border: `1px solid ${GULL}` }}>
+            <div className="jb-straaler" aria-hidden="true" />
+            <div style={{ textAlign: 'center' }}>
+              <div style={{ color: GULL, fontWeight: 800, letterSpacing: '.25em', fontSize: '1.1rem' }}>ÅRETS JULEBRUS</div>
+              <div className="jb-glans jb-flipp" style={{ font: '900 4.2rem/1.05 var(--font-display, inherit)', overflowWrap: 'anywhere' }}>
+                {s.liste[0].navn}
+              </div>
+            </div>
+            <TvPall liste={s.liste} />
+          </section>
+          <section style={{ ...KORT, padding: '2.2vh 1.8vw', minHeight: 0, overflow: 'hidden', display: 'grid', gridTemplateRows: 'auto minmax(0, 1fr)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.4vh' }}>
+              <h2 style={{ margin: 0, fontSize: '1.9rem', fontWeight: 900 }}>{vist?.navn}</h2>
+              <div style={{ display: 'flex', gap: '.5rem' }} aria-hidden="true">
+                {lysbilder.map((_, i) => (
+                  <span key={i} style={{ width: '.8rem', height: '.8rem', borderRadius: 99, background: i === indeks % lysbilder.length ? GULL : 'rgba(255,255,255,.25)', transition: 'background .3s' }} />
+                ))}
+              </div>
+            </div>
+            <div key={indeks} className="jb-tv-bytt" style={{ minHeight: 0, overflow: 'hidden' }}>
+              {vist?.vis()}
+            </div>
+          </section>
+        </div>
+      )}
+      <div style={{ textAlign: 'center', color: 'rgba(255,255,255,.65)', fontSize: '1.05rem' }}>
+        Hele statistikken ligger på mobilen til alle som var med · Verten kan åpne testen igjen for en del 2
+      </div>
+    </div>
+  )
+}
+
+function TvPall({ liste }: { liste: Sluttstatistikk['liste'] }) {
+  const rekke = [liste[1], liste[0], liste[2]]
+  const hoyde = [62, 88, 44]
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', alignItems: 'end', gap: '1vw', minHeight: 0, paddingTop: '1vh' }}>
+      {rekke.map((b, i) =>
+        !b ? (
+          <div key={i} />
+        ) : (
+          <div key={b.nr} style={{ display: 'grid', gap: '.8vh', justifyItems: 'center', minWidth: 0, textAlign: 'center' }}>
+            <div className="jb-pop" style={{ fontSize: i === 1 ? '4rem' : '3rem', animationDelay: `${[600, 1100, 200][i]}ms` }} aria-hidden="true">
+              {i === 1 ? <span className="jb-krone">👑</span> : (['🥇', '🥈', '🥉'][b.plass - 1] ?? '🏅')}
+            </div>
+            <div className="jb-inn" style={{ fontWeight: 900, fontSize: i === 1 ? '1.8rem' : '1.4rem', lineHeight: 1.1, overflowWrap: 'anywhere', animationDelay: `${[700, 1200, 300][i]}ms` }}>
+              {b.navn}
+            </div>
+            <div
+              className="jb-stige"
+              style={{
+                width: '100%',
+                height: `${hoyde[i] * 0.42}vh`,
+                background: PALL[Math.min(b.plass, 3) - 1],
+                borderRadius: '1rem 1rem .3rem .3rem',
+                display: 'grid',
+                alignContent: 'start',
+                justifyItems: 'center',
+                paddingTop: '1.2vh',
+                color: '#2a1a00',
+                boxShadow: 'inset 0 -1rem 2rem rgba(0,0,0,.18)',
+                animationDelay: `${[400, 900, 0][i]}ms`,
+              }}
+            >
+              <span style={{ font: '900 3rem/1 var(--font-display, inherit)' }}>{formatSnitt(b.snitt)}</span>
+              <span style={{ fontWeight: 800, fontSize: '1.1rem', opacity: 0.75 }}>{b.plass}. plass</span>
+            </div>
+          </div>
+        ),
+      )}
+    </div>
+  )
+}
+
+function TvResultat({ s }: { s: Sluttstatistikk }) {
+  const maks = 9
+  const tett = s.liste.length > 6
+  return (
+    <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: tett ? '.8vh' : '1.4vh' }}>
+      {s.liste.slice(0, maks).map((b, i) => (
+        <li key={b.nr} className="jb-inn" style={{ animationDelay: `${i * 70}ms`, display: 'grid', gridTemplateColumns: '2.6rem minmax(0, 1fr) auto', gap: '.9rem', alignItems: 'center' }}>
+          <span style={{ width: '2.4rem', height: '2.4rem', borderRadius: 99, display: 'grid', placeItems: 'center', fontWeight: 900, fontSize: '1.15rem', background: b.plass <= 3 ? PALL[b.plass - 1] : 'rgba(255,255,255,.12)', color: b.plass <= 3 ? '#2a1a00' : '#fff' }}>{b.plass}</span>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontWeight: 800, fontSize: tett ? '1.25rem' : '1.45rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{b.navn}</div>
+            <div style={{ height: '.55rem', borderRadius: 99, background: 'rgba(255,255,255,.1)', margin: '.25rem 0', overflow: 'hidden' }}>
+              <div className="jb-vekst" style={{ height: '100%', width: `${b.snitt * 10}%`, borderRadius: 99, background: karakterFarge(b.snitt) }} />
+            </div>
+            <div style={{ fontSize: '.95rem', color: 'rgba(255,255,255,.72)' }}>
+              median {formatSnitt(b.median)} · {b.lavest}–{b.hoyest} · ± {formatSnitt(b.spredning)}
+              {b.tiere ? ` · 💯 ${b.tiere}` : ''}
+            </div>
+          </div>
+          <span style={{ fontSize: '2.1rem', fontWeight: 900, color: karakterFarge(b.snitt) }}>{formatSnitt(b.snitt)}</span>
+        </li>
+      ))}
+      {s.liste.length > maks && <li style={{ color: 'rgba(255,255,255,.6)', fontSize: '1.1rem' }}>+ {s.liste.length - maks} til – se mobilen</li>}
+    </ol>
+  )
+}
+
+function TvUtmerkelser({ liste }: { liste: Sluttstatistikk['utmerkelser'] }) {
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gridAutoRows: 'minmax(0, 1fr)', gap: '1.2vh 1vw', height: '100%' }}>
+      {liste.map((u, i) => (
+        <div key={u.tittel} className="jb-pop" style={{ animationDelay: `${i * 120}ms`, background: 'rgba(255,255,255,.06)', border: '1px solid rgba(255,255,255,.12)', borderRadius: '1rem', padding: '1.2vh 1vw', display: 'grid', gridTemplateColumns: 'auto minmax(0, 1fr)', gap: '1rem', alignItems: 'center', minHeight: 0, overflow: 'hidden' }}>
+          <span style={{ fontSize: '2.8rem' }} aria-hidden="true">
+            {u.ikon}
+          </span>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ color: GULL, fontWeight: 900, fontSize: '1.3rem' }}>{u.tittel}</div>
+            <div style={{ fontSize: '1.15rem', color: 'rgba(255,255,255,.9)' }}>{u.tekst}</div>
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function TvTall({ s }: { s: Sluttstatistikk }) {
+  const t = s.tall
+  const maks = Math.max(1, ...s.fordeling)
+  const ruter = [
+    ['🗳️', String(t.karakterer), 'karakterer'],
+    ['📊', formatSnitt(t.snitt), 'snitt'],
+    ['〰️', formatSnitt(t.median), 'median'],
+    ['💯', String(t.tiere), 'tiere'],
+    ['🤢', String(t.enere), 'enere'],
+    ['🐌', t.minutterPerBrus !== null && t.minutterPerBrus >= 1 ? formatMinutter(t.minutterPerBrus) : '–', 'per brus'],
+  ]
+  return (
+    <div style={{ display: 'grid', gridTemplateRows: 'auto minmax(0, 1fr)', gap: '2vh', height: '100%' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, minmax(0, 1fr))', gap: '.8vw' }}>
+        {ruter.map(([ikon, verdi, navn]) => (
+          <div key={navn} style={{ textAlign: 'center', background: 'rgba(255,255,255,.06)', borderRadius: '1rem', padding: '1vh .4vw' }}>
+            <div style={{ fontSize: '1.6rem' }}>{ikon}</div>
+            <div style={{ fontSize: '1.9rem', fontWeight: 900, color: GULL }}>{verdi}</div>
+            <div style={{ color: 'rgba(255,255,255,.7)' }}>{navn}</div>
+          </div>
+        ))}
+      </div>
+      <div style={{ display: 'flex', alignItems: 'flex-end', gap: '.6vw', minHeight: 0 }}>
+        {s.fordeling.map((n, i) => (
+          <div key={i} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '.4vh', height: '100%', justifyContent: 'flex-end' }}>
+            <span style={{ fontSize: '1.1rem', color: 'rgba(255,255,255,.8)' }}>{n || ''}</span>
+            <div className="jb-stige" style={{ animationDelay: `${i * 60}ms`, width: '100%', height: `${(n / maks) * 85}%`, minHeight: n ? 6 : 0, background: karakterFarge(i + 1), borderRadius: '.6rem .6rem .2rem .2rem' }} />
+            <span style={{ fontWeight: 900, fontSize: '1.3rem' }}>{i + 1}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function TvDommere({ s, del, fra }: { s: Sluttstatistikk; del: Sluttstatistikk['dommere']; fra: number }) {
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gridAutoRows: 'minmax(0, 1fr)', gap: '1.2vh 1vw', height: '100%' }}>
+      {del.map((d, i) => (
+        <div key={d.id} className="jb-inn" style={{ animationDelay: `${i * 90}ms`, background: 'rgba(255,255,255,.06)', border: '1px solid rgba(255,255,255,.12)', borderRadius: '1rem', padding: '1.2vh 1vw', minHeight: 0, overflow: 'hidden', display: 'grid', alignContent: 'center', gap: '.4vh' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '1rem' }}>
+            <b style={{ fontSize: '1.45rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              {fra + i === 0 ? '🎅 ' : fra + i === s.dommere.length - 1 && s.dommere.length > 1 ? '🧐 ' : ''}
+              {d.navn}
+            </b>
+            <span style={{ fontSize: '1.9rem', fontWeight: 900, color: karakterFarge(d.snitt) }}>{formatSnitt(d.snitt)}</span>
+          </div>
+          <div style={{ fontSize: '1.05rem', color: 'rgba(255,255,255,.8)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            ❤️ {d.favoritt ?? '–'}
+            {d.verst ? ` · 👎 ${d.verst}` : ''}
+          </div>
+          <div style={{ fontSize: '1rem', color: 'rgba(255,255,255,.65)' }}>
+            {d.lavest}–{d.hoyest} · {d.tiere} tiere · ± {formatSnitt(d.avvik)} fra snittet{d.traffVinneren ? ' · 🔮' : ''}
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function TvKvelden({ s }: { s: Sluttstatistikk }) {
+  const vis = s.forlop.slice(0, 10)
+  const vinner = s.liste[0]?.nr
+  return (
+    <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: vis.length > 7 ? '.6vh' : '1.2vh' }}>
+      {vis.map((f, i) => (
+        <li key={f.nr} className="jb-inn" style={{ animationDelay: `${i * 70}ms`, display: 'grid', gridTemplateColumns: '3rem minmax(0, 1fr) 7rem 4rem', gap: '1rem', alignItems: 'center', fontSize: '1.3rem' }}>
+          <span style={{ color: 'rgba(255,255,255,.6)', fontWeight: 800 }}>#{f.nr}</span>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontWeight: 800, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              {f.nr === vinner ? '👑 ' : ''}
+              {f.navn}
+            </div>
+            <div style={{ height: '.45rem', borderRadius: 99, background: 'rgba(255,255,255,.1)', overflow: 'hidden' }}>
+              <div className="jb-vekst" style={{ height: '100%', width: `${f.snitt * 10}%`, background: karakterFarge(f.snitt), borderRadius: 99 }} />
+            </div>
+          </div>
+          <span style={{ color: 'rgba(255,255,255,.7)', fontSize: '1.05rem' }}>{f.minutter !== null ? `⏱ ${formatMinutter(f.minutter)}` : ''}</span>
+          <span style={{ fontWeight: 900, color: karakterFarge(f.snitt), textAlign: 'right' }}>{formatSnitt(f.snitt)}</span>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+function TvPar({ s }: { s: Sluttstatistikk }) {
+  const kol = (tittel: string, par: Sluttstatistikk['likest']) => (
+    <div style={{ display: 'grid', gap: '1.4vh', alignContent: 'start' }}>
+      <div style={{ color: GULL, fontWeight: 900, fontSize: '1.5rem' }}>{tittel}</div>
+      {par.map((p, i) => (
+        <div key={p.a + p.b} className="jb-pop" style={{ animationDelay: `${i * 150}ms`, background: 'rgba(255,255,255,.06)', borderRadius: '1rem', padding: '1.2vh 1vw', fontSize: '1.35rem' }}>
+          <b>
+            {p.a} & {p.b}
+          </b>
+          <div style={{ fontSize: '1.05rem', color: 'rgba(255,255,255,.7)' }}>
+            ± {formatSnitt(p.avstand)} per brus · {p.felles} felles
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5vw' }}>
+      {kol('👯 Mest like smak', s.likest)}
+      {kol('🙈 Aldri enige', s.ulikest)}
+    </div>
+  )
+}
+
 function TvStil() {
   return (
     <style>{`
@@ -417,6 +707,12 @@ function TvStil() {
       .jb-tv-avslor h2 { font-size: 5.2rem !important; }
       .jb-tv-avslor > section { box-shadow: none !important; border: 0 !important; background: none !important; backdrop-filter: none !important; }
       @media (prefers-reduced-motion: reduce) { .jb-ticker { animation: none !important; } }
+      /* Åpnet på en telefon: la tavla scrolle i stedet for å klippe. */
+      @media (max-width: 760px) {
+        .jb-tv { height: auto !important; min-height: 100dvh; overflow: visible !important; }
+        .jb-tv > div > div { height: auto !important; }
+        .jb-tv [style*="grid-template-columns: minmax(0, 1"] { grid-template-columns: minmax(0, 1fr) !important; }
+      }
     `}</style>
   )
 }

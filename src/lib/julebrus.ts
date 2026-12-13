@@ -1,5 +1,5 @@
 // Nettverk og lokal lagring for Julebrustest. Serverlogikken ligger i supabase/julebrustest.sql.
-// Fornavnene lagres i Supabase (EU) etter Øyvinds ønske, og testen slettes etter 14 dager uten bruk.
+// Fornavnene lagres i Supabase (EU) etter Øyvinds ønske, og testen slettes etter 90 dager uten bruk.
 import type { Tilstand } from '../features/julebrus'
 
 const SUPABASE_URL = 'https://ifsjiuyfblsfozmvdett.supabase.co'
@@ -24,8 +24,13 @@ async function rpc<T extends Svar>(navn: string, args: Record<string, unknown>):
 export const opprettTest = (navn: string, passord: string) =>
   rpc<Svar & { kode: string; vert: string; id: number; token: string }>('tavla_brus_opprett', { p_navn: navn, p_passord: passord })
 
-export const bliMed = (kode: string, navn: string) =>
-  rpc<Svar & { id: number; token: string }>('tavla_brus_bli_med', { p_kode: kode, p_navn: navn })
+/** fortsett: navnet finnes fra før (del 2 på en ny telefon), fortsett som den deltakeren. */
+export const bliMed = (kode: string, navn: string, fortsett = false) =>
+  rpc<Svar & { id: number; token: string; navn?: string }>('tavla_brus_bli_med', { p_kode: kode, p_navn: navn, p_fortsett: fortsett })
+
+/** Åpne en tidligere test som vert (del 2), også fra en annen telefon. Krever startpassordet. */
+export const taOver = (kode: string, navn: string, passord: string) =>
+  rpc<Svar & { kode: string; vert: string; id: number; token: string; navn: string }>('tavla_brus_ta_over', { p_kode: kode, p_navn: navn, p_passord: passord })
 
 export type HentSvar = (Svar & { uendret: true; versjon: number }) | (Svar & Tilstand & { uendret?: undefined })
 
@@ -50,6 +55,10 @@ export const vertStem = (kode: string, vert: string, id: number, nr: number, kar
   rpc<Svar>('tavla_brus_vert_stem', { p_kode: kode, p_vert: vert, p_id: id, p_nr: nr, p_karakter: karakter })
 
 export const avslor = (kode: string, vert: string) => rpc<Svar>('tavla_brus_avslor', { p_kode: kode, p_vert: vert })
+
+/** Verten avslutter testen (alle ser sluttresultatet) eller åpner den igjen. */
+export const avslutt = (kode: string, vert: string, avslutt: boolean) =>
+  rpc<Svar>('tavla_brus_avslutt', { p_kode: kode, p_vert: vert, p_avslutt: avslutt })
 
 export const settAktiv = (kode: string, vert: string, id: number, aktiv: boolean) =>
   rpc<Svar>('tavla_brus_sett_aktiv', { p_kode: kode, p_vert: vert, p_id: id, p_aktiv: aktiv })
@@ -81,10 +90,10 @@ export function minPlass(kode: string): MinPlass | null {
 export function lagrePlass(kode: string, plass: MinPlass) {
   const alle = lesAlle()
   alle[kode] = { ...plass, tid: Date.now() }
-  // Behold bare de fem siste testene.
+  // Behold de ti siste testene.
   const nyeste = Object.entries(alle)
     .sort((a, b) => b[1].tid - a[1].tid)
-    .slice(0, 5)
+    .slice(0, 10)
   try {
     localStorage.setItem(NOKKEL, JSON.stringify(Object.fromEntries(nyeste)))
   } catch {

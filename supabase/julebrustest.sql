@@ -9,7 +9,7 @@
 -- Sikkerhet: tabellene har RLS uten policyer, så ingen kan lese eller skrive dem direkte.
 -- Alt går via SECURITY DEFINER-funksjonene under. Nøklene returneres aldri fra tavla_brus_hent.
 -- Brusnavn og enkeltkarakterer i en runde vises først når runden er avslørt.
--- Tester som ikke er brukt på 14 dager slettes når noen oppretter en ny.
+-- Tester som ikke er brukt på 90 dager slettes når noen oppretter en ny (så en test kan få en «del 2» senere).
 
 create table if not exists public.tavla_brus_test (
   kode text primary key check (kode ~ '^[A-Z]{4}$'),
@@ -18,6 +18,10 @@ create table if not exists public.tavla_brus_test (
   opprettet timestamptz not null default now(),
   oppdatert timestamptz not null default now()
 );
+
+-- Når verten avslutter testen, settes avsluttet. Da vises sluttresultatet for alle, og det kan ikke
+-- serveres nye brus eller komme nye deltakere før verten eventuelt åpner testen igjen.
+alter table public.tavla_brus_test add column if not exists avsluttet timestamptz;
 
 create table if not exists public.tavla_brus_deltaker (
   id bigint generated always as identity primary key,
@@ -113,7 +117,7 @@ begin
   if v_navn is null then
     return jsonb_build_object('ok', false, 'feil', 'navn');
   end if;
-  delete from public.tavla_brus_test where oppdatert < now() - interval '14 days';
+  delete from public.tavla_brus_test where oppdatert < now() - interval '90 days';
   if (select count(*) from public.tavla_brus_test where opprettet > now() - interval '1 hour') > 200 then
     return jsonb_build_object('ok', false, 'feil', 'travelt');
   end if;
@@ -134,7 +138,9 @@ begin
 end;
 $$;
 
-create or replace function public.tavla_brus_bli_med(p_kode text, p_navn text)
+-- p_fortsett: navnet finnes fra før (f.eks. del 2 på en ny telefon) og deltakeren vil fortsette som seg selv.
+drop function if exists public.tavla_brus_bli_med(text, text);
+create or replace function public.tavla_brus_bli_med(p_kode text, p_navn text, p_fortsett boolean default false)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare
   v_navn text := public.tavla_brus_rens(p_navn, 20);
@@ -147,11 +153,20 @@ begin
   if not found then
     return jsonb_build_object('ok', false, 'feil', 'ukjent');
   end if;
+  if exists (select 1 from public.tavla_brus_test where kode = upper(p_kode) and avsluttet is not null) then
+    return jsonb_build_object('ok', false, 'feil', 'avsluttet');
+  end if;
   if (select count(*) from public.tavla_brus_deltaker where kode = upper(p_kode)) >= 40 then
     return jsonb_build_object('ok', false, 'feil', 'fullt');
   end if;
-  if exists (select 1 from public.tavla_brus_deltaker where kode = upper(p_kode) and lower(navn) = lower(v_navn)) then
-    return jsonb_build_object('ok', false, 'feil', 'navn_tatt');
+  select * into d from public.tavla_brus_deltaker where kode = upper(p_kode) and lower(navn) = lower(v_navn);
+  if found then
+    if not coalesce(p_fortsett, false) then
+      return jsonb_build_object('ok', false, 'feil', 'navn_tatt');
+    end if;
+    update public.tavla_brus_deltaker set aktiv = true, telefon = true where id = d.id;
+    perform public.tavla_brus_sjekk(upper(p_kode));
+    return jsonb_build_object('ok', true, 'id', d.id, 'token', d.token, 'navn', d.navn);
   end if;
   insert into public.tavla_brus_deltaker (kode, navn) values (upper(p_kode), v_navn) returning * into d;
   perform public.tavla_brus_sjekk(upper(p_kode));
@@ -180,6 +195,8 @@ begin
     'kode', t.kode,
     'versjon', t.versjon,
     'meg', meg,
+    'start', t.opprettet,
+    'avsluttet', t.avsluttet,
     'deltakere', coalesce((
       select jsonb_agg(jsonb_build_object('id', d.id, 'navn', d.navn, 'aktiv', d.aktiv, 'telefon', d.telefon) order by d.id)
         from public.tavla_brus_deltaker d where d.kode = t.kode), '[]'::jsonb),
@@ -187,6 +204,7 @@ begin
       select jsonb_agg(jsonb_build_object(
                'nr', r.nr,
                'avslort', r.avslort,
+               'tid', r.opprettet,
                'navn', case when r.avslort then r.navn end,
                'stemt', coalesce((select jsonb_agg(s.deltaker order by s.deltaker)
                                     from public.tavla_brus_stemme s where s.kode = t.kode and s.nr = r.nr), '[]'::jsonb),
@@ -233,6 +251,9 @@ begin
   end if;
   if v_navn is null then
     return jsonb_build_object('ok', false, 'feil', 'navn');
+  end if;
+  if exists (select 1 from public.tavla_brus_test where kode = upper(p_kode) and avsluttet is not null) then
+    return jsonb_build_object('ok', false, 'feil', 'avsluttet');
   end if;
   if exists (select 1 from public.tavla_brus_runde where kode = upper(p_kode) and not avslort) then
     return jsonb_build_object('ok', false, 'feil', 'pagaar');
@@ -299,7 +320,7 @@ end;
 $$;
 
 grant execute on function public.tavla_brus_opprett(text, text) to anon, authenticated;
-grant execute on function public.tavla_brus_bli_med(text, text) to anon, authenticated;
+grant execute on function public.tavla_brus_bli_med(text, text, boolean) to anon, authenticated;
 grant execute on function public.tavla_brus_hent(text, integer, uuid) to anon, authenticated;
 grant execute on function public.tavla_brus_vert(text, uuid) to anon, authenticated;
 grant execute on function public.tavla_brus_ny_runde(text, uuid, text) to anon, authenticated;
@@ -320,6 +341,9 @@ begin
   end if;
   if v_navn is null then
     return jsonb_build_object('ok', false, 'feil', 'navn');
+  end if;
+  if exists (select 1 from public.tavla_brus_test where kode = upper(p_kode) and avsluttet is not null) then
+    return jsonb_build_object('ok', false, 'feil', 'avsluttet');
   end if;
   if (select count(*) from public.tavla_brus_deltaker where kode = upper(p_kode)) >= 40 then
     return jsonb_build_object('ok', false, 'feil', 'fullt');
@@ -360,3 +384,62 @@ $$;
 
 grant execute on function public.tavla_brus_vert_legg_til(text, uuid, text) to anon, authenticated;
 grant execute on function public.tavla_brus_vert_stem(text, uuid, bigint, integer, integer) to anon, authenticated;
+
+-- Verten avslutter testen (p_avslutt = true) eller åpner den igjen (false).
+-- Ved avslutning avsløres en brus som eventuelt pågår, så ingenting forblir hemmelig i sluttresultatet.
+-- Verten kan fortsatt rette karakterer etterpå (tavla_brus_vert_stem).
+create or replace function public.tavla_brus_avslutt(p_kode text, p_vert uuid, p_avslutt boolean)
+returns jsonb language plpgsql security definer set search_path = public as $$
+begin
+  perform 1 from public.tavla_brus_test where kode = upper(p_kode) and vert = p_vert for update;
+  if not found then
+    return jsonb_build_object('ok', false, 'feil', 'ikke_vert');
+  end if;
+  if p_avslutt then
+    update public.tavla_brus_runde set avslort = true where kode = upper(p_kode) and not avslort;
+    update public.tavla_brus_test set avsluttet = coalesce(avsluttet, now()) where kode = upper(p_kode);
+  else
+    update public.tavla_brus_test set avsluttet = null where kode = upper(p_kode);
+  end if;
+  perform public.tavla_brus_sjekk(upper(p_kode));
+  return jsonb_build_object('ok', true);
+end;
+$$;
+grant execute on function public.tavla_brus_avslutt(text, uuid, boolean) to anon, authenticated;
+
+-- Åpne en tidligere test (del 2), også fra en annen telefon: med koden og startpassordet blir man vert.
+-- Finnes navnet fra før, fortsetter man som den deltakeren; ellers legges man til. Testen forblir avsluttet
+-- til verten trykker «Åpne testen igjen».
+create or replace function public.tavla_brus_ta_over(p_kode text, p_navn text, p_passord text)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare
+  v_navn text := public.tavla_brus_rens(p_navn, 20);
+  t public.tavla_brus_test%rowtype;
+  d public.tavla_brus_deltaker%rowtype;
+begin
+  if not exists (select 1 from public.tavla_brus_innstilling
+                  where nokkel = 'startpassord' and verdi = crypt(coalesce(p_passord, ''), verdi)) then
+    perform pg_sleep(1);
+    return jsonb_build_object('ok', false, 'feil', 'passord');
+  end if;
+  if v_navn is null then
+    return jsonb_build_object('ok', false, 'feil', 'navn');
+  end if;
+  select * into t from public.tavla_brus_test where kode = upper(p_kode) for update;
+  if not found then
+    return jsonb_build_object('ok', false, 'feil', 'ukjent');
+  end if;
+  select * into d from public.tavla_brus_deltaker where kode = t.kode and lower(navn) = lower(v_navn);
+  if found then
+    update public.tavla_brus_deltaker set aktiv = true, telefon = true where id = d.id;
+  else
+    if (select count(*) from public.tavla_brus_deltaker where kode = t.kode) >= 40 then
+      return jsonb_build_object('ok', false, 'feil', 'fullt');
+    end if;
+    insert into public.tavla_brus_deltaker (kode, navn) values (t.kode, v_navn) returning * into d;
+  end if;
+  perform public.tavla_brus_sjekk(t.kode);
+  return jsonb_build_object('ok', true, 'kode', t.kode, 'vert', t.vert, 'id', d.id, 'token', d.token, 'navn', d.navn);
+end;
+$$;
+grant execute on function public.tavla_brus_ta_over(text, text, text) to anon, authenticated;
