@@ -7,6 +7,8 @@ import Gruppedeler from './verktoy/Gruppedeler'
 import Ordbingo from './verktoy/Ordbingo'
 import SpeakingWheel from './verktoy/SpeakingWheel'
 import WouldYouRather from './verktoy/WouldYouRather'
+import Julebrus from './verktoy/Julebrus'
+import JulebrusTv from './verktoy/JulebrusTv'
 
 // Stort verktøy: lastes først når det åpnes, så hjemskjermen holder seg rask.
 import { tellSide } from './lib/teller'
@@ -47,6 +49,11 @@ export default function App() {
       return <SpeakingWheel />
     case 'wouldyourather':
       return <WouldYouRather />
+    case 'julebrus':
+      // #julebrus/tv (skriv kode) og #julebrus/KODE/tv gir tavlevisningen for TV/storskjerm.
+      if (rute.deler[0]?.toLowerCase() === 'tv') return <JulebrusTv kode="" />
+      if (rute.deler[1]?.toLowerCase() === 'tv') return <JulebrusTv kode={rute.deler[0]} />
+      return <Julebrus deler={rute.deler} />
     case 'aktivitetshefte':
       return (
         <Suspense fallback={<p style={{ padding: 32, color: 'var(--color-dempet)' }}>Laster aktivitetsheftet …</p>}>
