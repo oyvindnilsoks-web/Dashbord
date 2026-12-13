@@ -50,6 +50,8 @@ const FEILTEKST: Record<string, string> = {
   lukket: 'Denne brusen er allerede avslørt.',
   ukjent_deltaker: 'Verten har satt deg på pause. Si fra, så slipper verten deg inn igjen.',
   avsluttet: 'Testen er avsluttet. Se resultatene!',
+  brus_finnes: 'Den brusen står allerede på lista.',
+  bilde: 'Bildet ble for stort. Prøv igjen.',
 }
 
 export function feilmelding(f: unknown): string {
@@ -937,6 +939,32 @@ export function Deltakerliste({ t, runde }: { t: Tilstand; runde?: Runde }) {
   )
 }
 
+/** Logobildet til en avslørt runde (null mens det hentes eller når det ikke finnes). */
+export function useBrusBilde(kode: string, r: Runde | undefined | null) {
+  const versjon = r?.avslort ? (r.bilde ?? null) : null
+  const nr = r?.nr
+  const [bilde, setBilde] = useState<{ nokkel: string; url: string | null } | null>(null)
+  const nokkel = `${kode}/${nr}/${versjon}`
+  useEffect(() => {
+    if (!versjon || !nr) return
+    let aktiv = true
+    api.hentBilde(kode, nr, versjon).then((url) => aktiv && setBilde({ nokkel, url }))
+    return () => {
+      aktiv = false
+    }
+  }, [kode, nr, versjon, nokkel])
+  return versjon && bilde?.nokkel === nokkel ? bilde.url : null
+}
+
+/** Liten miniatyr av logoen (eller et glass når det ikke er tatt bilde). */
+export function BrusMini({ t, nr, storrelse = 34 }: { t: Tilstand; nr: number; storrelse?: number | string }) {
+  const r = t.runder.find((x) => x.nr === nr)
+  const bilde = useBrusBilde(t.kode, r)
+  const stil: CSSProperties = { width: storrelse, height: storrelse, borderRadius: '28%', flex: 'none', display: 'grid', placeItems: 'center', overflow: 'hidden', background: 'rgba(255,255,255,.1)', border: '1px solid rgba(255,255,255,.18)' }
+  if (!bilde) return <span style={{ ...stil, fontSize: typeof storrelse === 'number' ? storrelse * 0.55 : '1.2em' }} aria-hidden="true">🥤</span>
+  return <img src={bilde} alt="" style={{ ...stil, objectFit: 'cover', background: '#fff' }} />
+}
+
 /** Teller opp til et tall (for snittet ved avsløring). */
 function Opptelling({ til, varighet = 1200 }: { til: number; varighet?: number }) {
   const [verdi, setVerdi] = useState(0)
@@ -956,6 +984,7 @@ function Opptelling({ til, varighet = 1200 }: { til: number; varighet?: number }
 }
 
 export function Avsloring({ t, r, stor }: { t: Tilstand; r: Runde; stor?: boolean }) {
+  const bilde = useBrusBilde(t.kode, r)
   const stemmer = r.stemmer ?? []
   const s = stemmer.length ? stemmer.reduce((a, b) => a + b.k, 0) / stemmer.length : 0
   const plass = toppliste(t).findIndex((b) => b.nr === r.nr) + 1
@@ -1003,10 +1032,24 @@ export function Avsloring({ t, r, stor }: { t: Tilstand; r: Runde; stor?: boolea
 
   const animer = fase === 'vis'
   return (
-    <section className={animer ? 'jb-avslor' : undefined} style={{ ...KORT, textAlign: 'center', display: 'grid', gap: 12, border: `1px solid ${GULL}`, boxShadow: `0 0 60px rgba(245,196,81,.25)` }}>
+    <section className={[animer ? 'jb-avslor' : '', bilde ? 'jb-med-bilde' : ''].join(' ').trim() || undefined} style={{ ...KORT, textAlign: 'center', display: 'grid', gap: 12, border: `1px solid ${GULL}`, boxShadow: `0 0 60px rgba(245,196,81,.25)`, position: 'relative', overflow: 'hidden', isolation: 'isolate' }}>
+      {bilde && (
+        <div aria-hidden="true" style={{ position: 'absolute', inset: 0, zIndex: -2, pointerEvents: 'none' }}>
+          <div className={animer ? 'jb-bakgrunn' : undefined} style={{ position: 'absolute', inset: -20, backgroundImage: `url(${bilde})`, backgroundSize: 'cover', backgroundPosition: 'center', filter: 'blur(3px) saturate(1.2)', opacity: 0.5 }} />
+          <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 50% 45%, rgba(8,20,45,.35), rgba(8,20,45,.85) 75%)' }} />
+        </div>
+      )}
       {animer && <Konfetti />}
       {animer && <div className="jb-straaler" aria-hidden="true" />}
       <div style={{ color: GULL, fontWeight: 800, letterSpacing: '.2em', fontSize: stor ? '1.3rem' : '.85rem' }}>BRUS #{r.nr} VAR …</div>
+      {bilde && (
+        <img
+          src={bilde}
+          alt=""
+          className={animer ? 'jb-pop' : undefined}
+          style={{ justifySelf: 'center', width: stor ? '9rem' : 96, height: stor ? '9rem' : 96, objectFit: 'cover', borderRadius: 20, border: `3px solid ${GULL}`, boxShadow: '0 10px 30px rgba(0,0,0,.45)', background: '#fff', animationDelay: '300ms' }}
+        />
+      )}
       <h2 className={animer ? 'jb-glans jb-flipp' : 'jb-glans'} style={{ margin: 0, font: '900 clamp(2.2rem, 9vw, 3.6rem)/1.05 var(--font-display, inherit)' }}>
         {brusNavn(r)}
       </h2>
@@ -1037,20 +1080,40 @@ export function Avsloring({ t, r, stor }: { t: Tilstand; r: Runde; stor?: boolea
   )
 }
 
+/** Vertens hemmelige brusliste (hentes på nytt når testen endrer seg). */
+function useSorter(t: Tilstand, vert: string) {
+  const [sorter, setSorter] = useState<api.Sort[] | null>(null)
+  const [teller, setTeller] = useState(0)
+  useEffect(() => {
+    let aktiv = true
+    api
+      .sorter(t.kode, vert)
+      .then((s) => aktiv && s.ok && setSorter(s.sorter))
+      .catch(() => {})
+    return () => {
+      aktiv = false
+    }
+  }, [t.kode, vert, t.versjon, teller])
+  return { sorter, last: () => setTeller((x) => x + 1) }
+}
+
 function Server({ t, plass, oppdater }: { t: Tilstand; plass: api.MinPlass; oppdater: () => void }) {
   const [navn, setNavn] = useState('')
+  const [valgt, setValgt] = useState<string | null>(null)
   const [feil, setFeil] = useState('')
   const [jobber, setJobber] = useState(false)
+  const [skriv, setSkriv] = useState(false)
+  const { sorter, last } = useSorter(t, plass.vert!)
   const nr = t.runder.length + 1
-  async function send() {
-    const n = rensNavn(navn, 40)
-    if (!n) return setFeil('Skriv hvilken brus du serverer (bare du ser det).')
+  async function send(n: string) {
+    if (!n) return setFeil('Velg eller skriv hvilken brus du serverer (bare du ser det).')
     setJobber(true)
     setFeil('')
     try {
       const s = await api.nyRunde(t.kode, plass.vert!, n)
       if (!s.ok) return setFeil(feilmelding(s.feil))
       setNavn('')
+      setValgt(null)
       oppdater()
     } catch {
       setFeil(feilmelding(null))
@@ -1058,24 +1121,272 @@ function Server({ t, plass, oppdater }: { t: Tilstand; plass: api.MinPlass; oppd
       setJobber(false)
     }
   }
+  const harListe = !!sorter && sorter.length > 0
   return (
-    <section style={{ ...KORT, border: `1px dashed ${GULL}` }}>
-      <h2 style={h2}>⭐ Server brus #{nr}</h2>
-      <p style={dempet}>Skriv hva du skjenker. Navnet er hemmelig til alle har stemt.</p>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault()
-          send()
-        }}
-        style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}
-      >
-        <input value={navn} onChange={(e) => setNavn(e.target.value)} placeholder="F.eks. Mack julebrus" maxLength={40} aria-label="Hvilken brus" autoComplete="off" style={felt} />
-        <button type="submit" disabled={jobber} style={knapp(GULL, '#3a2500')}>
-          {jobber ? 'Skjenker …' : `Server brus #${nr} 🥤`}
+    <section style={{ ...KORT, border: `1px dashed ${GULL}`, display: 'grid', gap: 12 }}>
+      <div>
+        <h2 style={h2}>⭐ Server brus #{nr}</h2>
+        <p style={{ ...dempet, margin: 0 }}>{harListe ? 'Trykk på brusen du skjenker nå. Bare du ser lista.' : 'Skriv inn alle brusene dere har først (gjerne med bilde av logoen), så trykker du bare på den du skjenker.'}</p>
+      </div>
+      <Brusliste t={t} plass={plass} sorter={sorter} last={last} valgt={valgt} velg={(n) => setValgt((v) => (v === n ? null : n))} />
+      {valgt && (
+        <button onClick={() => send(valgt)} disabled={jobber} className="jb-pop" style={{ ...knapp(GULL, '#3a2500'), fontSize: '1.15rem', padding: 16 }}>
+          {jobber ? 'Skjenker …' : `Server ${valgt} som brus #${nr} 🥤`}
         </button>
-      </form>
+      )}
+      {!skriv ? (
+        <button onClick={() => setSkriv(true)} style={{ ...knapp('transparent', 'rgba(255,255,255,.8)'), padding: '6px 0', justifySelf: 'start', fontSize: '.95rem', textDecoration: 'underline' }}>
+          Server en brus som ikke står på lista
+        </button>
+      ) : (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            send(rensNavn(navn, 40))
+          }}
+          style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}
+        >
+          <input value={navn} onChange={(e) => setNavn(e.target.value)} placeholder="F.eks. Mack julebrus" maxLength={40} aria-label="Hvilken brus" autoComplete="off" style={felt} />
+          <button type="submit" disabled={jobber} style={knapp(GULL, '#3a2500')}>
+            {jobber ? 'Skjenker …' : `Server brus #${nr} 🥤`}
+          </button>
+        </form>
+      )}
       {feil && <Feil>{feil}</Feil>}
     </section>
+  )
+}
+
+/** Vertens brusliste: legg til, ta bilde av logoen, endre og slett. Med velg: trykk for å velge hva som serveres. */
+function Brusliste({
+  t,
+  plass,
+  sorter,
+  last,
+  valgt,
+  velg,
+}: {
+  t: Tilstand
+  plass: api.MinPlass
+  sorter: api.Sort[] | null
+  last: () => void
+  valgt?: string | null
+  velg?: (navn: string) => void
+}) {
+  const [redigerer, setRedigerer] = useState<api.Sort | 'ny' | null>(null)
+  if (!sorter) return <p style={{ ...dempet, margin: 0 }}>Henter bruslista …</p>
+  return (
+    <div style={{ display: 'grid', gap: 10 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 140px), 1fr))', gap: 8 }}>
+        {sorter.map((b) => {
+          const er = valgt === b.navn
+          const servert = b.servert.length > 0
+          return (
+            <div key={b.id} style={{ position: 'relative' }}>
+              <button
+                onClick={() => (velg ? velg(b.navn) : setRedigerer(b))}
+                aria-pressed={velg ? er : undefined}
+                style={{
+                  all: 'unset',
+                  boxSizing: 'border-box',
+                  width: '100%',
+                  cursor: 'pointer',
+                  display: 'grid',
+                  gap: 6,
+                  justifyItems: 'center',
+                  textAlign: 'center',
+                  padding: '10px 8px',
+                  borderRadius: 16,
+                  background: er ? 'rgba(245,196,81,.22)' : 'rgba(255,255,255,.07)',
+                  border: `2px solid ${er ? GULL : 'rgba(255,255,255,.14)'}`,
+                  opacity: servert && !er ? 0.55 : 1,
+                  transition: 'transform .15s, background .2s',
+                  transform: er ? 'scale(1.03)' : undefined,
+                }}
+              >
+                {b.bilde ? (
+                  <img src={b.bilde} alt="" style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 14, background: '#fff' }} />
+                ) : (
+                  <span style={{ width: 64, height: 64, display: 'grid', placeItems: 'center', fontSize: '2rem', borderRadius: 14, background: 'rgba(255,255,255,.08)' }} aria-hidden="true">
+                    🥤
+                  </span>
+                )}
+                <span style={{ fontWeight: 800, lineHeight: 1.15, overflowWrap: 'anywhere' }}>{b.navn}</span>
+                {servert && <span style={{ fontSize: '.78rem', color: GULL }}>✓ servert som #{b.servert.join(', #')}</span>}
+              </button>
+              {velg && (
+                <button
+                  onClick={() => setRedigerer(b)}
+                  aria-label={`Endre ${b.navn}`}
+                  style={{ position: 'absolute', top: 4, right: 4, border: 0, borderRadius: 99, width: 30, height: 30, background: 'rgba(0,0,0,.45)', color: '#fff', cursor: 'pointer', fontSize: '.85rem' }}
+                >
+                  ✏️
+                </button>
+              )}
+            </div>
+          )
+        })}
+        <button
+          onClick={() => setRedigerer('ny')}
+          style={{ all: 'unset', boxSizing: 'border-box', cursor: 'pointer', display: 'grid', placeItems: 'center', gap: 4, padding: '10px 8px', minHeight: 120, borderRadius: 16, border: '2px dashed rgba(255,255,255,.3)', color: 'rgba(255,255,255,.85)', fontWeight: 800, textAlign: 'center' }}
+        >
+          <span style={{ fontSize: '1.8rem' }} aria-hidden="true">
+            ＋
+          </span>
+          Legg til brus
+        </button>
+      </div>
+      {redigerer && (
+        <RedigerSort
+          t={t}
+          plass={plass}
+          sort={redigerer === 'ny' ? null : redigerer}
+          lukk={() => setRedigerer(null)}
+          lagret={last}
+        />
+      )}
+    </div>
+  )
+}
+
+function BruslisteSeksjon({ t, plass }: { t: Tilstand; plass: api.MinPlass }) {
+  const { sorter, last } = useSorter(t, plass.vert!)
+  return (
+    <section style={{ ...KORT, display: 'grid', gap: 10 }}>
+      <div>
+        <h2 style={h2}>🥤 Brusene i kveld ({sorter?.length ?? 0})</h2>
+        <p style={{ ...dempet, margin: 0 }}>Skriv inn alle brusene før dere starter, og ta gjerne bilde av logoene. Bare du ser lista. Når du serverer, trykker du bare på riktig brus under «Smak».</p>
+      </div>
+      <Brusliste t={t} plass={plass} sorter={sorter} last={last} />
+    </section>
+  )
+}
+
+/** Legg til eller endre én brus: navn og bilde av logoen (kamera eller bildebibliotek). */
+function RedigerSort({ t, plass, sort, lukk, lagret }: { t: Tilstand; plass: api.MinPlass; sort: api.Sort | null; lukk: () => void; lagret: () => void }) {
+  const [navn, setNavn] = useState(sort?.navn ?? '')
+  const [bilde, setBilde] = useState<string | null>(null)
+  const [fjern, setFjern] = useState(false)
+  const [feil, setFeil] = useState('')
+  const [jobber, setJobber] = useState(false)
+  const [slett, setSlett] = useState(false)
+  const kamera = useRef<HTMLInputElement>(null)
+  const galleri = useRef<HTMLInputElement>(null)
+  const vist = bilde ?? (fjern ? null : (sort?.bilde ?? null))
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && lukk()
+    window.addEventListener('keydown', esc)
+    return () => window.removeEventListener('keydown', esc)
+  }, [lukk])
+  async function valgtFil(f: File | undefined) {
+    if (!f) return
+    setFeil('')
+    try {
+      setBilde(await api.krympBilde(f))
+      setFjern(false)
+    } catch {
+      setFeil('Klarte ikke å lese bildet. Prøv et annet.')
+    }
+  }
+  async function lagre(neste: boolean) {
+    const n = rensNavn(navn, 40)
+    if (!n) return setFeil('Skriv navnet på brusen.')
+    setJobber(true)
+    setFeil('')
+    try {
+      const s = await api.lagreSort(t.kode, plass.vert!, sort?.id ?? null, n, bilde, fjern)
+      if (!s.ok) return setFeil(feilmelding(s.feil))
+      lagret()
+      if (neste && !sort) {
+        setNavn('')
+        setBilde(null)
+      } else lukk()
+    } catch {
+      setFeil(feilmelding(null))
+    } finally {
+      setJobber(false)
+    }
+  }
+  async function slettDen() {
+    if (!sort) return
+    setJobber(true)
+    const s = await api.slettSort(t.kode, plass.vert!, sort.id).catch(() => null)
+    setJobber(false)
+    if (!s?.ok) return setFeil(feilmelding(s?.feil))
+    lagret()
+    lukk()
+  }
+  return createPortal(
+    <div role="dialog" aria-modal="true" aria-label={sort ? `Endre ${sort.navn}` : 'Legg til brus'} onClick={lukk} style={{ position: 'fixed', inset: 0, zIndex: 40, background: 'rgba(2,8,20,.75)', backdropFilter: 'blur(4px)', display: 'grid', placeItems: 'center', padding: 16, overflowY: 'auto', overscrollBehavior: 'contain' }}>
+      <div className="jb-pop" onClick={(e) => e.stopPropagation()} style={{ ...KORT, background: '#0f2550', width: 'min(460px, 100%)', display: 'grid', gap: 14 }}>
+        <h2 style={{ ...h2, margin: 0 }}>{sort ? '✏️ Endre brus' : '🥤 Legg til brus'}</h2>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            lagre(false)
+          }}
+          style={{ display: 'grid', gap: 12 }}
+        >
+          <input value={navn} onChange={(e) => setNavn(e.target.value)} placeholder="F.eks. Mack julebrus" maxLength={40} aria-label="Navn på brusen" autoComplete="off" autoFocus={!sort} style={{ ...felt, flex: 'none' }} />
+          <div style={{ display: 'grid', gridTemplateColumns: '110px minmax(0, 1fr)', gap: 12, alignItems: 'center' }}>
+            <div style={{ width: 110, height: 110, borderRadius: 18, overflow: 'hidden', display: 'grid', placeItems: 'center', background: vist ? '#fff' : 'rgba(255,255,255,.08)', border: '1px solid rgba(255,255,255,.2)' }}>
+              {vist ? <img src={vist} alt="Logoen" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <span style={{ fontSize: '2.6rem' }} aria-hidden="true">🥤</span>}
+            </div>
+            <div style={{ display: 'grid', gap: 8 }}>
+              <button type="button" onClick={() => kamera.current?.click()} style={knapp(ROD, '#fff')}>
+                📷 {vist ? 'Ta nytt bilde' : 'Ta bilde av logoen'}
+              </button>
+              <button type="button" onClick={() => galleri.current?.click()} style={{ ...knapp('rgba(255,255,255,.12)', '#fff'), fontSize: '.95rem', padding: '10px 14px' }}>
+                🖼️ Velg fra bilder
+              </button>
+              {vist && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBilde(null)
+                    setFjern(true)
+                  }}
+                  style={{ ...knapp('transparent', 'rgba(255,255,255,.75)'), fontSize: '.9rem', padding: '4px 0', textDecoration: 'underline' }}
+                >
+                  Fjern bildet
+                </button>
+              )}
+            </div>
+          </div>
+          <input ref={kamera} type="file" accept="image/*" capture="environment" hidden onChange={(e) => (valgtFil(e.target.files?.[0]), (e.target.value = ''))} />
+          <input ref={galleri} type="file" accept="image/*" hidden onChange={(e) => (valgtFil(e.target.files?.[0]), (e.target.value = ''))} />
+          <p style={{ ...dempet, margin: 0, fontSize: '.88rem' }}>Bildet er hemmelig til brusen er avslørt. Da blir det bakgrunn i avsløringen og en liten miniatyr i listene.</p>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <button type="submit" disabled={jobber} style={knapp(GULL, '#3a2500')}>
+              {jobber ? 'Lagrer …' : 'Lagre'}
+            </button>
+            {!sort && (
+              <button type="button" disabled={jobber} onClick={() => lagre(true)} style={knapp('rgba(255,255,255,.12)', '#fff')}>
+                Lagre og legg til neste
+              </button>
+            )}
+            <button type="button" onClick={lukk} style={knapp('transparent', '#fff')}>
+              Avbryt
+            </button>
+          </div>
+        </form>
+        {sort &&
+          (!slett ? (
+            <button onClick={() => setSlett(true)} style={{ ...knapp('transparent', '#ff8a94'), padding: '4px 0', justifySelf: 'start', fontSize: '.9rem', textDecoration: 'underline' }}>
+              Slett fra lista
+            </button>
+          ) : (
+            <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+              <span>Slette {sort.navn} fra lista?{sort.servert.length ? ' Runden som er servert, beholdes.' : ''}</span>
+              <button onClick={slettDen} disabled={jobber} style={{ ...knapp(ROD, '#fff'), padding: '8px 14px' }}>
+                Ja, slett
+              </button>
+            </div>
+          ))}
+        {feil && <Feil>{feil}</Feil>}
+      </div>
+    </div>,
+    document.body,
   )
 }
 
@@ -1172,6 +1483,7 @@ function Inviter({ t, plass, oppdater }: { t: Tilstand; plass: api.MinPlass; opp
           {kopiert ? 'Lenke kopiert ✓' : 'Del lenken'}
         </button>
       </section>
+      {erVert && <BruslisteSeksjon t={t} plass={plass} />}
       <section style={KORT}>
         <h2 style={h2}>📺 Vis på TV</h2>
         <p style={dempet}>
@@ -1294,7 +1606,10 @@ function Statistikk({ t, plass, oppdater }: { t: Tilstand; plass: api.MinPlass; 
                 {i === 0 ? <span className="jb-krone">👑</span> : i + 1}
               </span>
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontWeight: 800, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{b.navn}</div>
+                <div style={{ fontWeight: 800, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <BrusMini t={t} nr={b.nr} storrelse={26} />
+                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{b.navn}</span>
+                </div>
                 <div style={{ height: 10, borderRadius: 99, background: 'rgba(255,255,255,.1)', marginTop: 4, overflow: 'hidden' }}>
                   <div className="jb-vekst" style={{ height: '100%', width: `${b.snitt * 10}%`, background: `linear-gradient(90deg, ${karakterFarge(b.snitt)}, ${karakterFarge(Math.min(10, b.snitt + 2))})`, borderRadius: 99, transition: 'width .6s' }} />
                 </div>
@@ -1598,6 +1913,8 @@ export function Stil() {
       @keyframes jb-vekst { from { transform: scaleX(0); } }
       .jb-stige { transform-origin: bottom; animation: jb-stige .8s cubic-bezier(.2,1.2,.4,1) both; }
       @keyframes jb-stige { from { transform: scaleY(0); } }
+      .jb-bakgrunn { animation: jb-bakgrunn 6s ease-out both; }
+      @keyframes jb-bakgrunn { from { transform: scale(1.25); opacity: 0; } }
       .jb-krone { display: inline-block; animation: jb-krone 2.4s ease-in-out infinite; }
       @keyframes jb-krone { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-3px) rotate(-8deg); } }
       .jb-logo img { animation: jb-logo 4s ease-in-out infinite; }
