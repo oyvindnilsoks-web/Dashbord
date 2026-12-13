@@ -1,0 +1,284 @@
+-- Julebrustest (#julebrus i Tavla) i Supabase-prosjektet ifsjiuyfblsfozmvdett (EU).
+-- Egne tabeller, uavhengig av GloseMester. Kjøres direkte (SQL-editor / execute_sql).
+--
+-- Flyt: verten oppretter en test og får en kode (4 bokstaver) + en hemmelig vertsnøkkel.
+-- Deltakerne skanner QR-koden, skriver fornavnet og får en hemmelig deltakernøkkel.
+-- Verten serverer én brus om gangen (navnet holdes skjult), alle gir karakter 1–10,
+-- og brusen avsløres automatisk når alle aktive deltakere har stemt (eller når verten tvinger det).
+--
+-- Sikkerhet: tabellene har RLS uten policyer, så ingen kan lese eller skrive dem direkte.
+-- Alt går via SECURITY DEFINER-funksjonene under. Nøklene returneres aldri fra tavla_brus_hent.
+-- Brusnavn og enkeltkarakterer i en runde vises først når runden er avslørt.
+-- Tester som ikke er brukt på 14 dager slettes når noen oppretter en ny.
+
+create table if not exists public.tavla_brus_test (
+  kode text primary key check (kode ~ '^[A-Z]{4}$'),
+  vert uuid not null default gen_random_uuid(),
+  versjon integer not null default 1,
+  opprettet timestamptz not null default now(),
+  oppdatert timestamptz not null default now()
+);
+
+create table if not exists public.tavla_brus_deltaker (
+  id bigint generated always as identity primary key,
+  kode text not null references public.tavla_brus_test (kode) on delete cascade,
+  navn text not null check (char_length(navn) between 1 and 20),
+  token uuid not null default gen_random_uuid() unique,
+  aktiv boolean not null default true,
+  opprettet timestamptz not null default now()
+);
+create unique index if not exists tavla_brus_deltaker_navn on public.tavla_brus_deltaker (kode, lower(navn));
+
+create table if not exists public.tavla_brus_runde (
+  kode text not null references public.tavla_brus_test (kode) on delete cascade,
+  nr integer not null check (nr between 1 and 60),
+  navn text not null check (char_length(navn) between 1 and 40),
+  avslort boolean not null default false,
+  opprettet timestamptz not null default now(),
+  primary key (kode, nr)
+);
+
+create table if not exists public.tavla_brus_stemme (
+  kode text not null,
+  nr integer not null,
+  deltaker bigint not null references public.tavla_brus_deltaker (id) on delete cascade,
+  karakter integer not null check (karakter between 1 and 10),
+  primary key (kode, nr, deltaker),
+  foreign key (kode, nr) references public.tavla_brus_runde (kode, nr) on delete cascade
+);
+
+alter table public.tavla_brus_test enable row level security;
+alter table public.tavla_brus_deltaker enable row level security;
+alter table public.tavla_brus_runde enable row level security;
+alter table public.tavla_brus_stemme enable row level security;
+revoke all on public.tavla_brus_test, public.tavla_brus_deltaker, public.tavla_brus_runde, public.tavla_brus_stemme from anon, authenticated;
+
+-- Intern: renser et navn (trim, sammenhengende mellomrom, maks lengde).
+create or replace function public.tavla_brus_rens(p text, maks integer)
+returns text language sql immutable set search_path = public as $$
+  select nullif(left(regexp_replace(btrim(coalesce(p, '')), '\s+', ' ', 'g'), maks), '');
+$$;
+revoke all on function public.tavla_brus_rens(text, integer) from public, anon, authenticated;
+
+-- Intern: avslører aktiv runde hvis alle aktive deltakere har stemt, og øker versjonen.
+create or replace function public.tavla_brus_sjekk(p_kode text)
+returns void language plpgsql security definer set search_path = public as $$
+declare
+  siste integer;
+  aktive integer;
+  stemt integer;
+begin
+  select max(nr) into siste from public.tavla_brus_runde where kode = p_kode and not avslort;
+  if siste is not null then
+    select count(*) into aktive from public.tavla_brus_deltaker where kode = p_kode and aktiv;
+    select count(*) into stemt from public.tavla_brus_stemme s
+      join public.tavla_brus_deltaker d on d.id = s.deltaker and d.aktiv
+     where s.kode = p_kode and s.nr = siste;
+    if aktive > 0 and stemt >= aktive then
+      update public.tavla_brus_runde set avslort = true where kode = p_kode and nr = siste;
+    end if;
+  end if;
+  update public.tavla_brus_test set versjon = versjon + 1, oppdatert = now() where kode = p_kode;
+end;
+$$;
+revoke all on function public.tavla_brus_sjekk(text) from public, anon, authenticated;
+
+create or replace function public.tavla_brus_opprett(p_navn text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  v_navn text := public.tavla_brus_rens(p_navn, 20);
+  ny text;
+  forsok integer := 0;
+  t public.tavla_brus_test%rowtype;
+  d public.tavla_brus_deltaker%rowtype;
+begin
+  if v_navn is null then
+    return jsonb_build_object('ok', false, 'feil', 'navn');
+  end if;
+  delete from public.tavla_brus_test where oppdatert < now() - interval '14 days';
+  if (select count(*) from public.tavla_brus_test where opprettet > now() - interval '1 hour') > 200 then
+    return jsonb_build_object('ok', false, 'feil', 'travelt');
+  end if;
+  loop
+    forsok := forsok + 1;
+    ny := '';
+    for i in 1..4 loop
+      ny := ny || substr('ABCDEFGHJKLMNPRSTUVWXYZ', 1 + floor(random() * 23)::integer, 1);
+    end loop;
+    exit when not exists (select 1 from public.tavla_brus_test where kode = ny);
+    if forsok > 20 then
+      return jsonb_build_object('ok', false, 'feil', 'travelt');
+    end if;
+  end loop;
+  insert into public.tavla_brus_test (kode) values (ny) returning * into t;
+  insert into public.tavla_brus_deltaker (kode, navn) values (ny, v_navn) returning * into d;
+  return jsonb_build_object('ok', true, 'kode', t.kode, 'vert', t.vert, 'id', d.id, 'token', d.token);
+end;
+$$;
+
+create or replace function public.tavla_brus_bli_med(p_kode text, p_navn text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  v_navn text := public.tavla_brus_rens(p_navn, 20);
+  d public.tavla_brus_deltaker%rowtype;
+begin
+  if v_navn is null then
+    return jsonb_build_object('ok', false, 'feil', 'navn');
+  end if;
+  perform 1 from public.tavla_brus_test where kode = upper(p_kode) for update;
+  if not found then
+    return jsonb_build_object('ok', false, 'feil', 'ukjent');
+  end if;
+  if (select count(*) from public.tavla_brus_deltaker where kode = upper(p_kode)) >= 40 then
+    return jsonb_build_object('ok', false, 'feil', 'fullt');
+  end if;
+  if exists (select 1 from public.tavla_brus_deltaker where kode = upper(p_kode) and lower(navn) = lower(v_navn)) then
+    return jsonb_build_object('ok', false, 'feil', 'navn_tatt');
+  end if;
+  insert into public.tavla_brus_deltaker (kode, navn) values (upper(p_kode), v_navn) returning * into d;
+  perform public.tavla_brus_sjekk(upper(p_kode));
+  return jsonb_build_object('ok', true, 'id', d.id, 'token', d.token);
+end;
+$$;
+
+-- Henter hele tilstanden. Med p_versjon lik gjeldende versjon svarer den bare {uendret:true},
+-- så polling hvert par sekunder blir billig. p_token gir i tillegg egne karakterer (også før avsløring).
+create or replace function public.tavla_brus_hent(p_kode text, p_versjon integer default 0, p_token uuid default null)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare
+  t public.tavla_brus_test%rowtype;
+  meg bigint;
+begin
+  select * into t from public.tavla_brus_test where kode = upper(p_kode);
+  if not found then
+    return jsonb_build_object('ok', false, 'feil', 'ukjent');
+  end if;
+  if p_versjon = t.versjon then
+    return jsonb_build_object('ok', true, 'uendret', true, 'versjon', t.versjon);
+  end if;
+  select id into meg from public.tavla_brus_deltaker where kode = t.kode and token = p_token;
+  return jsonb_build_object(
+    'ok', true,
+    'kode', t.kode,
+    'versjon', t.versjon,
+    'meg', meg,
+    'deltakere', coalesce((
+      select jsonb_agg(jsonb_build_object('id', d.id, 'navn', d.navn, 'aktiv', d.aktiv) order by d.id)
+        from public.tavla_brus_deltaker d where d.kode = t.kode), '[]'::jsonb),
+    'runder', coalesce((
+      select jsonb_agg(jsonb_build_object(
+               'nr', r.nr,
+               'avslort', r.avslort,
+               'navn', case when r.avslort then r.navn end,
+               'stemt', coalesce((select jsonb_agg(s.deltaker order by s.deltaker)
+                                    from public.tavla_brus_stemme s where s.kode = t.kode and s.nr = r.nr), '[]'::jsonb),
+               'stemmer', case when r.avslort then coalesce((
+                             select jsonb_agg(jsonb_build_object('d', s.deltaker, 'k', s.karakter) order by s.deltaker)
+                               from public.tavla_brus_stemme s where s.kode = t.kode and s.nr = r.nr), '[]'::jsonb) end
+             ) order by r.nr)
+        from public.tavla_brus_runde r where r.kode = t.kode), '[]'::jsonb),
+    'mine', coalesce((
+      select jsonb_object_agg(s.nr::text, s.karakter)
+        from public.tavla_brus_stemme s where s.kode = t.kode and s.deltaker = meg), '{}'::jsonb)
+  );
+end;
+$$;
+
+-- Verten: bekrefter vertsnøkkelen og returnerer brusnavnet til runden som pågår (bare verten ser det).
+create or replace function public.tavla_brus_vert(p_kode text, p_vert uuid)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+begin
+  if not exists (select 1 from public.tavla_brus_test where kode = upper(p_kode) and vert = p_vert) then
+    return jsonb_build_object('ok', false, 'feil', 'ikke_vert');
+  end if;
+  return jsonb_build_object('ok', true, 'skjult', (
+    select jsonb_object_agg(r.nr::text, r.navn) from public.tavla_brus_runde r
+     where r.kode = upper(p_kode) and not r.avslort));
+end;
+$$;
+
+create or replace function public.tavla_brus_ny_runde(p_kode text, p_vert uuid, p_navn text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  v_navn text := public.tavla_brus_rens(p_navn, 40);
+  neste integer;
+begin
+  perform 1 from public.tavla_brus_test where kode = upper(p_kode) and vert = p_vert for update;
+  if not found then
+    return jsonb_build_object('ok', false, 'feil', 'ikke_vert');
+  end if;
+  if v_navn is null then
+    return jsonb_build_object('ok', false, 'feil', 'navn');
+  end if;
+  if exists (select 1 from public.tavla_brus_runde where kode = upper(p_kode) and not avslort) then
+    return jsonb_build_object('ok', false, 'feil', 'pagaar');
+  end if;
+  select coalesce(max(nr), 0) + 1 into neste from public.tavla_brus_runde where kode = upper(p_kode);
+  if neste > 60 then
+    return jsonb_build_object('ok', false, 'feil', 'fullt');
+  end if;
+  insert into public.tavla_brus_runde (kode, nr, navn) values (upper(p_kode), neste, v_navn);
+  perform public.tavla_brus_sjekk(upper(p_kode));
+  return jsonb_build_object('ok', true, 'nr', neste);
+end;
+$$;
+
+create or replace function public.tavla_brus_stem(p_kode text, p_token uuid, p_nr integer, p_karakter integer)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  meg bigint;
+begin
+  perform 1 from public.tavla_brus_test where kode = upper(p_kode) for update;
+  select id into meg from public.tavla_brus_deltaker where kode = upper(p_kode) and token = p_token and aktiv;
+  if meg is null then
+    return jsonb_build_object('ok', false, 'feil', 'ukjent_deltaker');
+  end if;
+  if p_karakter is null or p_karakter < 1 or p_karakter > 10 then
+    return jsonb_build_object('ok', false, 'feil', 'karakter');
+  end if;
+  if not exists (select 1 from public.tavla_brus_runde where kode = upper(p_kode) and nr = p_nr and not avslort) then
+    return jsonb_build_object('ok', false, 'feil', 'lukket');
+  end if;
+  insert into public.tavla_brus_stemme (kode, nr, deltaker, karakter) values (upper(p_kode), p_nr, meg, p_karakter)
+  on conflict (kode, nr, deltaker) do update set karakter = excluded.karakter;
+  perform public.tavla_brus_sjekk(upper(p_kode));
+  return jsonb_build_object('ok', true);
+end;
+$$;
+
+-- Verten avslører runden selv om noen ikke har stemt (f.eks. noen har gått fra bordet).
+create or replace function public.tavla_brus_avslor(p_kode text, p_vert uuid)
+returns jsonb language plpgsql security definer set search_path = public as $$
+begin
+  perform 1 from public.tavla_brus_test where kode = upper(p_kode) and vert = p_vert for update;
+  if not found then
+    return jsonb_build_object('ok', false, 'feil', 'ikke_vert');
+  end if;
+  update public.tavla_brus_runde set avslort = true where kode = upper(p_kode) and not avslort;
+  perform public.tavla_brus_sjekk(upper(p_kode));
+  return jsonb_build_object('ok', true);
+end;
+$$;
+
+-- Verten tar en deltaker ut av (eller tilbake i) avstemningen. Tidligere karakterer beholdes.
+create or replace function public.tavla_brus_sett_aktiv(p_kode text, p_vert uuid, p_id bigint, p_aktiv boolean)
+returns jsonb language plpgsql security definer set search_path = public as $$
+begin
+  perform 1 from public.tavla_brus_test where kode = upper(p_kode) and vert = p_vert for update;
+  if not found then
+    return jsonb_build_object('ok', false, 'feil', 'ikke_vert');
+  end if;
+  update public.tavla_brus_deltaker set aktiv = p_aktiv where kode = upper(p_kode) and id = p_id;
+  perform public.tavla_brus_sjekk(upper(p_kode));
+  return jsonb_build_object('ok', true);
+end;
+$$;
+
+grant execute on function public.tavla_brus_opprett(text) to anon, authenticated;
+grant execute on function public.tavla_brus_bli_med(text, text) to anon, authenticated;
+grant execute on function public.tavla_brus_hent(text, integer, uuid) to anon, authenticated;
+grant execute on function public.tavla_brus_vert(text, uuid) to anon, authenticated;
+grant execute on function public.tavla_brus_ny_runde(text, uuid, text) to anon, authenticated;
+grant execute on function public.tavla_brus_stem(text, uuid, integer, integer) to anon, authenticated;
+grant execute on function public.tavla_brus_avslor(text, uuid) to anon, authenticated;
+grant execute on function public.tavla_brus_sett_aktiv(text, uuid, bigint, boolean) to anon, authenticated;

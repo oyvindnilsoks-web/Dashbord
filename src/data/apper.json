@@ -683,5 +683,50 @@
         }
       ]
     }
+  },
+  {
+    "id": "julebrus",
+    "navn": "Julebrustest",
+    "kort": "Blindtest av julebrus for familien: alle blir med med QR-kode, gir karakter fra 1 til 10 på mobilen, og brusen avsløres når alle har stemt. Live statistikk for alle.",
+    "fag": [
+      "jul",
+      "familie"
+    ],
+    "trinn": "Alle",
+    "status": "live",
+    "laerer": [],
+    "ikon": "/ikoner/julebrus.webp",
+    "farge": [
+      "#e0303f",
+      "#0b1e3d"
+    ],
+    "intern": true,
+    "repo": "oyvindnilsoks-web/dashbord",
+    "lesMer": {
+      "ingress": "Hvilken julebrus er best? Verten skjenker én brus om gangen uten å si hva det er. Alle smaker, gir karakter på mobilen, og når alle har stemt, avsløres brusen med konfetti. Resultatlista og statistikken oppdateres fortløpende på alle telefonene.",
+      "bruk": [
+        "Verten åpner Julebrustest, skriver navnet sitt og trykker «Start julebrustest». Da vises en QR-kode under «Inviter».",
+        "De andre skanner QR-koden (eller skriver koden på fire bokstaver) og skriver fornavnet sitt.",
+        "Verten skriver hvilken brus som serveres og trykker «Server brus». Navnet er hemmelig for alle andre.",
+        "Alle, også verten, gir karakter fra 1 til 10. Du kan ombestemme deg helt til alle har stemt.",
+        "Når siste stemme kommer inn, avsløres brusen med snitt og alles karakterer. Så serverer verten neste.",
+        "Menyen nederst bytter mellom «Smak», «Statistikk» og «Inviter». På en stor skjerm vises smaking og statistikk side om side."
+      ],
+      "tips": [
+        "Har noen gått fra bordet? Verten kan sette dem på pause under «Inviter», så runden ikke venter på dem. Knappen «Avslør nå» avslører uten å vente.",
+        "Sett en PC eller TV på samme kode, så har dere en storskjerm med resultatlista mens dere smaker.",
+        "Fornavn og karakterer lagres på en server i EU (Supabase) og slettes automatisk etter 14 dager uten bruk."
+      ],
+      "skjermbilder": [
+        {
+          "bilde": "/skjermbilder/julebrus-1.webp",
+          "tekst": "Brusen avsløres og statistikken oppdateres på storskjerm"
+        },
+        {
+          "bilde": "/skjermbilder/julebrus-2.webp",
+          "tekst": "På mobilen: gi karakter, se avsløringen og resultatlista"
+        }
+      ]
+    }
   }
 ]
