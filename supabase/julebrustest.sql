@@ -563,3 +563,48 @@ grant execute on function public.tavla_brus_sorter(text, uuid) to anon, authenti
 grant execute on function public.tavla_brus_lagre_sort(text, uuid, bigint, text, text, boolean) to anon, authenticated;
 grant execute on function public.tavla_brus_slett_sort(text, uuid, bigint) to anon, authenticated;
 grant execute on function public.tavla_brus_bilde(text, integer, uuid) to anon, authenticated;
+
+-- ---------------- Tidligere tester (med passordet, uten kode) ----------------
+-- Verten skriver startpassordet og får en liste over testene som finnes (de siste 90 dagene),
+-- med verten, antall deltakere og brus og vinneren. Fra lista kan verten se resultatet
+-- (tavlevisningen, bare lesing) eller åpne testen igjen som vert med tavla_brus_ta_over.
+-- Koder vises bare til den som kan passordet; ingen nøkler returneres.
+create or replace function public.tavla_brus_tidligere(p_passord text)
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+begin
+  if not exists (select 1 from public.tavla_brus_innstilling
+                  where nokkel = 'startpassord' and verdi = crypt(coalesce(p_passord, ''), verdi)) then
+    perform pg_sleep(1);
+    return jsonb_build_object('ok', false, 'feil', 'passord');
+  end if;
+  return jsonb_build_object('ok', true, 'tester', coalesce((
+    select jsonb_agg(x order by x->>'oppdatert' desc)
+    from (
+      select jsonb_build_object(
+        'kode', t.kode,
+        'opprettet', t.opprettet,
+        'oppdatert', t.oppdatert,
+        'avsluttet', t.avsluttet is not null,
+        'vert', (select d.navn from public.tavla_brus_deltaker d where d.kode = t.kode order by d.id limit 1),
+        'deltakere', (select count(*) from public.tavla_brus_deltaker d where d.kode = t.kode),
+        'runder', (select count(*) from public.tavla_brus_runde r where r.kode = t.kode),
+        'vinner', (
+          select jsonb_build_object('navn', r.navn, 'snitt', round(avg(s.karakter)::numeric, 1))
+          from public.tavla_brus_runde r
+          join public.tavla_brus_stemme s on s.kode = r.kode and s.nr = r.nr
+          where r.kode = t.kode and r.avslort
+          group by r.nr, r.navn
+          order by avg(s.karakter) desc, r.nr
+          limit 1
+        )
+      ) as x
+      from public.tavla_brus_test t
+      where t.oppdatert > now() - interval '90 days'
+      order by t.oppdatert desc
+      limit 50
+    ) liste
+  ), '[]'::jsonb));
+end;
+$$;
+revoke all on function public.tavla_brus_tidligere(text) from public;
+grant execute on function public.tavla_brus_tidligere(text) to anon, authenticated;

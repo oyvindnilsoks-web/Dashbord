@@ -32,6 +32,21 @@ export const bliMed = (kode: string, navn: string, fortsett = false) =>
 export const taOver = (kode: string, navn: string, passord: string) =>
   rpc<Svar & { kode: string; vert: string; id: number; token: string; navn: string }>('tavla_brus_ta_over', { p_kode: kode, p_navn: navn, p_passord: passord })
 
+export interface TidligereTest {
+  kode: string
+  opprettet: string
+  oppdatert: string
+  avsluttet: boolean
+  vert: string | null
+  deltakere: number
+  runder: number
+  vinner: { navn: string; snitt: number } | null
+}
+
+/** Alle tester de siste 90 dagene, for den som kan startpassordet (ingen kode trengs). */
+export const tidligereTester = (passord: string) =>
+  rpc<Svar & { tester?: TidligereTest[] }>('tavla_brus_tidligere', { p_passord: passord })
+
 export type HentSvar = (Svar & { uendret: true; versjon: number }) | (Svar & Tilstand & { uendret?: undefined })
 
 export const hentTest = (kode: string, versjon: number, token: string | null) =>

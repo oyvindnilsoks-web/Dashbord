@@ -265,11 +265,7 @@ function Start() {
         </a>
       </section>
 
-      <section style={KORT}>
-        <h2 style={h2}>🔁 Åpne en tidligere test (del 2)</h2>
-        <p style={dempet}>Har du koden til en test som er avsluttet? Se resultatet, eller åpne den igjen som vert og fortsett der dere slapp. Alle brus og karakterer er med videre.</p>
-        <TaOver />
-      </section>
+      <TidligereTester />
 
       {tidligere.length > 0 && (
         <section style={KORT}>
@@ -290,6 +286,110 @@ function Start() {
         Fornavnene og karakterene lagres på en server i EU og slettes automatisk etter 90 dager uten bruk.
       </p>
     </main>
+  )
+}
+
+/** Tidligere tester med bare passordet: se resultatet eller åpne testen igjen som vert (del 2). */
+function TidligereTester() {
+  const [passord, setPassord] = useState('')
+  const [liste, setListe] = useState<api.TidligereTest[] | null>(null)
+  const [feil, setFeil] = useState('')
+  const [jobber, setJobber] = useState(false)
+  const [apner, setApner] = useState<string | null>(null)
+  const [medKode, setMedKode] = useState(false)
+
+  async function hent() {
+    setJobber(true)
+    setFeil('')
+    try {
+      const s = await api.tidligereTester(passord)
+      if (!s.ok) return setFeil(feilmelding(s.feil))
+      setListe(s.tester ?? [])
+    } catch {
+      setFeil(feilmelding(null))
+    } finally {
+      setJobber(false)
+    }
+  }
+
+  async function apneSomVert(t: api.TidligereTest) {
+    const n = rensNavn(t.vert ?? '') || 'Vert'
+    setApner(t.kode)
+    setFeil('')
+    try {
+      const s = await api.taOver(t.kode, n, passord)
+      if (!s.ok) return setFeil(feilmelding(s.feil))
+      api.lagrePlass(s.kode, { id: s.id, token: s.token, navn: s.navn, vert: s.vert })
+      location.hash = `#julebrus/${s.kode}`
+    } catch {
+      setFeil(feilmelding(null))
+    } finally {
+      setApner(null)
+    }
+  }
+
+  const dato = (iso: string) => new Date(iso).toLocaleDateString('nb-NO', { day: 'numeric', month: 'long', year: 'numeric' })
+
+  return (
+    <section style={KORT}>
+      <h2 style={h2}>🔁 Tidligere tester og resultater</h2>
+      <p style={dempet}>Skriv passordet, så ser du alle testene. Du trenger ikke koden. Se resultatet, eller åpne testen igjen som vert og fortsett der dere slapp (del 2). Alle brus og karakterer er med videre.</p>
+      {liste === null ? (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            hent()
+          }}
+          style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}
+        >
+          <input value={passord} onChange={(e) => setPassord(e.target.value)} placeholder="Passord" type="password" aria-label="Passord for tidligere tester" autoComplete="current-password" style={{ ...felt, flex: '1 1 160px' }} />
+          <button type="submit" disabled={jobber || !passord} style={knapp(GULL, '#3a2500')}>
+            {jobber ? 'Henter …' : 'Vis testene'}
+          </button>
+        </form>
+      ) : liste.length === 0 ? (
+        <p style={dempet}>Det finnes ingen tester de siste 90 dagene.</p>
+      ) : (
+        <div style={{ display: 'grid', gap: 10 }}>
+          {liste.map((t) => (
+            <div key={t.kode} style={{ border: '1px solid rgba(255,255,255,.18)', borderRadius: 14, padding: '12px 14px', background: 'rgba(0,0,0,.18)', display: 'grid', gap: 8 }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '4px 12px' }}>
+                <b style={{ letterSpacing: '.2em', fontSize: '1.15rem' }}>{t.kode}</b>
+                <span>{dato(t.opprettet)}</span>
+                {t.vert && <span style={{ color: 'rgba(255,255,255,.72)' }}>⭐ {t.vert}</span>}
+                <span style={{ color: 'rgba(255,255,255,.72)' }}>
+                  {t.deltakere} med · {t.runder} brus
+                </span>
+                <span style={{ color: t.avsluttet ? GULL : GRONN, fontWeight: 700 }}>{t.avsluttet ? '🏁 Avsluttet' : '● Pågår'}</span>
+              </div>
+              {t.vinner && (
+                <div>
+                  🏆 <b>{t.vinner.navn}</b> <span style={{ color: 'rgba(255,255,255,.72)' }}>({String(t.vinner.snitt).replace('.', ',')})</span>
+                </div>
+              )}
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <a href={`#julebrus/${t.kode}/tv`} style={{ ...knapp('rgba(255,255,255,.12)', '#fff'), textDecoration: 'none', display: 'inline-block' }}>
+                  📊 Se resultatet
+                </a>
+                <button onClick={() => apneSomVert(t)} disabled={apner !== null} style={knapp(GULL, '#3a2500')}>
+                  {apner === t.kode ? 'Åpner …' : '⭐ Åpne som vert'}
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      {feil && <div style={{ marginTop: 10 }}><Feil>{feil}</Feil></div>}
+      <div style={{ marginTop: 12 }}>
+        {medKode ? (
+          <TaOver />
+        ) : (
+          <button onClick={() => setMedKode(true)} style={{ background: 'none', border: 0, padding: 0, color: 'rgba(255,255,255,.72)', textDecoration: 'underline', cursor: 'pointer', font: 'inherit' }}>
+            Har du koden og vil bruke et annet navn?
+          </button>
+        )}
+      </div>
+    </section>
   )
 }
 
