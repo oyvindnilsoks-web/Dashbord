@@ -4,11 +4,12 @@
 -- Flyt: verten oppretter en test og får en kode (4 bokstaver) + en hemmelig vertsnøkkel.
 -- Deltakerne skanner QR-koden, skriver fornavnet og får en hemmelig deltakernøkkel.
 -- Verten serverer én brus om gangen (navnet holdes skjult), alle gir karakter 1–10,
--- og brusen avsløres automatisk når alle aktive deltakere har stemt (eller når verten tvinger det).
+-- og runden avsløres automatisk når alle aktive deltakere har stemt (eller når verten tvinger det).
+-- Hvilken brus det var, vises først når verten avslutter testen.
 --
 -- Sikkerhet: tabellene har RLS uten policyer, så ingen kan lese eller skrive dem direkte.
 -- Alt går via SECURITY DEFINER-funksjonene under. Nøklene returneres aldri fra tavla_brus_hent.
--- Brusnavn og enkeltkarakterer i en runde vises først når runden er avslørt.
+-- Enkeltkarakterer i en runde vises når runden er avslørt. Brusnavn og logo vises først når testen er avsluttet.
 -- Tester som ikke er brukt på 90 dager slettes når noen oppretter en ny (så en test kan få en «del 2» senere).
 
 create table if not exists public.tavla_brus_test (
@@ -205,8 +206,9 @@ begin
                'nr', r.nr,
                'avslort', r.avslort,
                'tid', r.opprettet,
-               'navn', case when r.avslort then r.navn end,
-               'bilde', case when r.avslort then (
+               -- Navnet og logoen holdes hemmelig til verten avslutter testen. Før det heter rundene «Brus 1», «Brus 2» …
+               'navn', case when r.avslort and t.avsluttet is not null then r.navn end,
+               'bilde', case when r.avslort and t.avsluttet is not null then (
                           select (extract(epoch from b.oppdatert) * 1000)::bigint from public.tavla_brus_sort b
                            where b.kode = t.kode and lower(b.navn) = lower(r.navn) and b.bilde is not null) end,
                'stemt', coalesce((select jsonb_agg(s.deltaker order by s.deltaker)
@@ -551,7 +553,7 @@ begin
   if not found then
     return jsonb_build_object('ok', false, 'feil', 'ukjent');
   end if;
-  if not r.avslort and not exists (select 1 from public.tavla_brus_test where kode = r.kode and vert = p_vert) then
+  if not exists (select 1 from public.tavla_brus_test where kode = r.kode and (avsluttet is not null or vert = p_vert)) then
     return jsonb_build_object('ok', false, 'feil', 'skjult');
   end if;
   select bilde into v_bilde from public.tavla_brus_sort where kode = r.kode and lower(navn) = lower(r.navn);

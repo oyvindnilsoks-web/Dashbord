@@ -231,7 +231,7 @@ function Resultatliste({ t, liste }: { t: Tilstand; liste: BrusSlutt[] }) {
             <div style={{ minWidth: 0 }}>
               <div style={{ fontWeight: 800, overflowWrap: 'anywhere', display: 'flex', alignItems: 'center', gap: 8 }}>
                 <BrusMini t={t} nr={b.nr} storrelse={30} />
-                <span>{b.navn}</span> <span style={{ fontWeight: 500, color: 'rgba(255,255,255,.6)', fontSize: '.85rem' }}>· brus #{b.nr}</span>
+                <span>{b.navn}</span> <span style={{ fontWeight: 500, color: 'rgba(255,255,255,.6)', fontSize: '.85rem' }}>· brus {b.nr}</span>
               </div>
               <div style={{ height: 10, borderRadius: 99, background: 'rgba(255,255,255,.1)', margin: '4px 0', overflow: 'hidden' }}>
                 <div className="jb-vekst" style={{ height: '100%', width: `${b.snitt * 10}%`, background: `linear-gradient(90deg, ${karakterFarge(b.snitt)}, ${karakterFarge(Math.min(10, b.snitt + 2))})`, borderRadius: 99 }} />
