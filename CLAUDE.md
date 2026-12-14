@@ -14,6 +14,7 @@ All UI-tekst og alle identifikatorer er på norsk bokmål.
   Unntak: Julebrustest (`#julebrus`, familiebruk) lagrer fornavn og karakterer i Supabase (EU) via funksjonene i
   `supabase/julebrustest.sql` (RLS uten policyer, slettes etter 90 dager). SQL-en legges inn direkte, ikke via Netlify.
   Bruslista og logobildene (`tavla_brus_sort`, JPEG som data-URL, maks ca. 380 kB) ser bare verten; andre får bildet via `tavla_brus_bilde` først når runden er avslørt.
+  Tidligere tester: `tavla_brus_tidligere(passord)` lister testene (90 dager) med startpassordet, uten kode; derfra «Se resultatet» (tavlevisning) eller «Åpne som vert» (`tavla_brus_ta_over` med vertsnavnet).
   Tavlevisning (kun lesing, ingen deltaker): `#julebrus/tv` (kodeinngang) og `#julebrus/KODE/tv` (`src/verktoy/JulebrusTv.tsx`).
 - `src/components/` — UI med inline style-objekter og tokens via `var(--color-*)` (definert i `src/styles.css`).
 
