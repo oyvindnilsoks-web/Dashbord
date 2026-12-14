@@ -874,7 +874,7 @@ function AktivRunde({ t, r, plass, skjult, oppdater }: { t: Tilstand; r: Runde; 
     <section className="jb-skjenk" style={{ ...KORT, textAlign: 'center', display: 'grid', gap: 14 }}>
       <div>
         <div style={{ color: GULL, fontWeight: 800, letterSpacing: '.2em', fontSize: '.85rem' }}>RUNDE {r.nr}</div>
-        <h2 style={{ ...h2, fontSize: 'clamp(2rem, 7vw, 3rem)', margin: '4px 0 14px' }}>Brus #{r.nr}</h2>
+        <h2 style={{ ...h2, fontSize: 'clamp(2rem, 7vw, 3rem)', margin: '4px 0 14px' }}>Brus {r.nr}</h2>
         <Glass storrelse={110} />
         <p style={{ ...dempet, margin: '12px 0 0' }}>Hemmelig brus! Smak, og gi karakter fra 1 til 10.</p>
       </div>
@@ -1125,7 +1125,7 @@ export function Avsloring({ t, r, stor }: { t: Tilstand; r: Runde; stor?: boolea
         <div key={tall} className="jb-tall" style={{ font: `900 ${stor ? '9rem' : '5rem'}/1 var(--font-display, inherit)`, color: GULL, textShadow: `0 0 30px ${GULL}` }}>
           {tall}
         </div>
-        <p style={{ ...dempet, margin: 0, fontSize: stor ? '1.8rem' : undefined }}>Brus #{r.nr} var …</p>
+        <p style={{ ...dempet, margin: 0, fontSize: stor ? '1.8rem' : undefined }}>{r.navn ? `Brus ${r.nr} var …` : `Brus ${r.nr} fikk …`}</p>
       </section>
     )
   }
@@ -1141,7 +1141,7 @@ export function Avsloring({ t, r, stor }: { t: Tilstand; r: Runde; stor?: boolea
       )}
       {animer && <Konfetti />}
       {animer && <div className="jb-straaler" aria-hidden="true" />}
-      <div style={{ color: GULL, fontWeight: 800, letterSpacing: '.2em', fontSize: stor ? '1.3rem' : '.85rem' }}>BRUS #{r.nr} VAR …</div>
+      <div style={{ color: GULL, fontWeight: 800, letterSpacing: '.2em', fontSize: stor ? '1.3rem' : '.85rem' }}>{r.navn ? `BRUS ${r.nr} VAR …` : 'ALLE HAR STEMT!'}</div>
       {bilde && (
         <img
           src={bilde}
@@ -1225,13 +1225,13 @@ function Server({ t, plass, oppdater }: { t: Tilstand; plass: api.MinPlass; oppd
   return (
     <section style={{ ...KORT, border: `1px dashed ${GULL}`, display: 'grid', gap: 12 }}>
       <div>
-        <h2 style={h2}>⭐ Server brus #{nr}</h2>
+        <h2 style={h2}>⭐ Server brus {nr}</h2>
         <p style={{ ...dempet, margin: 0 }}>{harListe ? 'Trykk på brusen du skjenker nå. Bare du ser lista.' : 'Skriv inn alle brusene dere har først (gjerne med bilde av logoen), så trykker du bare på den du skjenker.'}</p>
       </div>
       <Brusliste t={t} plass={plass} sorter={sorter} last={last} valgt={valgt} velg={(n) => setValgt((v) => (v === n ? null : n))} />
       {valgt && (
         <button onClick={() => send(valgt)} disabled={jobber} className="jb-pop" style={{ ...knapp(GULL, '#3a2500'), fontSize: '1.15rem', padding: 16 }}>
-          {jobber ? 'Skjenker …' : `Server ${valgt} som brus #${nr} 🥤`}
+          {jobber ? 'Skjenker …' : `Server ${valgt} som brus ${nr} 🥤`}
         </button>
       )}
       {!skriv ? (
@@ -1248,7 +1248,7 @@ function Server({ t, plass, oppdater }: { t: Tilstand; plass: api.MinPlass; oppd
         >
           <input value={navn} onChange={(e) => setNavn(e.target.value)} placeholder="F.eks. Mack julebrus" maxLength={40} aria-label="Hvilken brus" autoComplete="off" style={felt} />
           <button type="submit" disabled={jobber} style={knapp(GULL, '#3a2500')}>
-            {jobber ? 'Skjenker …' : `Server brus #${nr} 🥤`}
+            {jobber ? 'Skjenker …' : `Server brus ${nr} 🥤`}
           </button>
         </form>
       )}
@@ -1312,7 +1312,7 @@ function Brusliste({
                   </span>
                 )}
                 <span style={{ fontWeight: 800, lineHeight: 1.15, overflowWrap: 'anywhere' }}>{b.navn}</span>
-                {servert && <span style={{ fontSize: '.78rem', color: GULL }}>✓ servert som #{b.servert.join(', #')}</span>}
+                {servert && <span style={{ fontSize: '.78rem', color: GULL }}>✓ servert som brus {b.servert.join(', ')}</span>}
               </button>
               {velg && (
                 <button
@@ -1521,7 +1521,7 @@ function Avslutt({ t, plass, oppdater }: { t: Tilstand; plass: api.MinPlass; opp
           <h2 style={{ ...h2, margin: 0 }}>🏁 Avslutte testen?</h2>
           <p style={{ ...dempet, margin: 0 }}>
             Alle får opp sluttresultatet med all statistikk etter {antall} brus.
-            {aktiv ? ` Brus #${aktiv.nr} avsløres nå, med karakterene som er gitt.` : ''} Du kan åpne testen igjen etterpå.
+            {aktiv ? ` Brus ${aktiv.nr} avsluttes med karakterene som er gitt.` : ''} Da får alle se hvilken brus som var hvilken. Du kan åpne testen igjen etterpå.
           </p>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             <button onClick={avslutt} disabled={jobber} style={knapp(ROD, '#fff')}>

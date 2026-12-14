@@ -257,7 +257,7 @@ function Smaking({ t, r }: { t: Tilstand; r: Runde }) {
       <div style={{ textAlign: 'center', display: 'grid', gap: '1.6vh', justifyItems: 'center' }}>
         <div style={{ color: GULL, fontWeight: 800, letterSpacing: '.25em', fontSize: '1.1rem' }}>RUNDE {r.nr}</div>
         <Glass storrelse={glass} />
-        <div style={{ fontSize: '3.6rem', fontWeight: 900, lineHeight: 1 }}>Brus #{r.nr}</div>
+        <div style={{ fontSize: '3.6rem', fontWeight: 900, lineHeight: 1 }}>Brus {r.nr}</div>
         <div style={{ fontSize: '1.2rem', color: 'rgba(255,255,255,.75)' }}>Hemmelig brus 🤫</div>
       </div>
       <div style={{ display: 'grid', gap: '2vh', minWidth: 0 }}>

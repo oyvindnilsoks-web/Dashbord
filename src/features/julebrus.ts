@@ -16,7 +16,7 @@ export interface Stemme {
 export interface Runde {
   nr: number
   avslort: boolean
-  navn: string | null // skjult (null) til runden er avslørt
+  navn: string | null // skjult (null) til testen er avsluttet
   stemt: number[] // hvem som har stemt (alltid synlig)
   stemmer: Stemme[] | null // karakterene (først når runden er avslørt)
   tid?: string // når brusen ble servert (ISO-tid)
@@ -106,7 +106,7 @@ export function formatSnitt(x: number): string {
 }
 
 export function brusNavn(r: Runde): string {
-  return r.navn ?? `Brus #${r.nr}`
+  return r.navn ?? `Brus ${r.nr}`
 }
 
 /** Avslørte brus sortert fra best til dårligst (likt snitt: flest stemmer, så lavest nr). */
