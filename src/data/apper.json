@@ -485,6 +485,35 @@
     }
   },
   {
+    "id": "visma",
+    "navn": "VISMA-koder",
+    "kort": "Søkbar oversikt over VISMA-koder for Steinkjer kommune: stillingskoder, ansettelsestyper, LTA-typer, fraværstyper og HR-kontotyper. Koder som ikke er avklart, er tydelig merket.",
+    "fag": ["administrasjon"],
+    "trinn": "Alle",
+    "status": "live",
+    "url": "https://digitavla.netlify.app/visma/",
+    "laerer": [],
+    "ikon": "/ikoner/visma.webp",
+    "farge": ["#2a8a9a", "#2d3a7e"],
+    "repo": "oyvindnilsoks-web/dashbord",
+    "lesMer": {
+      "ingress": "Oppslagsverk for de som fører lønn og fravær i VISMA. Finn riktig VISMA-kode ut fra den gamle koden eller navnet, uten å lete i regneark. Siden er én fil uten innlogging og virker like godt på mobil.",
+      "bruk": [
+        "Velg fane: stillingskoder, ansettelsestyper, LTA-typer, fraværstyper eller HR-kontotyper.",
+        "Skriv gammel kode, VISMA-kode eller et ord fra navnet i søkefeltet. Tallet på hver fane viser hvor mange treff som ligger der.",
+        "Koder merket «⚠ Avklares» er ikke bekreftet ennå. Kryss av for «Vis bare Avklares» for å se alle som gjenstår."
+      ],
+      "tips": [
+        "Søk med flere ord for å snevre inn, for eksempel «vikar lærer».",
+        "Fakturering er ikke med i oversikten."
+      ],
+      "skjermbilder": [
+        { "bilde": "/skjermbilder/visma-1.webp", "tekst": "Søk på «lektor» i stillingskodene" },
+        { "bilde": "/skjermbilder/visma-2.webp", "tekst": "HR-kontotyper som står som «Avklares»" }
+      ]
+    }
+  },
+  {
     "id": "speakingwheel",
     "navn": "Speaking Wheel",
     "kort": "Aktivitetshjul for muntlig engelsk på 5.–7. trinn: snurr hjulet, og elevene svarer i par eller i plenum. Spørsmålene kan du endre selv.",

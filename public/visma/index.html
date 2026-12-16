@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#11151c">
+  <title>VISMA-koder – Steinkjer kommune</title>
+  <link rel="icon" href="/ikoner/visma.webp" type="image/webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+  <style>
+    /* Samme design-tokens som Tavla (src/styles.css). Siden er helt statisk: all data ligger i denne fila. */
+    :root {
+      --color-bakgrunn: #11151c;
+      --color-tekst: #f3f5f8;
+      --color-dempet: rgba(243, 245, 248, 0.68);
+      --color-svak: rgba(243, 245, 248, 0.5);
+      --color-glass: rgba(255, 255, 255, 0.08);
+      --color-glass-kant: rgba(255, 255, 255, 0.13);
+      --color-ark: #1a2029;
+      --color-fokus: #7cc4ff;
+      --color-live: #5fd39a;
+      --color-avklares: #ffb44d;
+      --color-avklares-bg: rgba(255, 160, 50, 0.16);
+      --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+      --font-tekst: 'Figtree', ui-sans-serif, system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font: 16px/1.5 var(--font-tekst);
+      color: var(--color-tekst);
+      background:
+        radial-gradient(60% 70% at 12% 8%, #1f5e5a 0%, transparent 60%),
+        radial-gradient(50% 60% at 90% 18%, #3b2f6e 0%, transparent 65%),
+        radial-gradient(70% 60% at 60% 105%, #6b3a1e 0%, transparent 60%),
+        var(--color-bakgrunn);
+      background-attachment: fixed;
+    }
+    button, input { font: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid var(--color-fokus); outline-offset: 3px; }
+    main {
+      max-width: 980px; margin: 0 auto;
+      padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 48px max(16px, env(safe-area-inset-left));
+    }
+    .tilbake { display: inline-block; color: var(--color-dempet); text-decoration: none; font-size: 15px; margin-bottom: 14px; }
+    .tilbake:hover { color: var(--color-tekst); }
+    h1 { font: 700 clamp(26px, 6vw, 38px)/1.1 var(--font-display); margin: 0 0 6px; letter-spacing: -0.01em; }
+    .ingress { color: var(--color-dempet); margin: 0 0 18px; max-width: 62ch; }
+    .glass { background: var(--color-glass); border: 1px solid var(--color-glass-kant); border-radius: 18px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+
+    .verktoylinje {
+      position: sticky; top: 0; z-index: 5;
+      padding: 10px 12px 6px; margin: 0 -12px 4px; border-radius: 0 0 18px 18px;
+      background: rgba(17, 21, 28, 0.78); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    }
+    .sok { display: flex; gap: 8px; }
+    .sok input {
+      flex: 1; min-width: 0; padding: 12px 16px; border-radius: 14px;
+      border: 1px solid var(--color-glass-kant); background: var(--color-ark); font-size: 17px;
+    }
+    .sok input::placeholder { color: var(--color-svak); }
+    .knapp {
+      border: 1px solid var(--color-glass-kant); background: var(--color-glass); border-radius: 14px;
+      padding: 0 16px; cursor: pointer; min-height: 44px;
+    }
+    .knapp:hover { background: rgba(255,255,255,.14); }
+    .faner { display: flex; gap: 8px; overflow-x: auto; padding: 10px 2px 4px; scrollbar-width: none; }
+    .faner::-webkit-scrollbar { display: none; }
+    .fane {
+      flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 40px;
+      padding: 6px 14px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+      border: 1px solid var(--color-glass-kant); background: var(--color-glass); font-weight: 500;
+    }
+    .fane[aria-selected="true"] { background: var(--color-tekst); color: var(--color-bakgrunn); border-color: var(--color-tekst); }
+    .tall { font: 500 12px var(--font-mono); padding: 1px 7px; border-radius: 999px; background: rgba(255,255,255,.12); }
+    .fane[aria-selected="true"] .tall { background: rgba(17,21,28,.14); }
+    .tall.null { opacity: .45; }
+    .varsel { background: var(--color-avklares); color: #241400; }
+    .fane[aria-selected="true"] .varsel { background: #c46a00; color: #fff; }
+
+    .info { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 10px 2px 10px; font-size: 14px; color: var(--color-dempet); }
+    .bryter { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+    .bryter input { width: 20px; height: 20px; accent-color: var(--color-avklares); margin: 0; }
+
+    .liste { overflow: hidden; }
+    .rad, .hode {
+      display: grid; grid-template-columns: 110px 170px 1fr 130px; gap: 12px; align-items: start;
+      padding: 11px 18px; border-bottom: 1px solid var(--color-glass-kant);
+    }
+    .liste.uten-gruppe .rad, .liste.uten-gruppe .hode { grid-template-columns: 110px 170px 1fr; }
+    .liste.uten-gruppe .gruppe { display: none; }
+    .rad:last-child { border-bottom: 0; }
+    .hode .gruppe { color: inherit; font-size: inherit; }
+    .hode { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--color-svak); font-weight: 600; padding-block: 10px; }
+    .kode { font: 500 15px var(--font-mono); overflow-wrap: anywhere; }
+    .navn { overflow-wrap: anywhere; }
+    .gruppe { color: var(--color-dempet); font-size: 14px; }
+    .visma { font: 500 15px var(--font-mono); }
+    .visma.tom { color: var(--color-svak); }
+    .visma.merknad { font: 500 13px var(--font-tekst); color: var(--color-dempet); background: rgba(255,255,255,.08); padding: 2px 8px; border-radius: 8px; display: inline-block; }
+    .rad.avklares { background: var(--color-avklares-bg); box-shadow: inset 4px 0 0 var(--color-avklares); }
+    .merke {
+      display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
+      background: var(--color-avklares); color: #241400; font: 700 13px var(--font-tekst); letter-spacing: .01em;
+    }
+    .etikett { display: none; }
+    mark { background: rgba(124,196,255,.3); color: inherit; border-radius: 3px; padding: 0 1px; }
+    .tomt { padding: 28px 18px; text-align: center; color: var(--color-dempet); }
+    .forklaring { margin-top: 16px; padding: 14px 18px; font-size: 14px; color: var(--color-dempet); display: grid; gap: 6px; }
+    .forklaring b { color: var(--color-tekst); }
+
+    /* Mobil: hver kode blir et lite kort i stedet for en tabellrad. */
+    @media (max-width: 640px) {
+      .hode { display: none; }
+      .rad, .liste.uten-gruppe .rad {
+        grid-template-columns: 1fr auto; gap: 4px 12px; padding: 12px 14px;
+      }
+      .rad .kode { grid-column: 1; grid-row: 1; font-size: 16px; }
+      .rad .visma-celle { grid-column: 2; grid-row: 1; text-align: right; }
+      .rad .navn { grid-column: 1 / -1; grid-row: 2; }
+      .rad .gruppe { grid-column: 1 / -1; grid-row: 3; font-size: 13px; }
+      .etikett { display: inline; color: var(--color-svak); font: 500 12px var(--font-tekst); margin-right: 4px; }
+      .sok input { font-size: 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+<main>
+  <a class="tilbake" href="/">← Til Tavla</a>
+  <h1>VISMA-koder</h1>
+  <p class="ingress">Oversikt over koder for Steinkjer kommune (oppvekst). Søk på gammel kode, VISMA-kode eller navn. Koder merket <span class="merke">⚠ Avklares</span> er ikke bekreftet ennå og skal ikke brukes før de er avklart.</p>
+
+  <div class="verktoylinje">
+    <div class="sok">
+      <input id="sok" type="search" inputmode="search" placeholder="Søk på kode eller navn" autocomplete="off" aria-label="Søk etter kode eller navn">
+      <button id="tom" class="knapp" type="button">Tøm</button>
+    </div>
+    <div class="faner" id="faner" role="tablist" aria-label="Kategori"></div>
+  </div>
+
+  <div class="info">
+    <span id="status" aria-live="polite"></span>
+    <label class="bryter" id="bryterEtikett"><input type="checkbox" id="bareAvklares"> Vis bare «Avklares»</label>
+  </div>
+
+  <section class="liste glass" id="liste" role="tabpanel"></section>
+
+  <div class="forklaring glass">
+    <div><b>Kode</b> er koden fra det gamle systemet. <b>VISMA</b> er koden som skal brukes i VISMA.</div>
+    <div><span class="merke">⚠ Avklares</span> Koden er ikke bekreftet. Ikke bruk den før den er avklart.</div>
+    <div><b>Ikke i bruk</b>, <b>Settes inaktiv</b>, <b>Ikke aktuell</b>: koden skal ikke brukes videre. <b>–</b> betyr at det ikke er satt noen VISMA-kode.</div>
+    <div>Fakturering er ikke med i denne oversikten.</div>
+  </div>
+</main>
+
+<script>
+// Kilde: Øyvinds kodetabell for Steinkjer kommune. Felter: k = gammel kode, v = VISMA-kode eller merknad, n = navn, x = gruppe/konto.
+const DATA = {"Stillingskoder":[{"k":"6000","v":"","n":"Pensjonist","x":""},{"k":"6030","v":"","n":"Diverse lønn","x":""},{"k":"6272","v":"","n":"Assistent skole/SFO","x":""},{"k":"6559","v":"6559","n":"Konsulent (gammel kode)","x":""},{"k":"655920","v":"6559","n":"Konsulent i oppvekstetaten","x":""},{"k":"657290","v":"6572","n":"Assistent (Div. tilfeldig/ekstra/timelønn)","x":""},{"k":"6675","v":"6675","n":"Miljøterapeut (Gammel kode)","x":""},{"k":"667520","v":"6675","n":"Miljøterapeut i oppvekstetaten","x":""},{"k":"6863","v":"6863","n":"Sekretær (gammel kode)","x":""},{"k":"686320","v":"6863","n":"Sekretær i oppvekstetaten","x":""},{"k":"7003","v":"7003","n":"Arbeidsleder (gammel kode)","x":""},{"k":"751720","v":"7517","n":"Fagarbeider i oppvekstetaten","x":""},{"k":"7520","v":"7520","n":"Førstesekretær (gammel kode)","x":""},{"k":"752020","v":"7520","n":"Førstesekretær i oppvekstetaten","x":""},{"k":"7531","v":"7531","n":"Merkantil personale","x":""},{"k":"795100","v":"7951","n":"Rektor/leder","x":""},{"k":"795103","v":"7951","n":"Rektor grunnskole","x":""},{"k":"795405","v":"7954","n":"Fagleder grunnskole","x":""},{"k":"7955","v":"7954","n":"Fagleder","x":""},{"k":"796000","v":"7960","n":"Lærer (uten godkjent utdanning)","x":""},{"k":"796100","v":"7961","n":"Lærer","x":""},{"k":"796190","v":"7961","n":"Lærer (Div. tilfeldig/ekstra/timelønna)","x":""},{"k":"796200","v":"7962","n":"Adjunkt","x":""},{"k":"796300","v":"7963","n":"Adjunkt med tilleggsutdanning","x":""},{"k":"796500","v":"7965","n":"Lektor","x":""},{"k":"796600","v":"7966","n":"Lektor med tilleggsutdanning","x":""},{"k":"945420","v":"9454","n":"Arbeidsleder i oppvekstetaten","x":""},{"k":"990000","v":"","n":"Tilfeldig utbetaling (DUMMY)","x":""},{"k":"990011","v":"","n":"Student","x":""},{"k":"990015","v":"","n":"Pensjonist (annet)","x":""},{"k":"9951","v":"9951","n":"Leder (gammel kode)","x":""},{"k":"995100","v":"9951","n":"Rektor/leder","x":""},{"k":"GSI7960","v":"","n":"Førskolelærer u/videreutdanning","x":""},{"k":"GSI7961","v":"","n":"Førskolelærer m/videreutdanning","x":""},{"k":"657203","v":"6572","n":"Assistent SFO/skole","x":""},{"k":"657220","v":"6572","n":"Assistent oppvekst","x":""},{"k":"670900","v":"6709","n":"Barnehagelærer","x":""},{"k":"670901","v":"6709","n":"Førskolelærer I","x":""},{"k":"691220","v":"6912","n":"Tolk oppvekst","x":""},{"k":"700305","v":"7003","n":"Daglig leder SFO","x":""},{"k":"724920","v":"7249","n":"Ped.psyk.rådgiver oppvekst","x":""},{"k":"745106","v":"7451","n":"Daglig leder SFO m høgskole","x":""},{"k":"745320","v":"7453","n":"Fagleder oppvekst","x":""},{"k":"752320","v":"7523","n":"Spesialsykepleier oppvekst","x":""},{"k":"753120","v":"7531","n":"Saksbehandler oppvekst","x":""},{"k":"753420","v":"7534","n":"Sosionom oppvekst","x":""},{"k":"766620","v":"7666","n":"Lærling oppvekst","x":""},{"k":"771120","v":"7711","n":"Utdanningsstillinger oppvekst","x":""},{"k":"795101","v":"7951","n":"Assisterende rektor grunnskole","x":""},{"k":"795400","v":"7954","n":"Undervinsingsinspektør/fagleder","x":""},{"k":"795401","v":"7954","n":"Avdelingsleder grunnskole","x":""},{"k":"795403","v":"7954","n":"inspektør grunnskole","x":""},{"k":"796001","v":"7960","n":"Lærer uten godkjent utdanning","x":""},{"k":"796070","v":"7960","n":"Lærer uten godkjent utdanning kultur","x":""},{"k":"796101","v":"7961","n":"Lærer I","x":""},{"k":"796102","v":"7961","n":"Morsmålslærer","x":""},{"k":"796201","v":"7962","n":"Adjunkt I","x":""},{"k":"796301","v":"7963","n":"Adjunkt I med tilleggsutdanning","x":""},{"k":"796501","v":"7965","n":"Lektor I","x":""},{"k":"796601","v":"7966","n":"Lektor I med tilleggsutdanning","x":""},{"k":"820920","v":"8209","n":"Jordmor oppvekst","x":""},{"k":"845129","v":"8451","n":"Skolesjef","x":""},{"k":"847020","v":"8470","n":"Psykolog oppvekst","x":""},{"k":"945120","v":"9451","n":"Enhetsleder oppvekstetaten","x":""},{"k":"771020","v":"7710","n":"Tverrfaglig spesutd med høyskole","x":""},{"k":"681420","v":"6814","n":"Musikk og kulturskolelærer","x":""},{"k":"645520","v":"6455","n":"Vernepleier i oppvekstetaten","x":""},{"k":"763700","v":"7637","n":"Pedagogisk leder","x":""},{"k":"495500","v":"","n":"Assisterende leder","x":""},{"k":"655900","v":"6559","n":"Konsulent","x":""},{"k":"655902","v":"6559","n":"Førstekonsulent","x":""},{"k":"655911","v":"6559","n":"Koordinator/leder","x":""},{"k":"655990","v":"6559","n":"Konsulent Div. tilfeldig/ekstra","x":""},{"k":"657200","v":"6572","n":"Assistent","x":""},{"k":"657206","v":"6572","n":"Assistent","x":""},{"k":"657213","v":"6572","n":"Assistent (skole)","x":""},{"k":"667103","v":"6671","n":"Arbeidsterapeut (Barne- og ungdomsarbeid)","x":""},{"k":"667105","v":"6671","n":"Aktivitetsleder (Barne- og ungdomsarbeider)","x":""},{"k":"686300","v":"6863","n":"Sekretær","x":""},{"k":"686301","v":"6863","n":"Sekretær I","x":""},{"k":"686390","v":"6863","n":"Sekretær Div. tilfeldig/ekstra","x":""},{"k":"700390","v":"7003","n":"Arbeidsleder Div. tilfeldig/ekstra","x":""},{"k":"7961","v":"7961","n":"Lærer","x":""},{"k":"7962","v":"7962","n":"Adjunkt","x":""},{"k":"702420","v":"7024","n":"Barnepleier i oppvekstetaten","x":""},{"k":"7963","v":"7963","n":"Adjunkt med tilleggsutdanning","x":""},{"k":"707620","v":"7076","n":"Hjelpepleier Undervisning (skole/sfo, bhg, ppt)","x":""},{"k":"7196","v":"7196","n":"Kontormedarbeider","x":""},{"k":"7965","v":"7965","n":"Lektor","x":""},{"k":"719600","v":"7196","n":"Kontormedarbeider","x":""},{"k":"7966","v":"7966","n":"Lektor med tilleggsutdanning","x":""},{"k":"7960","v":"7960","n":"Lærer uten godkjent utdanning","x":""},{"k":"724900","v":"7249","n":"Ped.psyk.rådgiver","x":""},{"k":"0960","v":"","n":"Morsmålslærer","x":""},{"k":"724901","v":"7249","n":"Ped.psyk. rådgiver 1","x":""},{"k":"7954","v":"7954","n":"Avdelingsleder - Inspektør - Fagleder","x":""},{"k":"7024","v":"7024","n":"Barnepleier","x":""},{"k":"7451","v":"7451","n":"Leder","x":""},{"k":"6508","v":"6508","n":"Barnevernspedagog","x":""},{"k":"745100","v":"7451","n":"Leder","x":""},{"k":"7951","v":"7951","n":"Rektor","x":""},{"k":"6572","v":"6572","n":"Assistent","x":""},{"k":"745101","v":"7451","n":"Avdelingsleder","x":""},{"k":"745102","v":"7451","n":"Avdelingsleder (m.særaldersgrense)","x":""},{"k":"6709","v":"6709","n":"Barnehagelærer","x":""},{"k":"7517","v":"7517","n":"Fagarbeider","x":""},{"k":"745123","v":"7451","n":"Leder","x":""},{"k":"7666","v":"7666","n":"Lærling","x":""},{"k":"7637","v":"7637","n":"Pedagogisk leder","x":""},{"k":"745127","v":"7451","n":"Prosjektleder","x":""},{"k":"7522","v":"7522","n":"Spesialpedagog","x":""},{"k":"745136","v":"7451","n":"Styrer","x":""},{"k":"745137","v":"7451","n":"Styrer v/barnehage","x":""},{"k":"745190","v":"7451","n":"Leder Div. tilfeldig/ekstra","x":""},{"k":"7453","v":"7453","n":"Fagleder","x":""},{"k":"745300","v":"7453","n":"Fagleder","x":""},{"k":"751700","v":"7517","n":"Fagarbeider","x":""},{"k":"751702","v":"7517","n":"Fagarbeider med spesialutdanning","x":""},{"k":"751704","v":"7517","n":"Barne- og ungdomsarbeider","x":""},{"k":"751707","v":"7517","n":"Kontorfagarbeider","x":""},{"k":"751790","v":"7517","n":"Fagarbeider Div. tilfeldig/ekstra","x":""},{"k":"752000","v":"7520","n":"Førstesekretær","x":""},{"k":"752200","v":"7522","n":"Spesialpedagog","x":""},{"k":"752201","v":"7522","n":"Spesialpedagog I","x":""},{"k":"752202","v":"7522","n":"Logoped","x":""},{"k":"753490","v":"7534","n":"Sosionom Div. tilfeldig/ekstra","x":""},{"k":"763701","v":"7637","n":"Pedagogisk leder I","x":""},{"k":"766600","v":"7666","n":"Lærling","x":""},{"k":"771620","v":"7716","n":"Fagarbeider m/spesutd Undervisning (skole/sfo, bhg, ppt)","x":""},{"k":"771820","v":"7718","n":"Fagarbeider m/tillegg Undervisning (skole/sfo, bhg, ppt)","x":""},{"k":"8451","v":"8451","n":"Leder","x":""},{"k":"845100","v":"8451","n":"Leder","x":""},{"k":"8530","v":"8530","n":"Rådgiver","x":""},{"k":"853000","v":"8530","n":"Rådgiver","x":""},{"k":"8711","v":"8711","n":"Utdanningsstillinger","x":""},{"k":"871100","v":"8711","n":"Utdanningsstllinger m.m","x":""},{"k":"871120","v":"8711","n":"Utdanningsstillinger Undervisning (skole/sfo, bhg, ppt)","x":""},{"k":"871190","v":"8711","n":"Utdanningsstillinger Div. tilfeldig/ekstra","x":""},{"k":"9451","v":"9451","n":"Leder","x":""},{"k":"945100","v":"9451","n":"Leder","x":""},{"k":"945190","v":"9451","n":"Leder Div. tilfeldig/ekstra","x":""},{"k":"9530","v":"8530","n":"Rådgiver","x":""},{"k":"9559","v":"6559","n":"Konsulent","x":""},{"k":"9954","v":"9954","n":"Assisterende rektor/avd. leder","x":""},{"k":"655913","v":"6559","n":"Konsulent","x":""},{"k":"657202","v":"6572","n":"Assistent i barnehage","x":""},{"k":"658320","v":"6583","n":"Pleiemedarbeider i oppvekstetaten","x":""},{"k":"681400","v":"6814","n":"Musikk og kulturskolelærer m høgskole","x":""},{"k":"706620","v":"7066","n":"Fysioterapeut i oppvekstetaten","x":""},{"k":"716820","v":"7168","n":"Sosialkurator i oppvekstetaten","x":""},{"k":"719620","v":"7196","n":"Kontormedarbeider i oppvekstetaten","x":""},{"k":"752220","v":"7522","n":"Spesialpedagog i oppvekstetaten","x":""},{"k":"752221","v":"7522","n":"Logoped","x":""},{"k":"753100","v":"7531","n":"Saksbehandler","x":""},{"k":"761720","v":"7617","n":"Spesialfysioterapeut i oppvekstetaten","x":""},{"k":"771100","v":"7711","n":"Utdanningsstillinger m.m","x":""},{"k":"771600","v":"7716","n":"Fagarbeider med spesialutdanning","x":""},{"k":"771920","v":"7719","n":"Fagarbeider m fagskoleutdanninf m særalder oppvekst","x":""},{"k":"845106","v":"8451","n":"Barnehagesjef","x":""},{"k":"845121","v":"8451","n":"Leder","x":""},{"k":"852720","v":"8527","n":"Lege (oppvekst)","x":""},{"k":"853020","v":"8530","n":"Rådgiver i oppvekstetaten","x":""},{"k":"945400","v":"9454","n":"Leder","x":""},{"k":"945401","v":"9454","n":"Avdelingsleder","x":""},{"k":"990013","v":"","n":"Arbeidstreningsplass","x":""},{"k":"990020","v":"","n":"Pensjoniststilling i oppvekstetaten","x":""},{"k":"995400","v":"9954","n":"Avd.leder/Undervisningsinsp./fagleder","x":""},{"k":"650800","v":"6508","n":"Barnevernspedagog","x":""},{"k":"645500","v":"6455","n":"Vernepleier","x":""},{"k":"657221","v":"6572","n":"Assistent i oppvekst","x":""},{"k":"771000","v":"7710","n":"Tverrfaglig Spes.Ped","x":""},{"k":"773320","v":"7733","n":"Spesialvernepleier i oppvekstavd.","x":""},{"k":"796002","v":"7960","n":"Undervisningsstilling uten godkjenning","x":""},{"k":"796092","v":"7960","n":"Undervisningsstilling uten godkjent utdanning","x":""},{"k":"681401","v":"6814","n":"Musikk og kulturskolelærer m høskole","x":""},{"k":"668421","v":"6685","n":"Miljøveileder","x":""},{"k":"796590","v":"7965","n":"Lektor U","x":""},{"k":"659920","v":"6599","n":"Spesialkonsulent i oppvekst","x":""},{"k":"796299","v":"7962","n":"Adjunkt - pensjonist","x":""},{"k":"657299","v":"6572","n":"Assisten i skole(pensjonistlønn)","x":""},{"k":"751799","v":"7517","n":"Pensjonist fagarbeider","x":""},{"k":"796399","v":"7963","n":"adjunkt m\\tillegg pensjonist","x":""},{"k":"771900","v":"7719","n":"Fagarbeider med fagskoleutdanning (med særaldersgrense)","x":""}],"Ansettelsestyper":[{"k":"PERMANENT","v":"F","n":"Fast ansettelse","x":""},{"k":"GENERAL","v":"M","n":"Midlertidig ansettelse","x":""},{"k":"SUBSTITUTE","v":"V","n":"Vikariat","x":""},{"k":"SEASONAL","v":"","n":"Sesongarbeid","x":""},{"k":"A","v":"F","n":"Fast","x":""},{"k":"PROJECT","v":"","n":"Prosjektarbeid","x":""},{"k":"O","v":"V","n":"Vikar","x":""},{"k":"G","v":"","n":"Engasjement","x":""},{"k":"L","v":"PF","n":"Foreldrepermisjon 100%","x":""},{"k":"N","v":"PU","n":"Ulønnet permisjon","x":""},{"k":"C","v":"L","n":"Lærlinger","x":""},{"k":"D","v":"FV","n":"Folkevalgt","x":""},{"k":"H","v":"H","n":"Godtgjørelse","x":""},{"k":"I","v":"O","n":"Oppdragstaker","x":""},{"k":"K","v":"PF","n":"Foreldrepermisjon 80%","x":""},{"k":"J","v":"","n":"Pensjonistlønn","x":""},{"k":"M","v":"PM","n":"Permisjon lønnet","x":""},{"k":"P","v":"Ikke i bruk","n":"Ferievikar","x":""},{"k":"Q","v":"Ikke i bruk","n":"Vikar foreldrepermisjon","x":""},{"k":"R","v":"Ikke i bruk","n":"Vikar foreldrepermisjon 100%","x":""},{"k":"S","v":"Ikke i bruk","n":"Sykevikar","x":""},{"k":"T","v":"Ikke i bruk","n":"Vikar for ulønnet permisjon","x":""},{"k":"U","v":"Ikke i bruk","n":"Beredskap brann","x":""},{"k":"w","v":"Ikke i bruk","n":"Vikar for lønnet permisjon","x":""},{"k":"X","v":"Ikke i bruk","n":"Avklaringspenger","x":""},{"k":"Y","v":"Ikke i bruk","n":"Støttekontakt","x":""},{"k":"Z","v":"Ikke i bruk","n":"Annet","x":""},{"k":"B","v":"T","n":"Timelønnet","x":""},{"k":"E","v":"M","n":"Midlertidig","x":""},{"k":"F","v":"","n":"Engasjement < 6mnd","x":""},{"k":"GE","v":"","n":"Engasjement > 6mnd","x":""},{"k":"S","v":"Ikke i bruk","n":"Vikar - sykdom","x":""},{"k":"T","v":"Ikke i bruk","n":"Vikar - ulønnet permisjon","x":""},{"k":"V","v":"Ikke i bruk","n":"Avlaster","x":""},{"k":"W","v":"Ikke i bruk","n":"Vikar - lønnet permisjon","x":""}],"LTA-typer":[{"k":"2000","v":"200","n":"Timelønn","x":"LTA Group 2"},{"k":"2001","v":"202","n":"Timelønn uten pensjon","x":"LTA Group 2"},{"k":"2010","v":"268","n":"Forskjøvet arbeidstid (50% av ordinær timelønn)","x":"LTA Group 2"},{"k":"2035","v":"385","n":"Bemannet leirskole (ukedag)","x":"LTA Group 4"},{"k":"2036","v":"Ikke i Visma sin standard","n":"Bemannet leirskole (helg)","x":"LTA Group 4"},{"k":"2040","v":"Se egen tabell under","n":"Vikartimer lærer","x":"LTA Group 1"},{"k":"2041","v":"Se egen tabell under","n":"Vikartimer lærer 100%","x":"LTA Group 1"},{"k":"2043","v":"Se egen tabell under","n":"Vikartimer 50%","x":"LTA Group 1"},{"k":"2044","v":"222","n":"vikartimer lærer pensjonist","x":"LTA Group 1"},{"k":"2101","v":"260","n":"overtid 50%","x":"LTA Group 2"},{"k":"2102","v":"261","n":"Overtid 100%","x":"LTA Group 2"},{"k":"2113","v":"265","n":"DIff overtid 130% 1/3","x":"LTA Group 2"},{"k":"2120","v":"247","n":"Delt dagsverk","x":"LTA Group 2"},{"k":"2135","v":"257","n":"taprt arbeidsfortjeneste uten feriepenger","x":"LTA Group 2"},{"k":"2136","v":"256","n":"Tapt arbeidsfortjeneste m/feriepenger","x":"LTA Group 2"},{"k":"2315","v":"Ikke i Visma sin standard","n":"Eksamensvakt","x":"LTA Group 2"},{"k":"2501","v":"241","n":"Kveld- og nattillegg ikke turnus","x":"LTA Group 2"},{"k":"6000","v":"218","n":"Trekk- timer (timelønnet)","x":"LTA Group 2"},{"k":"6001","v":"Ikke i Visma sin standard","n":"Trekk- dager (mot fastlønn)","x":"LTA Group 2"},{"k":"6080","v":"212","n":"Trekk timer (mot fastlønn)","x":"LTA Group 2"},{"k":"2135","v":"257","n":"Tapt arbeidsfortjeneste u feriepenger","x":"LTA Group 4"},{"k":"2136","v":"256","n":"Tapt arbeidsfortjeneste m/feriepenger","x":"LTA Group 4"},{"k":"2320","v":"450","n":"Stipend trekkfritt","x":"LTA Group 4"},{"k":"2140","v":"255","n":"Møtegodtgjørelse","x":"LTA Group 4"},{"k":"6001","v":"Ikke i Visma sin standard","n":"Trekk- dager (mot fastlønn)","x":"LTA Group 4"},{"k":"6000","v":"218","n":"Trekk- timer (timelønnet)","x":"LTA Group 4"},{"k":"6080","v":"212","n":"Trekk timer (mot fastlønn)","x":"LTA Group 4"},{"k":"2690","v":"Må opprettes i Visma","n":"Voksenopplæringa Jobbsjangsen","x":"LTA Group 4"},{"k":"2045","v":"Ikke aktuell","n":"Vikartimer lærer 100% korona","x":"LTA Group 2"},{"k":"2046","v":"Ikke aktuell","n":"Vikartimer lærer Korona","x":"LTA Group 2"},{"k":"2047","v":"Ikke aktuell","n":"Timer lærer andre oppgaver 100% Korona","x":"LTA Group 2"},{"k":"2048","v":"Ikke aktuell","n":"Timer lærer andre oppgaver 100% Korona","x":"LTA Group 2"},{"k":"2048","v":"Ikke aktuell","n":"Timer lærer andre oppgaver Korona","x":"LTA Group 2"},{"k":"2049","v":"Ikke aktuell","n":"Timer lærer elevrettet arbeid Korona","x":"LTA Group 2"},{"k":"2104","v":"Ikke aktuell","n":"Overtid 200% Korona","x":"LTA Group 1"},{"k":"2105","v":"Ikke aktuell","n":"Overtid 300% Korona","x":"LTA Group 1"},{"k":"2125","v":"Ikke aktuell","n":"Ikke avviklet fridag Korona","x":"LTA Group 2"},{"k":"2104","v":"Ikke aktuell","n":"Timelønn + 200% korona","x":"LTA Group 2"},{"k":"2105","v":"Ikke aktuell","n":"Timelønn + 300% korona","x":"LTA Group 2"},{"k":"2125","v":"Ikke aktuell","n":"Ikke avviklet fridag korona","x":"LTA Group 2"},{"k":"2007","v":"Ikke aktuell","n":"(2007)Alle eks undervisningspersonale, ikke ordinær timelønn","x":"LTA Group 2"},{"k":"2112","v":"264","n":"2112 diff overtid 100%.","x":"LTA Group 2"},{"k":"2301","v":"254","n":"Honorar m\\feriepenger","x":"LTA Group 4"},{"k":"2103","v":"262","n":"Overtid 133%","x":"LTA Group 2"},{"k":"2111","v":"263","n":"Diff. Overtid 50%","x":"LTA Group 2"},{"k":"6083","v":"Ikke aktuell","n":"Trekk Vikartimer lærer(kodet fastlønn)","x":"LTA Group 2"},{"k":"2044","v":"222","n":"Vikartimer lærer(kodet fastlønn)","x":"LTA Group 2"}],"Fraværstyper":[{"k":"1010","v":"110","n":"(1010) Egenmelding","x":""},{"k":"2010","v":"190","n":"(2010) Sykt barn","x":""},{"k":"7020","v":"415","n":"(7020) Foreldrepenger 80%","x":""},{"k":"7021","v":"410","n":"(7021) Foreldrepenger 100%","x":""},{"k":"1010C","v":"Ikke aktuell","n":"(1010C) Coronarelatert egenmelding","x":""},{"k":"1020","v":"110","n":"(1020) Egenmelding med kronisksykdom","x":""},{"k":"1030","v":"120","n":"(1030) Syk med legemelding","x":""},{"k":"1030C","v":"Ikke aktuell","n":"(1030C) Coronarelatert sykemelding","x":""},{"k":"1040","v":"120","n":"(1040) Syk med legemelding Kronisk syk","x":""},{"k":"1060","v":"110","n":"(1060) Svangerskapsrelatert sykdom egenmelding","x":""},{"k":"1070","v":"121","n":"(1070) Svangerskapsrelatert sykdom, legemelding","x":""},{"k":"2010C","v":"Ikke aktuell","n":"(2010C) Coronarelatert sykdom","x":""},{"k":"2030","v":"190","n":"(2030) Barns sykdom-kronisk syk","x":""},{"k":"3010","v":"140","n":"(3010) Pleiepenger fra dag 1","x":""},{"k":"3030","v":"191","n":"(3030) Omsorgspenger fra dag 1","x":""},{"k":"4010","v":"","n":"(4010) Ferie med lønn","x":""},{"k":"4020","v":"","n":"(4020) Ferie uten lønn","x":""},{"k":"4030","v":"","n":"(4030) Ferie foregående år","x":""},{"k":"4040","v":"","n":"(4040) Ferie neste år","x":""},{"k":"4050","v":"","n":"(4050) Ferie under sykdom","x":""},{"k":"4210","v":"","n":"(4210) Ferie 6.uke","x":""},{"k":"5010","v":"950","n":"Velferdspermisjon med lønn","x":""},{"k":"5040","v":"940","n":"Tillitsverv","x":""},{"k":"5020","v":"","n":"Millitær/siviltjeneste","x":""},{"k":"5810","v":"940","n":"Andre permisjoner med lønn","x":""},{"k":"6010","v":"","n":"Utvidet svangerskapspermisjon uten lønn","x":""},{"k":"6040","v":"960","n":"Tillitsverv uten lønn","x":""},{"k":"6210","v":"640","n":"Utdanningspermisjon uten lønn","x":""},{"k":"6810","v":"960","n":"Andre permisjoner uten lønn","x":""},{"k":"7010","v":"410","n":"Foreldrepermisjonpermisjon 100%","x":""},{"k":"7020","v":"415","n":"Foreldrepermisjon 80%","x":""},{"k":"7210","v":"410","n":"Adopsjon 100%","x":""},{"k":"7220","v":"415","n":"Adopsjon 80%","x":""},{"k":"7410","v":"440","n":"Fedrekvote 100%","x":""},{"k":"7420","v":"445","n":"Fedrekvote 80%","x":""},{"k":"7630","v":"121","n":"Svangerskapspenger","x":""},{"k":"7830","v":"446","n":"Fars omsorgspermisjon 2 ukerv/fødsel","x":""},{"k":"8010","v":"","n":"Skoft","x":""},{"k":"8020","v":"","n":"Strek","x":""},{"k":"8030","v":"","n":"Avspasering","x":""},{"k":"5210","v":"","n":"Utdanningspermisjon med lønn","x":""}],"HR-kontotyper":[{"k":"10200","v":"102006","n":"(10200) Lønn til vikarer","x":"Account 1"},{"k":"10100","v":"101000","n":"(10100) Fastlønn","x":"Account 1"},{"k":"10300","v":"103000","n":"(10300) Lønn til ekstrahjelp","x":"Account 1"},{"k":"10101","v":"101003","n":"(10101) Fast tillegg","x":"Account 1"},{"k":"10102","v":"Avklares","n":"(10102) Faste tillegg uten pensjon","x":"Account 1"},{"k":"10103","v":"Settes inaktiv","n":"(10103) Kvelds- og nattillegg uten pensjon","x":"Account 1"},{"k":"10104","v":"Settes inaktiv","n":"(10104) Lørdag og søndagstillegg fast ansatt","x":"Account 1"},{"k":"10106","v":"101005","n":"(10106) Helligdagstillegg fastlønn","x":"Account 1"},{"k":"10201","v":"102001","n":"(10201) Sykevikar korttids","x":"Account 1"},{"k":"10202","v":"102003","n":"(10202) Ferievikar","x":"Account 1"},{"k":"10203","v":"Settes inaktiv","n":"(10203) Andre vikarer u/ref lønn","x":"Account 1"},{"k":"10204","v":"102002","n":"(10204) Lønn sykevikarer langtids/svanger.perm","x":"Account 1"},{"k":"10205","v":"Settes inaktiv","n":"(10205) Andre vikarer m ref lønn","x":"Account 1"},{"k":"10206","v":"102005","n":"(10206) periodisert variabel lønn","x":"Account 1"},{"k":"10207","v":"102004","n":"(10207) Kveld/natt og lør/søn-tillegg ekstrahjelp","x":"Account 1"},{"k":"10209","v":"Avklares","n":"(10209) Periodisert variabellønn","x":"Account 1"},{"k":"10301","v":"Settes inaktiv","n":"(10301) Lønn engasjement","x":"Account 1"},{"k":"10306","v":"103005","n":"(10306) Helligdagstillegg ekstrahjelp","x":"Account 1"},{"k":"10307","v":"103004","n":"(10307) Kveld/natt og lør/søn -tillegg ekstrahjelp","x":"Account 1"},{"k":"10400","v":"104000","n":"(10400) Overtidslønn","x":"Account 1"},{"k":"10500","v":"Settes inaktiv","n":"(10500) Annen lønn og trekkpliktige godtgjørelser","x":"Account 1"},{"k":"10501","v":"105002","n":"(10501)Lønn lærlinger","x":"Account 1"},{"k":"10502","v":"105004","n":"(10502) Arbeidsgodtgjørelse oppdragstakere","x":"Account 1"},{"k":"10503","v":"105003","n":"(10503) Avgiftspliktige honorarer","x":"Account 1"},{"k":"10504","v":"Avklares","n":"(10504) Lønn/godtgjørelse tillitsvalgte","x":"Account 1"},{"k":"10505","v":"Avklares","n":"(10505) Overskudd på godtgjørelse","x":"Account 1"},{"k":"2110","v":"2110","n":"Beitstad skole","x":"Account 2"},{"k":"2111","v":"2111","n":"Binde skole","x":"Account 2"},{"k":"2112","v":"2112","n":"Egge barneskole","x":"Account 2"},{"k":"2113","v":"2113","n":"Byafossen skole","x":"Account 2"},{"k":"2114","v":"2114","n":"Kvam skole","x":"Account 2"},{"k":"2115","v":"2115","n":"Lø skole","x":"Account 2"},{"k":"2116","v":"2116","n":"Malm skole","x":"Account 2"},{"k":"2117","v":"2117","n":"Mære skole","x":"Account 2"},{"k":"2118","v":"2118","n":"Ogndal skole","x":"Account 2"},{"k":"2119","v":"2119","n":"Folla skole","x":"Account 2"},{"k":"2120","v":"2120","n":"Henning skole","x":"Account 2"},{"k":"2121","v":"2121","n":"Steinkjer skole","x":"Account 2"},{"k":"2130","v":"2130","n":"Egge ungdomsskole","x":"Account 2"},{"k":"2131","v":"2131","n":"Steinkjer ungdomsskole","x":"Account 2"},{"k":"2150","v":"2150","n":"Steinkjer voksenopplæring","x":"Account 2"},{"k":"1200","v":"12000","n":"(1200) Administrasjon","x":"Account 3"},{"k":"1808","v":"18001","n":"(1808) Lærlinger","x":"Account 3"},{"k":"2010","v":"20100","n":"(2010) Barnehage","x":"Account 3"},{"k":"2020","v":"20200","n":"(2020) Grunnskole","x":"Account 3"},{"k":"2021","v":"20200","n":"(2021) Ordinær skole","x":"Account 3"},{"k":"2022","v":"20201","n":"(2022) Støttetjenester skole","x":"Account 3"},{"k":"2023","v":"20202","n":"(2023) Svømmeundervisning","x":"Account 3"},{"k":"2024","v":"20200","n":"(2024) Skolemat","x":"Account 3"},{"k":"2130","v":"21300","n":"(2130) Voksenopplæring","x":"Account 3"},{"k":"2150","v":"21500","n":"(2150) Skolefritidstilbud","x":"Account 3"},{"k":"2151","v":"21500","n":"(2151) SFO-Styrking","x":"Account 3"},{"k":"5328","v":"10051","n":"Steinkjer u musikal","x":"Account 5"},{"k":"5542","v":"Ikke i bruk","n":"Vitensenter","x":"Account 5"},{"k":"5583","v":"Ikke i bruk","n":"Kantinetrekk","x":"Account 5"},{"k":"5880","v":"Ikke i bruk","n":"Kantinetrekk Steinkjer u","x":"Account 5"},{"k":"5905","v":"10067","n":"Trivselsleder TL","x":"Account 5"},{"k":"5911","v":"10068","n":"Kompetanse for kvalitet KFK","x":"Account 5"},{"k":"5932","v":"Ikke i bruk","n":"ALTO Alternativ opplæringsansvarlig","x":"Account 5"},{"k":"6007","v":"10071","n":"Drift sykkelgård","x":"Account 5"},{"k":"6338","v":"Ikke i bruk","n":"Oppvekst inkluderende skole og barnehagemiljø","x":"Account 5"},{"k":"6357","v":"10087","n":"ALTO. BINDE SKOLE","x":"Account 5"},{"k":"6481","v":"Ikke i bruk","n":"Felles- mer utgifter corona","x":"Account 5"},{"k":"6166","v":"Ikke i bruk","n":"JSC","x":"Account 5"},{"k":"5968","v":"10070","n":"JSA","x":"Account 5"},{"k":"5932","v":"Ikke i bruk","n":"ALTO -EGGE U","x":"Account 5"},{"k":"5907","v":"Ikke i bruk","n":"Prosjekt - SOL","x":"Account 5"},{"k":"2213","v":"Avklares","n":"Søndre Egge Barnehage","x":"Account 2"},{"k":"2045","v":"Avklares","n":"Vikartimer lærer 100% korona","x":"Account 1"},{"k":"2046","v":"Avklares","n":"Vikartimer lærer Korona","x":"Account 1"},{"k":"2047","v":"Avklares","n":"Timer andre oppgaver lærer korona 100%","x":"Account 1"},{"k":"2212","v":"Avklares","n":"Mære Barnehage","x":"Account 2"},{"k":"2111","v":"21101","n":"(2111) Styrking bhg","x":"Account 3"},{"k":"2112","v":"21102","n":"(2112) Spes.ped bhg","x":"Account 3"},{"k":"6696","v":"10013","n":"(6696) Ekstrautgifter flykninger ukraina","x":"Account 5"}]};
+const GRUPPE = { 'LTA-typer': 'LTA-gruppe', 'HR-kontotyper': 'Konto' };
+const AVKLARES = 'Avklares';
+const KATEGORIER = Object.keys(DATA);
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const norm = (s) => s.toLowerCase().normalize('NFKC');
+
+let kategori = KATEGORIER[0];
+try { const lagret = localStorage.getItem('visma.fane'); if (DATA[lagret]) kategori = lagret; } catch {}
+const fraHash = decodeURIComponent(location.hash.slice(1));
+if (DATA[fraHash]) kategori = fraHash;
+
+const sokTekst = (r) => norm([r.k, r.v, r.n, r.x].join(' '));
+function treffer(r, ord, bareAvklares) {
+  if (bareAvklares && r.v !== AVKLARES) return false;
+  const t = sokTekst(r);
+  return ord.every((o) => t.includes(o));
+}
+
+/** Uthever alle søkeordene i teksten. */
+function uthev(tekst, ord) {
+  if (!ord.length) return esc(tekst);
+  const lav = norm(tekst);
+  const merket = new Array(tekst.length).fill(false);
+  for (const o of ord) {
+    let i = lav.indexOf(o);
+    while (o && i >= 0) { for (let j = i; j < i + o.length; j++) merket[j] = true; i = lav.indexOf(o, i + o.length); }
+  }
+  let ut = '', inne = false;
+  for (let i = 0; i < tekst.length; i++) {
+    if (merket[i] && !inne) { ut += '<mark>'; inne = true; }
+    if (!merket[i] && inne) { ut += '</mark>'; inne = false; }
+    ut += esc(tekst[i]);
+  }
+  return ut + (inne ? '</mark>' : '');
+}
+
+function vismaCelle(v, ord) {
+  if (v === AVKLARES) return '<span class="merke">⚠ Avklares</span>';
+  if (v === '') return '<span class="visma tom" title="Ingen VISMA-kode">–</span>';
+  if (/^[0-9A-Z]{1,8}$/.test(v)) return `<span class="visma">${uthev(v, ord)}</span>`;
+  return `<span class="visma merknad">${uthev(v, ord)}</span>`;
+}
+
+function tegn() {
+  const ord = norm($('sok').value).split(/\s+/).filter(Boolean);
+  const bareAvklares = $('bareAvklares').checked;
+
+  $('faner').innerHTML = KATEGORIER.map((k) => {
+    const antall = DATA[k].filter((r) => treffer(r, ord, bareAvklares)).length;
+    const avklares = DATA[k].filter((r) => r.v === AVKLARES).length;
+    const valgt = k === kategori;
+    return `<button class="fane" role="tab" type="button" aria-selected="${valgt}" data-k="${esc(k)}">${esc(k)}`
+      + `<span class="tall${antall ? '' : ' null'}" title="Treff">${antall}</span>`
+      + (avklares ? `<span class="tall varsel" title="${avklares} koder står som Avklares">⚠ ${avklares}</span>` : '')
+      + '</button>';
+  }).join('');
+
+  const liste = DATA[kategori];
+  const treff = liste.filter((r) => treffer(r, ord, bareAvklares));
+  const gruppe = GRUPPE[kategori];
+  const avklaresHer = liste.filter((r) => r.v === AVKLARES).length;
+
+  let status = `${treff.length} av ${liste.length} koder i ${kategori}`;
+  if (avklaresHer) status += ` · ${avklaresHer} står som «Avklares»`;
+  $('status').textContent = status;
+
+  const el = $('liste');
+  el.classList.toggle('uten-gruppe', !gruppe);
+  const hode = `<div class="hode"><span>Kode</span><span>VISMA</span><span>Navn</span><span class="gruppe">${esc(gruppe || '')}</span></div>`;
+  if (!treff.length) {
+    const andre = KATEGORIER.filter((k) => k !== kategori && DATA[k].some((r) => treffer(r, ord, bareAvklares)));
+    el.innerHTML = hode + `<div class="tomt">Ingen treff her.` + (andre.length ? ` Prøv fanen ${andre.map((k) => `«${esc(k)}»`).join(', ')}.` : ' Prøv et annet ord eller en annen kode.') + '</div>';
+    return;
+  }
+  el.innerHTML = hode + treff.map((r) =>
+    `<div class="rad${r.v === AVKLARES ? ' avklares' : ''}">`
+    + `<span class="kode"><span class="etikett">Kode</span>${uthev(r.k, ord)}</span>`
+    + `<span class="visma-celle">${vismaCelle(r.v, ord)}</span>`
+    + `<span class="navn">${uthev(r.n, ord)}</span>`
+    + `<span class="gruppe">${gruppe && r.x ? `<span class="etikett">${esc(gruppe)}:</span>` : ''}${uthev(r.x, ord)}</span>`
+    + '</div>').join('');
+}
+
+$('faner').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-k]');
+  if (!b) return;
+  kategori = b.dataset.k;
+  try { localStorage.setItem('visma.fane', kategori); } catch {}
+  history.replaceState(null, '', '#' + encodeURIComponent(kategori));
+  tegn();
+  b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+});
+$('faner').addEventListener('keydown', (e) => {
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+  const i = KATEGORIER.indexOf(kategori) + (e.key === 'ArrowRight' ? 1 : -1);
+  kategori = KATEGORIER[(i + KATEGORIER.length) % KATEGORIER.length];
+  tegn();
+  $('faner').querySelector('[aria-selected="true"]').focus();
+});
+$('sok').addEventListener('input', tegn);
+$('bareAvklares').addEventListener('change', tegn);
+$('tom').addEventListener('click', () => { $('sok').value = ''; $('bareAvklares').checked = false; tegn(); $('sok').focus(); });
+tegn();
+</script>
+</body>
+</html>
