@@ -58,6 +58,10 @@ Stilene er Tailwind bygget til `highscore.css`; etter endringer i klassene i `in
 `npx tailwindcss@3 -i inn.css -o public/highscore/highscore.css --content public/highscore/index.html --minify`
 (der `inn.css` har de tre `@tailwind`-linjene).
 
+## VISMA-koder (Steinkjer kommune)
+
+`public/visma/index.html` er en frittstående side (ikke React) på `/visma/`: søkbar oversikt over VISMA-koder med faner for stillingskoder, ansettelsestyper, LTA-typer, fraværstyper og HR-kontotyper. All data ligger innebygd i fila (`const DATA`), så siden trenger ingen server. Koder med VISMA-verdien «Avklares» merkes tydelig. Fakturering er bevisst utelatt. Endre en kode ved å redigere `DATA` i fila.
+
 ## Besøkstelling
 
 GoatCounter (uten informasjonskapsler, EU) teller sidevisninger per app og «Åpne app»-klikk på
