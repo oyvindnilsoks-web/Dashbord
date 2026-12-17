@@ -1,7 +1,7 @@
 # Tavla
 
-Hjemskjerm for undervisningsappene mine, bygget som et nettbrett: ikoner, søk, widgets og en dock.
-Hver app er et eget prosjekt med egen repo og egen Netlify-side. Tavla eier ingenting, den peker.
+Digitavla er Øyvinds egen prosjektside for ideer og verktøy til bruk i klasserommet og privat. Hjemskjermen er bygget som et nettbrett med ikoner, søk, widgets og dokk.
+Større apper har eget repo og egen nettside. Digitavla lenker til dem og har også små innebygde verktøy.
 
 - **Teknikk:** React + Vite + TypeScript, helt statisk på Netlify.
 - **Registeret:** `src/data/apper.json`. Én oppføring per app, i samme form som `tavla.json` (se under).

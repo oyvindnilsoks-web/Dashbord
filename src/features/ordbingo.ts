@@ -146,3 +146,8 @@ export function lesOrdlister(data: unknown): Ordliste[] {
     )
     .map((l) => ({ id: l.id, navn: l.navn, par: l.par }))
 }
+
+/** Maks bytekapasitet for QR versjon 40 med feilretting L. */
+export function kanVisesSomQr(elevUrl: string): boolean {
+  return new TextEncoder().encode(elevUrl).length <= 2953
+}

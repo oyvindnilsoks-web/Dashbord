@@ -22,7 +22,7 @@ import {
 } from '../features/skrivebord'
 import { useLagret } from '../lib/lagring'
 import { hentBakgrunnsbilde } from '../lib/bakgrunnsbilde'
-import { glass } from './stil'
+import { glass, knapp, primar } from './stil'
 import { Ikon } from './AppIkon'
 import Detaljark from './Detaljark'
 import Klokke from './Klokke'
@@ -303,7 +303,16 @@ export default function Skrivebord() {
       }}
     >
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap' }}>
-        <Klokke />
+        <div style={{ flex: '1 1 320px', minWidth: 0 }}>
+          <Klokke />
+          <p style={{ color: 'var(--color-tekst)', maxWidth: 490, margin: '12px 0' }}>
+            Digitavla er Øyvinds egen prosjektside for ideer og verktøy til bruk i klasserommet og privat.
+          </p>
+          <nav aria-label="Snarveier" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <a href="#start-timen" style={primar}>Start timen</a>
+            <a href="/kom-i-gang/" style={knapp}>Kom i gang</a>
+          </nav>
+        </div>
         {oppsett.visWidgets && (
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'stretch' }}>
             <Widget tittel="Apper i bruk" verdi={apper.filter((a) => a.status === 'live').length} under="klare for klasserommet" />
