@@ -2,6 +2,7 @@
 
 Hjemskjerm (React + Vite + TypeScript) som lenker til Øyvinds undervisningsapper. Helt statisk på Netlify.
 All UI-tekst og alle identifikatorer er på norsk bokmål.
+Hele prosjektet (appene, reglene, arbeidsflyt, publisering og idémyldring) er forklart i `docs/PROSJEKTBESKRIVELSE.md`.
 
 - `src/data/apper.json` — appregisteret. Ny app = ny oppføring + ikon i `public/ikoner/`.
 - `src/features/` — ren logikk med `.test.ts` ved siden av. Ingen DOM- eller nettverksavhengighet der.
