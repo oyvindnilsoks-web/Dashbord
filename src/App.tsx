@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import Skrivebord from './components/Skrivebord'
 import { parseRute, type Rute } from './features/ruter'
 import Timer from './verktoy/Timer'
+import StartTimen from './verktoy/StartTimen'
 import Elevvelger from './verktoy/Elevvelger'
 import Gruppedeler from './verktoy/Gruppedeler'
 import Ordbingo from './verktoy/Ordbingo'
@@ -34,6 +35,8 @@ function useRute(): Rute {
 export default function App() {
   const rute = useRute()
   switch (rute.app) {
+    case 'start-timen':
+      return <StartTimen />
     case 'timer':
       return <Timer />
     case 'velger':

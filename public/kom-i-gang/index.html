@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kom i gang | Digitavla</title>
+  <meta name="description" content="Tre enkle måter å prøve Digitavla i neste time: trekk en elev, lag grupper og spill Ordbingo.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;700&display=swap">
+  <style>
+    :root {
+      color-scheme: dark; --color-bakgrunn: #11151c; --color-tekst: #f3f5f8;
+      --color-dempet: rgba(243, 245, 248, .78); --color-glass: rgba(255, 255, 255, .08);
+      --color-glass-kant: rgba(255, 255, 255, .18); --color-fokus: #7cc4ff; --color-live: #5fd39a;
+      --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+      --font-tekst: 'Figtree', system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--color-tekst); font: 1rem/1.6 var(--font-tekst);
+      background: radial-gradient(65% 50% at 0% 0%, #1f5e5a, transparent),
+        radial-gradient(60% 60% at 100% 0%, #3b2f6e, transparent), var(--color-bakgrunn);
+    }
+    main { width: min(72rem, calc(100% - 2rem)); margin: auto; padding: 1.25rem 0 2.5rem; }
+    header { margin: 2rem 0 1.5rem; max-width: 45rem; }
+    h1, h2 { font-family: var(--font-display); line-height: 1.15; margin: 0; }
+    h1 { font-size: clamp(2.25rem, 8vw, 4.25rem); letter-spacing: -.04em; }
+    h2 { font-size: 1.55rem; }
+    .intro { font-size: 1.12rem; }
+    .kortliste { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+    .kort {
+      display: flex; flex-direction: column; align-items: flex-start; min-width: 0;
+      padding: clamp(1rem, 3vw, 1.5rem); border: 1px solid var(--color-glass-kant);
+      border-radius: 1.2rem; background: var(--color-glass);
+    }
+    @media (min-width: 56rem) { .kortliste { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .steg { margin: 0 0 .45rem; color: var(--color-live); font-weight: 700; }
+    .kort ol { margin: 0 0 1rem; padding-left: 1.3rem; }
+    .kort li + li { margin-top: .45rem; }
+    .dempet, footer { color: var(--color-dempet); }
+    .handling { margin-top: auto; }
+    a { color: #b1dcff; text-underline-offset: .2em; }
+    a:focus-visible { outline: 2px solid var(--color-fokus); outline-offset: 4px; }
+    .knapp {
+      display: inline-flex; align-items: center; min-height: 44px; padding: .5rem .8rem;
+      border: 1px solid var(--color-glass-kant); border-radius: .65rem;
+      font-weight: 700; background: var(--color-glass);
+    }
+    footer { margin-top: 1.5rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="knapp" href="/">← Til Tavla</a>
+    <header>
+      <h1>Kom i gang</h1>
+      <p class="intro">Digitavla er Øyvinds egen prosjektside for ideer og verktøy til bruk i klasserommet og privat.</p>
+      <p class="dempet">Prøv tre verktøy i samme engelsktime: trekk en elev til oppvarmingen, del klassen i grupper, og avslutt med Ordbingo.</p>
+    </header>
+    <div class="kortliste">
+      <section class="kort" aria-labelledby="elevvelger">
+        <p class="steg">1 · Oppvarming</p>
+        <h2 id="elevvelger">Elevvelger</h2>
+        <p>Trekk hvem som skal forklare et av ukas ord.</p>
+        <ol>
+          <li>Velg en klasse, eller trykk <strong>+ Ny klasse</strong>, skriv inn deltakerne og trykk <strong>Lagre</strong>.</li>
+          <li>Trykk <strong>Trekk en elev</strong> for å velge hvem som svarer.</li>
+          <li>Fortsett å trekke uten gjentakelser i runden. Bruk <strong>Ny runde</strong> når du vil starte på nytt.</li>
+        </ol>
+        <a class="knapp handling" href="/#velger">Åpne Elevvelger</a>
+      </section>
+      <section class="kort" aria-labelledby="gruppedeler">
+        <p class="steg">2 · Samarbeid</p>
+        <h2 id="gruppedeler">Gruppedeler</h2>
+        <p>La gruppene lage tre setninger med ukas ord.</p>
+        <ol>
+          <li>Velg samme klasse. Du trenger ikke skrive inn lista på nytt i samme nettleser.</li>
+          <li>Velg <strong>Maks elever per gruppe</strong> og sett for eksempel 4.</li>
+          <li>Trykk <strong>Lag grupper</strong> og fordel oppgaven.</li>
+        </ol>
+        <a class="knapp handling" href="/#grupper">Åpne Gruppedeler</a>
+      </section>
+      <section class="kort" aria-labelledby="ordbingo">
+        <p class="steg">3 · Repetisjon</p>
+        <h2 id="ordbingo">Ordbingo</h2>
+        <p>Rop opp et norsk ord og la elevene finne det engelske svaret.</p>
+        <ol>
+          <li>Velg en ferdig ordliste, eller lag din egen med minst ni ulike svar, for eksempel <strong>hund = dog</strong>.</li>
+          <li>Trykk <strong>QR til elevbrett</strong> på storskjermen. Elevene skanner koden og får hvert sitt brett.</li>
+          <li>Trykk <strong>Første ord</strong> når alle er klare. Velg så <strong>Neste ord</strong>. Bruk <a href="/#ordbingo/utskrift">papirbrett</a> hvis dere ikke har nettbrett.</li>
+        </ol>
+        <a class="knapp handling" href="/#ordbingo">Åpne Ordbingo</a>
+      </section>
+    </div>
+    <footer><strong>Ingen konto trengs.</strong> Klasselistene blir i lærerens nettleser. Ordbingo-lenken inneholder svarordene, så bruk fagord, ikke elevnavn.</footer>
+  </main>
+</body>
+</html>

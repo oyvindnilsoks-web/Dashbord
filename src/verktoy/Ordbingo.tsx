@@ -3,6 +3,7 @@ import { QRCodeSVG } from 'qrcode.react'
 import {
   antallBingo,
   innebygdeLister,
+  kanVisesSomQr,
   lagBrett,
   lagElevSti,
   lesElevSti,
@@ -140,6 +141,8 @@ function Opprop() {
   const spillbar = l.storrelser.length > 0
   const elevUrl = `${location.origin}/#${lagElevSti(l.valgt.navn, l.str, l.valgt.par.map((p) => p.svar))}`
 
+  const qrMulig = kanVisesSomQr(elevUrl)
+
   function neste() {
     if (!igjen) return
     const { valgt } = trekk(l.valgt.par, oppropt)
@@ -164,16 +167,25 @@ function Opprop() {
 
           {visQr && spillbar && (
             <div style={{ ...panel, display: 'flex', gap: 20, alignItems: 'center', flexWrap: 'wrap' }}>
-              <div style={{ background: '#fff', padding: 14, borderRadius: 16, lineHeight: 0 }}>
-                <QRCodeSVG value={elevUrl} size={elevUrl.length > 900 ? 260 : 200} level="L" />
-              </div>
+              {qrMulig && (
+                <div style={{ background: '#fff', padding: 14, borderRadius: 16, lineHeight: 0 }}>
+                  <QRCodeSVG value={elevUrl} size={elevUrl.length > 900 ? 260 : 200} level="L" />
+                </div>
+              )}
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxWidth: '46ch' }}>
-                <p style={{ margin: 0, color: 'var(--color-dempet)' }}>
-                  Elevene scanner koden og får hvert sitt tilfeldige {l.str}×{l.str}-brett fra «{l.valgt.navn}». Ingen innlogging, ingenting lagres.
-                </p>
-                {elevUrl.length > 1800 && (
+                {qrMulig ? (
+                  <p style={{ margin: 0, color: 'var(--color-dempet)' }}>
+                    Elevene skanner koden og får hvert sitt tilfeldige {l.str}×{l.str}-brett fra «{l.valgt.navn}». Ingen innlogging, ingenting lagres.
+                  </p>
+                ) : (
+                  <p role="status" style={{ margin: 0, color: 'var(--color-dev)' }}>
+                    Lista er for lang for en QR-kode. Åpne elevlenken eller bruk papirbrett.
+                  </p>
+                )}
+                {qrMulig && elevUrl.length > 1800 && (
                   <p style={{ margin: 0, fontSize: '.85rem', color: 'var(--color-dev)' }}>Lista er lang, så QR-koden blir tett. Gå nærmere tavla, eller del ut papirbrett.</p>
                 )}
+                <a style={{ ...knapp, alignSelf: 'flex-start' }} href={elevUrl} target="_blank" rel="noopener noreferrer">Åpne elevbrett</a>
               </div>
             </div>
           )}
