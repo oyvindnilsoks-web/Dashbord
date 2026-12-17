@@ -106,6 +106,13 @@ describe('Les mer', () => {
       for (const b of a.lesMer!.skjermbilder) expect(filer, b.bilde).toContain(b.bilde)
     }
   })
+  it('videoer i lesMer finnes i public/video', () => {
+    const filer = Object.keys(import.meta.glob('../../public/video/*')).map((f) => f.replace('../../public', ''))
+    for (const a of apper) if (a.lesMer?.video) {
+      expect(filer, a.id).toContain(a.lesMer.video.fil)
+      expect(filer, a.id).toContain(a.lesMer.video.plakat)
+    }
+  })
   it('avviser ugyldig lesMer', () => {
     expect(validerManifest({ ...apper[0], lesMer: { ingress: '', bruk: [], skjermbilder: [{ bilde: 'x.png', tekst: '' }] } }).length).toBeGreaterThanOrEqual(3)
   })

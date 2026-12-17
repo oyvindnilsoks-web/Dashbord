@@ -75,6 +75,11 @@
         "Passer fra 5. trinn. Alt elevene ser, er på enkel engelsk.",
         "«New round, same players» starter en ny runde med samme klasse."
       ],
+      "video": {
+        "fil": "/video/impostor-demo-en.mp4",
+        "plakat": "/video/impostor-demo-en.webp",
+        "tekst": "Slik fungerer The Impostor (1 min 46, engelsk tale og tekst)"
+      },
       "skjermbilder": [
         {
           "bilde": "/skjermbilder/impostor-1.webp",

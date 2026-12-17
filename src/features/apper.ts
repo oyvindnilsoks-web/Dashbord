@@ -37,6 +37,8 @@ export interface LesMer {
   bruk: string[]
   tips?: string[]
   skjermbilder: { bilde: string; tekst: string }[]
+  /** Kort demovideo (mp4 i public/video/) som vises øverst på «Les mer»-siden. */
+  video?: { fil: string; plakat: string; tekst: string }
 }
 
 export const statusTekst: Record<AppStatus, string> = {
@@ -71,6 +73,8 @@ export function validerManifest(m: unknown): string[] {
     if (!Array.isArray(l.bruk) || l.bruk.length === 0) feil.push('«lesMer.bruk» må ha minst ett punkt')
     if (!Array.isArray(l.skjermbilder) || l.skjermbilder.some((b) => typeof b?.bilde !== 'string' || !b.bilde.startsWith('/skjermbilder/') || typeof b?.tekst !== 'string'))
       feil.push('«lesMer.skjermbilder» må være en liste med { bilde: "/skjermbilder/…", tekst }')
+    if (l.video !== undefined && (!l.video.fil?.startsWith('/video/') || !l.video.plakat?.startsWith('/video/') || !l.video.tekst?.trim()))
+      feil.push('«lesMer.video» må være { fil: "/video/…", plakat: "/video/…", tekst }')
   }
   return feil
 }

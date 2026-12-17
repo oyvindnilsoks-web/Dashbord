@@ -61,6 +61,23 @@ export default function OmApp({ id }: { id?: string }) {
         </div>
       </section>
 
+      {l.video && (
+        <section style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <h2 style={{ ...etikett, margin: 0 }}>Se hvordan det fungerer</h2>
+          <video
+            controls
+            preload="metadata"
+            playsInline
+            poster={l.video.plakat}
+            aria-label={l.video.tekst}
+            style={{ display: 'block', width: '100%', maxWidth: 960, aspectRatio: '16 / 9', borderRadius: 14, background: '#000', border: '1px solid var(--color-glass-kant)', boxShadow: '0 18px 40px -20px rgba(0,0,0,.8)' }}
+          >
+            <source src={l.video.fil} type="video/mp4" />
+          </video>
+          <p style={{ margin: 0, fontSize: '.9rem', color: 'var(--color-dempet)' }}>{l.video.tekst}</p>
+        </section>
+      )}
+
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 16 }}>
         <section style={{ ...panel, display: 'flex', flexDirection: 'column', gap: 12 }}>
           <h2 style={{ ...etikett, margin: 0 }}>Slik bruker du den i timen</h2>
