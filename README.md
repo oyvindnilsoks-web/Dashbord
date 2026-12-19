@@ -5,6 +5,7 @@ Større apper har eget repo og egen nettside. Digitavla lenker til dem og har og
 
 - **Teknikk:** React + Vite + TypeScript, helt statisk på Netlify.
 - **Registeret:** `src/data/apper.json`. Én oppføring per app, i samme form som `tavla.json` (se under).
+- **For KI-assistenter:** `docs/PROSJEKTBESKRIVELSE.md` forklarer hele prosjektet, reglene, arbeidsflyten og hvordan nye idéer foreslås.
 - **Ren logikk:** `src/features/` (søk, gruppedeling, trekning, ordbingo …) med tester ved siden av.
 
 ## Innebygde verktøy
