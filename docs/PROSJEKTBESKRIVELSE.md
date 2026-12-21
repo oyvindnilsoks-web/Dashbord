@@ -45,7 +45,7 @@ inne i Tavla til de vokser seg store nok til å flyttes ut.
 | duckenglish – eksterne engelskspill | live | duckenglish.com/games/ | (ikke vår) |
 | Timer, Elevvelger, Gruppedeler, Sjakk, Animasjonsstudio | live | `#timer` osv. | `dashbord` |
 | Ordbingo, Engelskhefte 7, Mattehefte 7, Speaking Wheel, Would You Rather | dev | `#ordbingo` osv. | `dashbord` |
-| Julehighscore Cork7 | live | `/highscore/` | `dashbord` |
+| Julehighscore Cork7 (med finaleboard `/highscore/finale.html`) | live | `/highscore/` | `dashbord` |
 | VISMA-koder (Steinkjer kommune) | live | `/visma/` | `dashbord` |
 
 Alle repoene ligger under GitHub-brukeren `oyvindnilsoks-web`. Den fullstendige og alltid

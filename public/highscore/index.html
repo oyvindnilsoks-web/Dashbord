@@ -169,8 +169,12 @@
             <div class="text-xs text-slate-300 mt-1">Frist: <span id="display-deadline" class="font-semibold text-white">Fredag før juleavslutning kl. 13:00</span></div>
           </div>
 
-          <div class="flex items-center gap-2 justify-end">
-            <a href="plakat.html?fyll=1&amp;skrivut=1" target="_blank" rel="noopener" title="Skriv ut hele lista som A4-plakat" class="p-3 rounded-xl bg-slate-950/50 hover:bg-slate-900/80 border border-white/15 text-slate-200 transition flex items-center gap-1.5 text-xs font-semibold">
+          <div class="flex flex-wrap items-center gap-2 justify-end">
+            <a href="finale.html" title="Finaleboard for topp 4 i Amfi (storskjerm)" class="whitespace-nowrap p-3 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 border border-yellow-200 transition flex items-center gap-1.5 text-xs font-extrabold">
+              <span aria-hidden="true">🏆</span>
+              <span>Finaleboard</span>
+            </a>
+            <a href="plakat.html?fyll=1&amp;skrivut=1" target="_blank" rel="noopener" title="Skriv ut hele lista som A4-plakat" class="whitespace-nowrap p-3 rounded-xl bg-slate-950/50 hover:bg-slate-900/80 border border-white/15 text-slate-200 transition flex items-center gap-1.5 text-xs font-semibold">
               <span aria-hidden="true">🖨️</span>
               <span>Skriv ut lista</span>
             </a>
@@ -577,7 +581,9 @@
           settings,
           adultRecord: best ? { name: best.name, score: best.score, note: best.note || '' } : Object.assign({}, DEFAULT_STATE.adultRecord),
           teachers,
-          students: Array.isArray(d.students) ? d.students.filter(gyldig) : []
+          students: Array.isArray(d.students) ? d.students.filter(gyldig) : [],
+          // Finalen (finale.html) lagres i samme tavle. Den tas vare på uendret her.
+          ...(d.finale && typeof d.finale === 'object' ? { finale: d.finale } : {})
         };
       }
 

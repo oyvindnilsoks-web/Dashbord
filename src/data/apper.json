@@ -470,7 +470,8 @@
         "En voksen trykker «Redigeringsmodus» og skriver PIN-koden (1224 til du bytter den under «Konkurranseinfo & PIN»). Det går fint fra mobilen.",
         "Legg inn lærerne og de andre voksne på lærerlista, og løype/modus og frist. Den beste på lærerlista blir voksen-rekorden elevene skal slå.",
         "Når en elev viser en poengsum på skjermen eller som skjermbilde, kryss av for at du har sett den og registrer den. Ny 1. plass eller slått voksen-rekord gir konfetti og fanfare på alle skjermer.",
-        "Skriv ut plakaten (A4) og laminer den hvis dere også vil ha tavla på veggen."
+        "Skriv ut plakaten (A4) og laminer den hvis dere også vil ha tavla på veggen.",
+        "Finalen i Amfi: åpne «🏆 Finaleboard» på storskjermen og styr fra mobilen med samme PIN («🎛️ Styr finalen»). Trekk topp 4 med trommevirvel, start live-tavla, skriv inn poengsummen etter hver kjøring (beste kjøring teller), og kår vinneren med pall og fyrverkeri."
       ],
       "tips": [
         "Bruk fornavn + initial eller kallenavn, ikke fullt navn: lista lagres på en server (Supabase i EU).",
