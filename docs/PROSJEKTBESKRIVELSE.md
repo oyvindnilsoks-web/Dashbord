@@ -30,7 +30,7 @@ inne i Tavla til de vokser seg store nok til å flyttes ut.
 | Type | Hvor koden bor | Hvordan Tavla åpner den | Eksempler |
 |---|---|---|---|
 | **Ekstern app** | Eget repo + egen Netlify-side | Lenke (`url`) i nytt vindu | GloseMester, The Impostor, Pokejakt, Game of Tribes, Juletest |
-| **Innebygd verktøy** | `src/verktoy/` i Tavla | Hash-rute `#<id>` (`"intern": true`) | Timer, Elevvelger, Gruppedeler, Ordbingo, Sjakk, Animasjonsstudio, Engelskhefte 7, Mattehefte 7, Speaking Wheel, Would You Rather |
+| **Innebygd verktøy** | `src/verktoy/` i Tavla | Hash-rute `#<id>` (`"intern": true`) | Timer, Elevvelger, Gruppedeler, Ordbingo, Sjakk, Animasjonsstudio, Engelskhefte 7 og Mattehefte 7 (ikke på tavla, se under), Speaking Wheel, Would You Rather |
 | **Frittstående side** | `public/<navn>/index.html` i Tavla (ren HTML, ikke React) | Vanlig adresse `/<navn>/` | Julehighscore (`/highscore/`), VISMA-koder (`/visma/`) |
 
 ### Appene i dag (desember 2026)
@@ -44,8 +44,9 @@ inne i Tavla til de vokser seg store nok til å flyttes ut.
 | Julebrustest / Juletest – blindtest av brus og øl | live | juletest.netlify.app | `juletest` |
 | duckenglish – eksterne engelskspill | live | duckenglish.com/games/ | (ikke vår) |
 | Timer, Elevvelger, Gruppedeler, Sjakk, Animasjonsstudio | live | `#timer` osv. | `dashbord` |
-| Ordbingo, Engelskhefte 7, Mattehefte 7, Speaking Wheel, Would You Rather | dev | `#ordbingo` osv. | `dashbord` |
-| Julehighscore Cork7 (med finaleboard `/highscore/finale.html`) | live | `/highscore/` | `dashbord` |
+| Ordbingo, Speaking Wheel, Would You Rather | dev | `#ordbingo` osv. | `dashbord` |
+| Engelskhefte 7, Mattehefte 7 (juleheftene) | tatt bort fra tavla, men virker | `#aktivitetshefte`, `#mattehefte` | `dashbord` |
+| Julehighscore Cork7 (med finaleboard `/highscore/finale.html`) | tatt bort fra tavla, men virker | `/highscore/` | `dashbord` |
 | VISMA-koder (Steinkjer kommune) | live | `/visma/` | `dashbord` |
 
 Alle repoene ligger under GitHub-brukeren `oyvindnilsoks-web`. Den fullstendige og alltid

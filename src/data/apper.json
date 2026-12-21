@@ -294,83 +294,6 @@
     }
   },
   {
-    "id": "aktivitetshefte",
-    "navn": "Engelskhefte 7",
-    "kort": "Word Explorers – det engelske aktivitetsheftet for 7. trinn på skjerm: grammatikk, lesing, skriving, kryssord og ordjakter med retting og fasit. Svarene lagres bare på enheten.",
-    "fag": ["engelsk"],
-    "trinn": "7",
-    "status": "dev",
-    "laerer": [
-      {
-        "navn": "For læreren",
-        "url": "#aktivitetshefte/laerer"
-      }
-    ],
-    "ikon": "/ikoner/aktivitetshefte.webp",
-    "farge": ["#e2534a", "#1d5d4f"],
-    "intern": true,
-    "repo": "oyvindnilsoks-web/dashbord",
-    "kortlenke": "https://bit.ly/4AZjAkT",
-    "elevUrl": "#aktivitetshefte",
-    "lesMer": {
-      "ingress": "Digitalt aktivitetshefte i engelsk for 7. trinn, laget etter LK20. Oppgaver med retting, kryssord, ordjakter og aktivitetsbingo, samlet i temaer.",
-      "bruk": [
-        "Elevene åpner heftet og jobber side for side, i sitt eget tempo.",
-        "Oppgavene rettes med en gang, og fremdriften vises per tema.",
-        "Lærersiden gir oversikt over kompetansemål og innhold."
-      ],
-      "tips": [
-        "Svarene lagres på enheten eleven bruker.",
-        "Et hefte i norsk kommer etter hvert."
-      ],
-      "skjermbilder": [
-        {
-          "bilde": "/skjermbilder/aktivitetshefte-1.webp",
-          "tekst": "Innholdssiden med temaer og aktivitetsbingo"
-        }
-      ]
-    }
-  },
-  {
-    "id": "mattehefte",
-    "navn": "Mattehefte 7",
-    "kort": "Tallknusere – matteheftet for 7. trinn på skjerm, med samme sider og oppgavenummer som papirheftet: prosent, ligninger, sudoku, KenKen og mer, med retting, fasit og «Lytt til oppgaven». Svarene lagres bare på enheten.",
-    "fag": ["matematikk"],
-    "trinn": "7",
-    "status": "dev",
-    "laerer": [
-      {
-        "navn": "For læreren",
-        "url": "#mattehefte/laerer"
-      }
-    ],
-    "ikon": "/ikoner/mattehefte.webp",
-    "farge": ["#0B5563", "#C8431F"],
-    "intern": true,
-    "repo": "oyvindnilsoks-web/dashbord",
-    "elevUrl": "#mattehefte",
-    "kortlenke": "https://bit.ly/4jcQSak",
-    "lesMer": {
-      "ingress": "Tallknusere, matteheftet for 7. trinn, på skjerm. Samme sider og oppgavenummer som papirheftet, laget etter LK20: prosent, brøk, regnestrategier, negative tall, ligninger og tallgåter som sudoku og KenKen.",
-      "bruk": [
-        "Elevene åpner heftet og går til samme side som i papirheftet.",
-        "De svarer rett på skjermen og får retting med en gang. «Lytt til oppgaven» leser teksten høyt.",
-        "Fremdriften vises per kapittel, og aktivitetsbingoen gir hverdagsmatte hjemme, på butikken og ute.",
-        "Lærersiden gir oversikt og fasit."
-      ],
-      "tips": [
-        "Svarene lagres bare på enheten eleven bruker.",
-        "Del kortlenken på tavla, så kommer elevene rett inn."
-      ],
-      "skjermbilder": [
-        {
-          "bilde": "/skjermbilder/mattehefte-1.webp",
-          "tekst": "Innholdssiden med kapitler og aktivitetsbingo"
-        }
-      ]
-    }
-  },
-  {
     "id": "sjakk",
     "navn": "Sjakk",
     "kort": "Spill sjakk mot datamaskinen på ti nivåer, fra «Nybegynner» til «Stormester». Trekk med dra-og-slipp eller klikk, angre trekk, og spillet lagres på enheten.",
@@ -442,50 +365,6 @@
         {
           "bilde": "/skjermbilder/animasjon-2.webp",
           "tekst": "Kino-modus viser animasjonen stort"
-        }
-      ]
-    }
-  },
-  {
-    "id": "julehighscore",
-    "navn": "Julehighscore Cork7",
-    "kort": "Felles live highscore-tavle for julekonkurransen i Cork7 på 7. trinn: alle elevene med beste resultat per elev, egen lærerliste, «Kan du slå den voksne?» og plakat som kan lamineres.",
-    "fag": ["kroppsøving", "alle fag"],
-    "trinn": "7",
-    "status": "live",
-    "url": "https://digitavla.netlify.app/highscore/",
-    "laerer": [
-      {
-        "navn": "Plakat til laminering (A4)",
-        "url": "https://digitavla.netlify.app/highscore/plakat.html"
-      }
-    ],
-    "ikon": "/ikoner/julehighscore.webp",
-    "farge": ["#b3122b", "#1f6b3a"],
-    "repo": "oyvindnilsoks-web/dashbord",
-    "lesMer": {
-      "ingress": "Juleinspirert highscore-tavle for Cork7-konkurransen på 7. trinn. Lista er felles: det en voksen registrerer (også fra mobilen), vises på alle skjermer i løpet av noen sekunder. Regelen: highscoren må vises til en voksen før den føres opp, direkte på skjermen eller som skjermbilde (også hjemmefra).",
-      "bruk": [
-        "Åpne siden på klasseromsskjermen (gjerne i fullskjerm, F11). Den oppdaterer seg selv.",
-        "En voksen trykker «Redigeringsmodus» og skriver PIN-koden (1224 til du bytter den under «Konkurranseinfo & PIN»). Det går fint fra mobilen.",
-        "Legg inn lærerne og de andre voksne på lærerlista, og løype/modus og frist. Den beste på lærerlista blir voksen-rekorden elevene skal slå.",
-        "Når en elev viser en poengsum på skjermen eller som skjermbilde, kryss av for at du har sett den og registrer den. Ny 1. plass eller slått voksen-rekord gir konfetti og fanfare på alle skjermer.",
-        "Skriv ut plakaten (A4) og laminer den hvis dere også vil ha tavla på veggen.",
-        "Finalen i Amfi: åpne «🏆 Finaleboard» på storskjermen og styr fra mobilen med samme PIN («🎛️ Styr finalen»). Trekk topp 4 med trommevirvel, start live-tavla, skriv inn poengsummen etter hver kjøring (beste kjøring teller), og kår vinneren med pall og fyrverkeri."
-      ],
-      "tips": [
-        "Bruk fornavn + initial eller kallenavn, ikke fullt navn: lista lagres på en server (Supabase i EU).",
-        "Bytt PIN-koden før konkurransen starter, så bare voksne kan endre lista. Etter fem feil forsøk låses den i ti minutter.",
-        "Plakaten kan fylles ut automatisk med dagens liste, eller skrives ut tom for whiteboardtusj."
-      ],
-      "skjermbilder": [
-        {
-          "bilde": "/skjermbilder/julehighscore-1.webp",
-          "tekst": "Highscore-tavla med alle elevene og voksen-rekord"
-        },
-        {
-          "bilde": "/skjermbilder/julehighscore-2.webp",
-          "tekst": "A4-plakaten til laminering"
         }
       ]
     }

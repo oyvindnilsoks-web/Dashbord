@@ -85,7 +85,8 @@ describe('adresser', () => {
 })
 
 describe('kortlenke', () => {
-  const app = apper.find((a) => a.id === 'aktivitetshefte')!
+  // Et internt verktøy med kortlenke og elevside (slik heftene var satt opp)
+  const app = { ...apper.find((a) => a.id === 'timer')!, id: 'aktivitetshefte', kortlenke: 'https://bit.ly/4AZjAkT', elevUrl: '#aktivitetshefte' }
   it('viser kortlenken uten https://', () => {
     expect(visKortlenke(app)).toMatch(/^bit\.ly\//)
     expect(visKortlenke({ ...app, kortlenke: undefined })).toBeNull()
