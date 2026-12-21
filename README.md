@@ -21,7 +21,7 @@ i lærerens nettleser (localStorage), aldri på en server.
 | `#ordbingo` | Lærerens opprop, egne ordlister, QR til elevbrett |
 | `#ordbingo/elev/<str>/<navn>/<svar>` | Elevbrett; hele svarlista ligger i lenken, så elevene trenger ingen server |
 | `#ordbingo/utskrift` | Brett på papir, to per A4-side |
-| `#aktivitetshefte` | Engelskhefte 7 (Word Explorers): oppgaver med retting, kryssord og ordjakter. Svar lagres per enhet |
+| `#aktivitetshefte` | (Ikke på tavla lenger, men lenkene virker) Engelskhefte 7 (Word Explorers): oppgaver med retting, kryssord og ordjakter. Svar lagres per enhet |
 | `#aktivitetshefte/laerer` | Kompetansemål og «vis fasit på alle oppgaver» |
 | `#sjakk` | Sjakk mot datamaskinen, ti nivåer. Motoren (`features/sjakk/`) har eget raskt brett (perft-testet) og regner i en Web Worker. Spillet lagres per enhet |
 | `#animasjon` | Animasjonsstudio: strekfigurer med ledd (`features/animasjon/strekfigur.ts`), felles bakgrunn (maler/eget bilde) og figur ramme for ramme med pensel (trykkfølsom), spray, former, stempler, speil, flytt og pipette. Løk før/etter, hold per ramme, løkke eller frem og tilbake, kino, GIF (egen koder med adaptiv palett i `features/animasjon/`) og prosjektfil. Lagres per enhet |
@@ -46,6 +46,8 @@ Hjemskjermen fungerer som et lite operativsystem, og alt lagres bare på enheten
 - **Innstillinger (⚙):** åtte bakgrunner eller eget bilde, ikonstørrelse, widgets (notatlapp), skjulte apper, og «Last ned / Hent oppsett» for å flytte oppsettet til en annen maskin.
 
 ## Julehighscore (Cork7)
+
+Tatt bort fra tavla etter konkurransen (desember 2026). Sidene virker fortsatt på `/highscore/` og `/highscore/finale.html`.
 
 `public/highscore/` er en frittstående side (ikke React) for julekonkurransen i Cork7 på 7. trinn:
 `index.html` er highscore-tavla og `plakat.html` er A4-plakaten til laminering.
