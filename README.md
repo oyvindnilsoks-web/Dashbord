@@ -49,6 +49,11 @@ Hjemskjermen fungerer som et lite operativsystem, og alt lagres bare på enheten
 
 `public/highscore/` er en frittstående side (ikke React) for julekonkurransen i Cork7 på 7. trinn:
 `index.html` er highscore-tavla og `plakat.html` er A4-plakaten til laminering.
+`finale.html` er finaleboardet for topp 4 i Amfi (storskjerm): trekning av finalistene med animasjon,
+live-tavle der stillingen oppdateres etter hver kjøring (beste kjøring teller), og kåring med pall og fyrverkeri.
+En voksen styrer fra mobilen med samme PIN («🎛️ Styr finalen» eller `finale.html?styr`). Finalen lagres som
+`finale` i samme tavle, og skjermene henter den hvert 2,5 sekund. Logikken ligger i `finale-logikk.js`
+(testet i `src/features/cork7Finale.test.js`).
 
 Lista er **felles**: den lagres i Supabase-prosjektet `ifsjiuyfblsfozmvdett` (EU) i tabellen `tavla_highscore`,
 uavhengig av GloseMester. Skjemaet ligger i `supabase/julehighscore.sql` (kjøres direkte, ikke som
