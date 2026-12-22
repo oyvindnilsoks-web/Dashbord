@@ -76,18 +76,26 @@
         "«Nytt spill, samme spillere» starter på nytt med samme klasse."
       ],
       "video": {
-        "fil": "/video/impostor-demo-en.mp4",
-        "plakat": "/video/impostor-demo-en.webp",
-        "tekst": "Slik fungerer The Impostor (1 min 46, engelsk tale og tekst)"
+        "fil": "/video/impostor-regler.mp4",
+        "plakat": "/video/impostor-regler.webp",
+        "tekst": "Reglene i The Impostor for elever (2 min 52, norsk tale og tekst)"
       },
       "skjermbilder": [
         {
           "bilde": "/skjermbilder/impostor-1.webp",
-          "tekst": "Elevene blir med med kode og navn"
+          "tekst": "Lærersiden: QR-kode, nivå og oppgavetyper"
         },
         {
           "bilde": "/skjermbilder/impostor-2.webp",
-          "tekst": "Lærervisningen: start et nytt spill"
+          "tekst": "Tavla i oppgaverunden: hvem som jobber, skjoldet og fellespotten"
+        },
+        {
+          "bilde": "/skjermbilder/impostor-3.webp",
+          "tekst": "Mistankerunden: tavla viser hvem som tror hva"
+        },
+        {
+          "bilde": "/skjermbilder/impostor-4.webp",
+          "tekst": "På mobilen: bli med, løs oppgaver og stem"
         }
       ]
     }
