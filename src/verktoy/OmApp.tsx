@@ -28,7 +28,7 @@ export default function OmApp({ id }: { id?: string }) {
   if (!app || !app.lesMer) {
     return (
       <VerktoySide tittel="Fant ikke appen">
-        <p style={{ color: 'var(--color-dempet)' }}>Denne appen finnes ikke i Tavla. <a href="#" style={{ color: 'var(--color-tekst)' }}>Tilbake til hjemskjermen</a></p>
+        <p style={{ color: 'var(--color-dempet)' }}>Denne appen finnes ikke på Digitavla. <a href="#" style={{ color: 'var(--color-tekst)' }}>Tilbake til hjemskjermen</a></p>
       </VerktoySide>
     )
   }
