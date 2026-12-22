@@ -14,7 +14,7 @@
       }
     ],
     "ikon": "/ikoner/glosemester.webp",
-    "farge": ["#2f9e8f", "#1c5d7a"],
+    "farge": ["#ff6b47", "#a8321c"],
     "repo": "oyvindnilsoks-web/glosemester-app",
     "kortlenke": "https://bit.ly/4j8Za2T",
     "lesMer": {
@@ -44,7 +44,7 @@
   {
     "id": "impostor",
     "navn": "The Impostor",
-    "kort": "Live sosialt deduksjonsspill på enkel engelsk: finn impostorene før det er for sent. Elevene scanner QR, læreren styrer natt og avstemminger.",
+    "kort": "Live klassespill med engelsk, gåter og matte: finn forræderne før det er for sent. Elevene skanner en QR-kode, læreren styrer natt og avstemninger.",
     "fag": ["engelsk"],
     "trinn": "5–10",
     "status": "live",
@@ -55,8 +55,8 @@
         "url": "https://imposter-game-klassen.netlify.app/host"
       },
       {
-        "navn": "Lærerveiledning",
-        "url": "https://github.com/oyvindnilsoks-web/Imposter-game#readme"
+        "navn": "Spillmanual",
+        "url": "https://imposter-game-klassen.netlify.app/manual"
       }
     ],
     "ikon": "/ikoner/impostor.webp",
@@ -64,16 +64,16 @@
     "repo": "oyvindnilsoks-web/imposter-game",
     "kortlenke": "https://bit.ly/3XgxWia",
     "lesMer": {
-      "ingress": "The Impostor er et live deduksjonsspill på enkel engelsk. Elevene blir med via QR-kode, får en hemmelig rolle (crew eller impostor), og diskuterer og stemmer på engelsk. Du styrer rundene fra tavla.",
+      "ingress": "The Impostor er et live klassespill. Elevene blir med via QR-kode, får en hemmelig rolle (lojal eller forræder), løser oppgaver, diskuterer på engelsk og stemmer. Du styrer rundene fra lærersiden.",
       "bruk": [
-        "Åpne lærervisningen (/host) og trykk «Create new game». QR-kode og spillkode vises.",
-        "Elevene scanner koden, skriver navnet sitt og havner i lobbyen.",
-        "Velg impostorer, start natten og avstemmingene. Spillet teller stemmer og viser vinneren.",
-        "De som er ute, kan løse korte engelskoppgaver som gir laget fordeler."
+        "Åpne lærersiden (/host) og trykk «Lag nytt spill». QR-kode og spillkode vises. Trykk «Vis regelvideoen» for å vise reglene til klassen.",
+        "Elevene skanner koden, skriver navnet sitt og kommer inn i lobbyen. De kan spille alene eller i par.",
+        "Velg forrædere, start natten og avstemningene. Spillet teller stemmer og viser vinneren.",
+        "Lojale som er ute, kan løse oppgaver som hjelper laget."
       ],
       "tips": [
-        "Passer fra 5. trinn. Alt elevene ser, er på enkel engelsk.",
-        "«New round, same players» starter en ny runde med samme klasse."
+        "Oppgavene finnes på nivå 5.–8. trinn: engelsk, gåter og matte. Spillet kan vises på norsk eller engelsk.",
+        "«Nytt spill, samme spillere» starter på nytt med samme klasse."
       ],
       "video": {
         "fil": "/video/impostor-demo-en.mp4",
@@ -136,7 +136,7 @@
   },
   {
     "id": "tribes",
-    "navn": "Game of Tribes",
+    "navn": "The Game of Tribes",
     "kort": "Tekstbasert valgspill med stammer og karakterer elevene har laget. All spilltekst er på engelsk.",
     "fag": ["engelsk"],
     "trinn": "7",
@@ -475,7 +475,7 @@
   },
   {
     "id": "duckenglish",
-    "navn": "duckenglish",
+    "navn": "Duck English",
     "kort": "Gratis engelskspill for hele klassen på storskjerm: gloser, grammatikk, uttale, staving, lytting og muntlig. Ingen innlogging, nedlasting eller reklame.",
     "fag": ["engelsk", "språk"],
     "trinn": "1–7",
@@ -492,8 +492,8 @@
         "Flere av spillene lar deg velge ferdige temaer eller legge inn egne gloser."
       ],
       "tips": [
-        "Siden er laget av andre enn Tavla, så innholdet kan endre seg. Sjekk spillet før timen.",
-        "Elevene trenger ikke logge inn, og ingenting om elevene lagres i Tavla."
+        "Siden er laget av andre enn Digitavla, så innholdet kan endre seg. Sjekk spillet før timen.",
+        "Elevene trenger ikke logge inn, og ingenting om elevene lagres i Digitavla."
       ],
       "skjermbilder": [
         {

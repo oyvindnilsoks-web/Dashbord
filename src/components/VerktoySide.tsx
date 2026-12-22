@@ -17,8 +17,8 @@ export default function VerktoySide({ tittel, verktoy, children }: { tittel: str
       }}
     >
       <header className="ikke-utskrift" style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
-        <a href="#" style={{ ...knapp, padding: '8px 14px' }} aria-label="Tilbake til Tavla">
-          ← Tavla
+        <a href="#" style={{ ...knapp, padding: '8px 14px' }} aria-label="Tilbake til Digitavla">
+          ← Digitavla
         </a>
         <h1 style={{ margin: 0, font: '700 1.5rem/1.2 var(--font-display)', flex: 1 }}>{tittel}</h1>
         {verktoy}
